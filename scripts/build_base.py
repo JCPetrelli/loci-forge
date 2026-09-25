@@ -12,24 +12,16 @@ import os
 import sys
 
 import bpy
-from mathutils import Euler
 
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(REPO, "scripts"))
 
-from loci_build import Batch  # noqa: E402
+from loci_build import Batch, blendfile  # noqa: E402
 from loci_walker import character, geometry  # noqa: E402
 
 OUTPUT = os.path.join(REPO, "loci_base.blend")
 SANDBOX = "Loci_Sandbox"
 SPAWN = (0.0, -9.0, 0.0)
-
-
-def clear_scene():
-    for obj in list(bpy.data.objects):
-        bpy.data.objects.remove(obj)
-    for coll in list(bpy.data.collections):
-        bpy.data.collections.remove(coll)
 
 
 def build_sandbox(scene):
@@ -96,51 +88,12 @@ def build_sandbox(scene):
 
 def build_lighting(scene):
     coll = geometry.ensure_collection(scene, "Loci_Lighting")
-    sun = bpy.data.lights.new("Loci_Sun", 'SUN')
-    sun.energy = 3.5
-    sun.angle = math.radians(3)
-    sun_obj = bpy.data.objects.new("Loci_Sun", sun)
-    sun_obj.rotation_euler = (math.radians(50), 0, math.radians(35))
-    coll.objects.link(sun_obj)
-
-    world = scene.world or bpy.data.worlds.new("Loci_World")
-    scene.world = world
-    world.color = (0.55, 0.62, 0.72)
-    if bpy.app.version < (5, 0, 0) and not world.use_nodes:
-        world.use_nodes = True
-    bg = next((n for n in world.node_tree.nodes if n.type == 'BACKGROUND'), None)
-    if bg:
-        bg.inputs[0].default_value = (0.55, 0.62, 0.72, 1.0)
-        bg.inputs[1].default_value = 0.8
-
-
-def embed_loader():
-    path = os.path.join(REPO, "scripts", "loci_boot.py")
-    text = bpy.data.texts.get("loci_boot.py") or bpy.data.texts.new("loci_boot.py")
-    with open(path) as fh:
-        text.from_string(fh.read())
-    text.use_module = True
-
-
-def frame_views():
-    for screen in bpy.data.screens:
-        for area in screen.areas:
-            if area.type != 'VIEW_3D':
-                continue
-            space = area.spaces.active
-            space.shading.type = 'SOLID'
-            space.shading.color_type = 'MATERIAL'
-            space.shading.light = 'STUDIO'
-            space.clip_end = 500
-            rv3d = space.region_3d
-            rv3d.view_perspective = 'PERSP'
-            rv3d.view_location = (1.0, 0.0, 0.5)
-            rv3d.view_distance = 30.0
-            rv3d.view_rotation = Euler((math.radians(60), 0, math.radians(-30))).to_quaternion()
+    blendfile.sun(coll, "Loci_Sun", 3.5, elevation=40, azimuth=145)  # as before: tilt 50°, turn 35°
+    blendfile.sky(scene, (0.55, 0.62, 0.72), 0.8)
 
 
 def main():
-    clear_scene()
+    blendfile.clear_scene()
     scene = bpy.context.scene
     scene.name = "Loci"
     build_sandbox(scene)
@@ -150,8 +103,8 @@ def main():
     for obj in scene.objects:
         obj.select_set(False)
     bpy.context.view_layer.objects.active = root
-    embed_loader()
-    frame_views()
+    blendfile.embed_loader()
+    blendfile.frame_views()
     bpy.ops.wm.save_as_mainfile(filepath=OUTPUT, compress=True)
     print(f"Saved {OUTPUT}")
 
