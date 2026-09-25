@@ -1,5 +1,5 @@
 {
-  "about": "Loci hints for the Archive: the places to hang images on, in walking order. The ground floor comes first: the entrance door, the armillary sphere in the middle of the hall, then clockwise (seen from above) past the window wall and the back of the hall to the piano by the door. Then up the stairs and along the gallery to the arched door at its end, which will lead to the next environment. Look-alike objects are one locus, never several (the three display cases, the two paintings), so images placed on them don't get mixed up; no two loci are the same kind of thing, and none stands directly under another. `at` is where the number floats, in Blender coordinates (metres, Z up).",
+  "about": "Loci hints for the Archive: the places to hang images on, in walking order. The ground floor comes first: the entrance door, the armillary sphere in the middle of the hall, then clockwise (seen from above) past the window wall and the back of the hall to the piano by the door. Then up the stairs and along the gallery to the arched door at its end, which will lead to the next environment. Look-alike objects are one locus, never several (the three display cases, the two paintings), so images placed on them don't get mixed up; no two loci are the same kind of thing, and none stands directly under another. `at` is where the number floats, in Blender coordinates (metres, Z up). `portals` link a locus to another palace; `arrive` is where you appear here when you come back through it (x, y, z, yaw).",
   "loci": [
     {"label": "Entrance door", "at": [0.0, -8.4, 2.3]},
     {"label": "Armillary sphere", "at": [0.0, -3.9, 3.3]},
@@ -16,5 +16,8 @@
     {"label": "Globe", "at": [7.9, 2.8, 5.3]},
     {"label": "Armchair by candlelight", "at": [7.5, 5.2, 5.0]},
     {"label": "Arched door onward", "at": [8.5, 4.3, 6.35]}
+  ],
+  "portals": [
+    {"locus": 15, "to": "garden", "arrive": [8.0, 4.3, 3.6, 1.5708]}
   ]
 }

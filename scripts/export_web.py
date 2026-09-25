@@ -21,7 +21,8 @@ Options (after --):
 
 Per-palace values (interior, exposure) can instead live in the .blend as a
 scene custom property `loci_export`, e.g. {"interior": [...], "exposure": 0.7};
-the palace's build script sets it. Flags override it.
+the palace's build script sets it. Flags override it. It may also carry the
+web player's sky: "background" (linear RGB) and "fog" ([near, far] metres).
 """
 import argparse
 import json
@@ -43,7 +44,7 @@ import loci_walker  # noqa: E402
 # Walker settings the web player uses.
 WEB_SETTINGS = ("walk_speed", "run_multiplier", "jump_speed", "gravity", "mouse_sensitivity",
                 "eye_height", "third_person_distance", "third_person", "lens")
-PALACE_DEFAULTS = {"interior": None, "exposure": 0.7}
+PALACE_DEFAULTS = {"interior": None, "exposure": 0.7, "background": None, "fog": None}
 
 
 def parse_args():
@@ -64,10 +65,11 @@ def palace_settings(scene, args):
     stored = scene.get("loci_export") or {}
     settings = {}
     for key, default in PALACE_DEFAULTS.items():
-        flag = getattr(args, key)
+        flag = getattr(args, key, None)  # background and fog have no flag
         settings[key] = flag if flag is not None else stored.get(key, default)
-    if settings["interior"] is not None:
-        settings["interior"] = [float(v) for v in settings["interior"]]
+    for key in ("interior", "background", "fog"):  # ID property arrays -> plain lists for JSON
+        if settings[key] is not None:
+            settings[key] = [float(v) for v in settings[key]]
     return settings
 
 
@@ -187,6 +189,7 @@ def main():
         "up": "z",
         "spawn": spawn,
         "walker": walker_settings(scene),
+        "sky": {"background": palace["background"], "fog": palace["fog"]},
         "atlases": len(atlases),
         "exported": time.strftime("%Y-%m-%d %H:%M"),
     }

@@ -4,10 +4,11 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { DRACOLoader } from 'three/addons/loaders/DRACOLoader.js';
 import { Input } from './input.js';
-import { LociHints } from './loci.js';
+import { LociHints, loadLoci } from './loci.js';
 import { Mannequin } from './mannequin.js';
 import { buildWorld, Mover } from './physics.js';
 import { Player } from './player.js';
+import { Portals } from './portals.js';
 
 const params = new URLSearchParams(location.search);
 const palace = params.get('palace') || 'archive';
@@ -19,6 +20,8 @@ const ui = {
   progress: document.getElementById('progress'),
   start: document.getElementById('start'),
   title: document.getElementById('title'),
+  prompt: document.getElementById('prompt'),
+  fade: document.getElementById('fade'),
 };
 
 // Blender (x, y, z) Z-up -> three (x, z, -y) Y-up
@@ -95,15 +98,23 @@ async function main() {
   document.title = `${info.palace} · loci-forge`;
   lens = info.walker.lens;
   fitCamera();
+  if (info.sky?.background) {
+    scene.background.setRGB(...info.sky.background, THREE.LinearSRGBColorSpace);
+    scene.fog.color.copy(scene.background);
+  }
+  if (info.sky?.fog) [scene.fog.near, scene.fog.far] = info.sky.fog;
 
   ui.status.textContent = 'Loading palace…';
-  const [palaceGltf, mannequinGltf, hints] = await Promise.all([
+  const [palaceGltf, mannequinGltf, lociData] = await Promise.all([
     loader.loadAsync(`${base}palace.glb${v}`),
     loader.loadAsync(`${base}mannequin.glb${v}`),
-    LociHints.load(`${base}loci.json`, fromBlender), // no-cache: edited by hand between exports
+    loadLoci(`${base}loci.json`),
   ]);
   scene.add(palaceGltf.scene);
+  const hints = lociData ? new LociHints(lociData.loci, fromBlender) : null;
   if (hints) scene.add(hints.group);
+  const portals = new Portals(lociData?.portals ?? [], lociData?.loci ?? [], fromBlender, palace);
+  const arrival = portals.arrival(params.get('from'));
   const colliders = preparePalace(palaceGltf.scene);
 
   ui.status.textContent = 'Building collision…';
@@ -115,13 +126,13 @@ async function main() {
   const player = new Player({
     mannequin, mover, camera,
     settings: info.walker,
-    spawn: fromBlender(info.spawn.location),
-    yaw: info.spawn.yaw,
+    spawn: arrival?.spawn ?? fromBlender(info.spawn.location),
+    yaw: arrival?.yaw ?? info.spawn.yaw,
   });
   player.place();
 
   const input = new Input(renderer.domElement);
-  window.loci = { player, input, mover, scene, camera, renderer, hints }; // for the console and tests
+  window.loci = { player, input, mover, scene, camera, renderer, hints, portals }; // for the console and tests
   ui.status.textContent = 'Ready';
   ui.start.hidden = false;
   ui.start.addEventListener('click', () => input.lock());
@@ -129,8 +140,20 @@ async function main() {
   // Only run the loop while walking; when paused, the last frame stays on screen.
   const clock = new THREE.Clock();
   const render = () => renderer.render(scene, camera);
+  let leaving = false;
   const loop = () => {
-    if (hints && input.pressed.has('KeyL')) hints.toggle(); // read before player.update consumes it
+    // Read key presses before player.update consumes them.
+    if (hints && input.pressed.has('KeyL')) hints.toggle();
+    const door = leaving ? null : portals.near(player.pos);
+    ui.prompt.hidden = !door;
+    if (door) {
+      ui.prompt.textContent = `E: through the ${door.label.toLowerCase()} to the ${door.to}`;
+      if (input.pressed.has('KeyE')) {
+        leaving = true;
+        ui.fade.classList.add('on');
+        setTimeout(() => portals.go(door), 600);
+      }
+    }
     player.update(Math.min(clock.getDelta(), 0.05), input);
     hints?.update(clock.elapsedTime);
     render();

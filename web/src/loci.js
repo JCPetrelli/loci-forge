@@ -50,6 +50,13 @@ function badge(n) {
   return texture;
 }
 
+// A palace's loci.json ({loci, portals}), or null for a palace without one.
+// no-cache: it is edited by hand between exports.
+export async function loadLoci(url) {
+  const res = await fetch(url, { cache: 'no-cache' });
+  return res.ok ? res.json() : null;
+}
+
 export class LociHints {
   // `fromBlender` maps a Blender [x, y, z] to a three.js Vector3.
   constructor(loci, fromBlender) {
@@ -73,12 +80,6 @@ export class LociHints {
       this.group.add(marker);
       return marker;
     });
-  }
-
-  static async load(url, fromBlender) {
-    const res = await fetch(url, { cache: 'no-cache' });
-    if (!res.ok) return null; // a palace without loci
-    return new LociHints((await res.json()).loci, fromBlender);
   }
 
   get visible() { return this.group.visible; }
