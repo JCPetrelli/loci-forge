@@ -11,9 +11,11 @@ All recipes live in the `justfile`; Blender is found via `$BLENDER` (default `/A
 ```sh
 just run [file]        # open loci_base.blend with autoexec, so Loci Walker loads
 just build             # regenerate loci_base.blend from scripts/build_base.py (headless)
+just build-palace garden   # regenerate garden.blend from palaces/garden/build.py (headless)
 just package           # zip scripts/loci_walker as an installable add-on
 just textures          # download the Poly Haven textures loci_start.blend needs (gitignored)
 just export            # bake loci_start.blend into web/assets/archive/ (~6 min, Cycles GPU)
+just export garden.blend garden   # bake the Garden into web/assets/garden/ (~5 min)
 just export loci_start.blend archive --size 2048 --density 45 --samples 32   # ~1 min preview bake
 just run-web           # serve web/ with no-cache headers on http://localhost:8765/?palace=archive
 ```
@@ -29,7 +31,7 @@ bpy.ops.wm.save_mainfile()
 
 **Package layering (Blender side).** `scripts/loci_walker/` is the only package shipped on its own (`just package`), so it owns the shared helpers in `geometry.py` (materials, sockets, collections). `loci_build/` (primitives for palace scripts) and `loci_export/` (web export) import from it; never the reverse. The .blend files load the walker from the repo through an embedded, registered text block (`scripts/loci_boot.py`), so `.blend` files must live in the repo root.
 
-**A palace** is a `.blend` plus `palaces/<name>/`: an idempotent build script (`furnish.py` empties and refills one collection, `Archive_Furnishing`, and sets the scene custom property `loci_export` with per-palace export settings such as the interior box) and `loci.json`, the ordered loci in **Blender coordinates**. `loci_build.Batch` merges many primitives, each with its own material, into one object per piece of furniture.
+**A palace** is a `.blend` plus `palaces/<name>/`. There are two kinds of build: the Archive's `furnish.py` runs inside an existing, hand-made `loci_start.blend`; the Garden's `build.py` builds `garden.blend` from nothing, headless, using `loci_build.blendfile` (empty scene, sky, sun, embedded loader) — prefer this for new palaces. In both: an idempotent build script (`furnish.py` empties and refills one collection, `Archive_Furnishing`, and sets the scene custom property `loci_export` with per-palace export settings such as the interior box) and `loci.json`, the ordered loci in **Blender coordinates**, plus optional `portals` (a locus that leads to another palace, and the `arrive` spot x, y, z, yaw used when coming back). `loci_export` may also carry `background` and `fog` for open-air palaces; they reach the player via `palace.json`'s `sky`. `loci_build.Batch` merges many primitives, each with its own material, into one object per piece of furniture.
 
 **Object contract via custom properties**, used by the walker's collision, the exporter and the player alike: `loci_nocollide` (walk-through; exported into separate "decor" meshes), glass materials (split off and tagged `loci_glass` in glTF extras), and the player collection (never exported or collided).
 
@@ -37,10 +39,13 @@ bpy.ops.wm.save_mainfile()
 
 **Web player** (`web/src/`, ES modules, three.js and three-mesh-bvh from a CDN import map): draws the baked atlases unlit, collides with a BVH of the same meshes, and ports the Blender walker's physics one to one (`physics.js`, `player.js`). Blender Z-up maps to three as `(x, y, z) -> (x, z, -y)`. `palace.json` is fetched with `no-cache` and its `exported` time versions the `.glb` URLs; don't drop that, or re-exports hide behind the browser cache. `window.loci` exposes `player`, `scene`, `camera`, `renderer` and `hints` for console testing (set the camera and call `renderer.render` to screenshot without pointer lock).
 
+**Portals** (`web/src/portals.js`, key `E`): near a portal locus the player shows a prompt, fades out and reloads as `?palace=<to>&from=<here>`; on load, the portal pointing back at `from` supplies the spawn.
+
 **Loci hints** (`web/src/loci.js`, key `L`): sprite badges from `loci.json`, drawn twice (depth-tested, plus a faint copy through walls). Every 5th locus gets a gold hand badge and every 10th a purple "Decimus" badge — a rule in code, not data, from the *Rhetorica ad Herennium*. Editing `loci.json` needs no re-bake: copy it to `web/assets/<palace>/` and reload.
 
 ## Designing loci
 
 - Never make look-alike objects separate loci (the three display cases are one locus, the two paintings one). Each locus should be a different kind of thing, and no locus should stand directly above another across floors.
-- The Archive route: entrance door (1), armillary sphere (2), then clockwise seen from above round the ground floor to the piano (10), up the stairs, along the gallery to the arched door onward (15), which will lead to the next environment.
+- The Archive route: entrance door (1), armillary sphere (2), then clockwise seen from above round the ground floor to the piano (10), up the stairs, along the gallery to the arched door onward (15), which leads to the Garden. The Garden restarts at 1 (its entry gate) and ends at the moon gate (15), the way on to a third palace.
+- Plan the 15 kinds of object on paper before modelling, and make each new palace unlike the others in style. `research/lessons/` logs what went wrong building each palace.
 - `research/` (gitignored, local only) holds a method-of-loci report and notes meant for the upcoming tutorial; read `research/reports/Method of loci technique.md` before designing tutorial features.

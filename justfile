@@ -12,6 +12,10 @@ build:
 package:
     rm -f loci_walker.zip && cd scripts && zip -rq ../loci_walker.zip loci_walker -x "*/__pycache__/*"
 
+# Build a palace's .blend from palaces/<name>/build.py (e.g. just build-palace garden)
+build-palace name:
+    "{{blender}}" -b --factory-startup --python palaces/{{name}}/build.py
+
 # Download the Poly Haven textures loci_start.blend uses into textures/
 textures:
     python3 scripts/fetch_textures.py

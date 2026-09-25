@@ -65,16 +65,41 @@ exec(open(bpy.path.abspath("//palaces/archive/furnish.py")).read())
 
 It builds with `scripts/loci_build/`, a small toolkit for palace scripts: `Batch` merges many primitives (boxes, cylinders, spheres, tori, rods), each with its own material, into one object, plus helpers for materials, lights and resettable collections.
 
+## Second palace: the Garden
+
+Through the arched door at the end of the Archive's gallery lies `garden.blend`: a walled Japanese garden in afternoon sun, 24 × 20 m, open to the sky, as unlike the dark archive as possible. It is built entirely by `palaces/garden/build.py` (`just build-palace garden`) and has its own 15 loci, numbered from 1 again, clockwise from the entry gate:
+
+1. the entry gate you arrive through
+2. an arched bridge over the koi pond
+3. sake barrels
+4. a stone lantern
+5. a bamboo water spout
+6. a cherry tree in bloom
+7. a taiko drum
+8. the tea house
+9. a zen rock garden
+10. a bonsai
+11. carp streamers on a pole
+12. a porcelain urn
+13. a well
+14. a red umbrella over a bench
+15. a round moon gate, the way on
+
+Every locus is a different kind of thing: the obvious set of Japanese garden icons was pruned so no two loci share a kind (a torii would be a third gateway, a pagoda would echo the tea house).
+
 ## Play in the browser
 
 The `web/` folder is a standalone player: open a palace in any browser, no Blender needed. It uses three.js from a CDN, has no build step, and works as a static site (GitHub Pages included).
 
 ```sh
 just export        # bake loci_start.blend into web/assets/archive/ (about 6 min on an M3)
+just export garden.blend garden   # the Garden (about 5 min)
 just run-web       # then open http://localhost:8765/?palace=archive
 ```
 
 Click to start. The controls are the same as in Blender, with the mouse captured (Esc releases it).
+
+Doors connect palaces. Walk up to the Archive's arched door (locus 15) and press `E` to go through to the Garden; its entry gate (locus 1) brings you back to the gallery. Links live in each palace's `loci.json` under `portals`, with the spot where you arrive when you come back.
 
 Press `L` to show the **loci hints**: floating numbers over the places worth hanging an image on, in walking order (entrance door, armillary sphere, clockwise round the ground floor to the piano, then up the stairs and along the gallery to the arched door onward). Look-alike objects count as one locus (the three display cases, the two paintings), since images placed on similar loci get mixed up; no two loci are the same kind of thing, and none sits directly above another. Every fifth locus has a gold badge with a hand and every tenth a purple one, the checkpoints the *Rhetorica ad Herennium* (III.18) recommends for counting along the route. Numbers always face the camera; those hidden behind walls show faintly, so the whole route stays readable. They come from `palaces/<palace>/loci.json` (Blender coordinates), which `just export` copies next to the palace; edit it and copy it to `web/assets/<palace>/` to move them without re-baking.
 
@@ -97,7 +122,7 @@ The player draws the baked atlases unlit, lights only the mannequin, and collide
 ## Layout
 
 ```
-palaces/   scripts that build and furnish palaces (archive/furnish.py)
+palaces/   scripts that build and furnish palaces (archive/furnish.py, garden/build.py)
 web/       standalone browser player (three.js); assets/<palace>/ holds exports
 scripts/   reusable Blender Python helpers
   loci_walker/    the walker add-on (movement, collision, camera, mannequin)
@@ -110,7 +135,7 @@ scripts/   reusable Blender Python helpers
 
 ## Status
 
-Early stage. The walker, the Archive palace and the browser player with loci hints work; the tutorial is next.
+Early stage. The walker, two palaces (the Archive and the Garden, joined by a door) and the browser player with loci hints work; the tutorial is next.
 
 ## License
 
