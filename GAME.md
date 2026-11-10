@@ -24,7 +24,7 @@ The game provides practice items only. It never shows or suggests a mnemonic ima
 ## Task queue (the overnight loop takes the first unchecked task)
 
 - [x] 1. Design system: fonts, colour tokens, glass panels; restyle the loading overlay into a title screen with Learn / Play / Walk and a palace picker.
-- [ ] 2. Glide camera (`web/src/glide.js`): a viewing pose per locus (stand back from the marker along the approach, look at it) and a smooth eased path between poses.
+- [x] 2. Glide camera (`web/src/glide.js`): a viewing pose per locus (stand back from the marker along the approach, look at it) and a smooth eased path between poses.
 - [ ] 3. Play state machine (`web/src/game/run.js`) and practice decks (`web/src/game/decks.js`): choose deck and length, phases encode → break → recall → results.
 - [ ] 4. Encode phase: glide to each locus, show the item card with the locus name and the image prompts, Space/click when the image is made.
 - [ ] 5. Break phase: a 60 s distractor (count back in sevens, or tap the odd shape), skippable.
@@ -41,7 +41,7 @@ The game provides practice items only. It never shows or suggests a mnemonic ima
 - [ ] 16. Stats: weakest loci across runs, streaks; a small profile panel.
 - [ ] 17. Touch and small screens: tap to advance, bottom-sheet cards, safe areas.
 - [ ] 18. Accessibility pass: focus rings, ARIA live region for recall feedback, reduced motion, colour-independent markers.
-- [ ] 19. Garden in Play: check the glide poses and loci work outdoors; per-palace accent colour.
+- [ ] 19. Garden in Play (and glide quality): glide paths may cut through floors between levels (Archive 10→11→12); add waypoints where the straight arc is blocked. Archive 13 (globe, narrow gallery) gets a far pose. check the glide poses and loci work outdoors; per-palace accent colour.
 - [ ] 20. Mini map: a top-down route map in recall (the van der Kamp map test as an optional bonus round).
 - [ ] 21. Polish pass: transitions between phases, empty states, copy edit (plain, short sentences).
 - [ ] 22. Performance: measure frame time headless, lazy-load the post-processing, cap pixel ratio on weak GPUs.
@@ -52,3 +52,4 @@ The game provides practice items only. It never shows or suggests a mnemonic ima
 Each round adds one line: time, task, result.
 
 - 00:52 · 1 · Title screen (menu.js): Cormorant/Inter, gold-on-glass tokens, Learn/Play/Walk, palace picker, pause shows Resume. Headless smoke test added (tests/smoke.mjs). Play disabled until task 3. Mannequin blocks the menu view: task 10.
+- 01:13 · 2 · glide.js: per-locus viewing poses searched round each marker (real floor, eye 1.6 m, clear line of sight, open view scored with a ray fan against all drawn meshes, other markers avoided) + eased bezier glide, cut under reduced motion. Check tests/checks/glide.mjs renders poses 1/5/8/11/13 for both palaces; no fallbacks.

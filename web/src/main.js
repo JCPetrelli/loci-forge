@@ -5,6 +5,7 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { DRACOLoader } from 'three/addons/loaders/DRACOLoader.js';
 import { Input } from './input.js';
 import { LociHints, loadLoci } from './loci.js';
+import { computePoses, Glide } from './glide.js';
 import { Mannequin } from './mannequin.js';
 import { Menu } from './menu.js';
 import { buildWorld, Mover } from './physics.js';
@@ -126,6 +127,8 @@ async function main() {
   const portals = new Portals(lociData?.portals ?? [], lociData?.loci ?? [], fromBlender, palace);
   const arrival = portals.arrival(params.get('from'));
   const colliders = preparePalace(palaceGltf.scene);
+  const drawn = [];
+  palaceGltf.scene.traverse((o) => { if (o.isMesh) drawn.push(o); });
 
   ui.status.textContent = 'Building collision…';
   await new Promise((r) => setTimeout(r));
@@ -141,8 +144,13 @@ async function main() {
   });
   player.place();
 
+  // Viewing poses for the guided glide (Play), computed once from the collision world.
+  const lociAt = (lociData?.loci ?? []).map((l) => fromBlender(l.at));
+  const poses = computePoses(mover.bvh, buildWorld(drawn), lociAt, player.pos.clone().setY(player.pos.y + info.walker.eye_height));
+  const glide = new Glide(camera);
+
   const input = new Input(renderer.domElement);
-  window.loci = { player, input, mover, scene, camera, renderer, hints, portals, tutorial }; // for the console and tests
+  window.loci = { player, input, mover, scene, camera, renderer, hints, portals, tutorial, poses, glide, mannequin }; // for the console and tests
   ui.status.textContent = 'Ready';
   choose = (mode) => {
     if (mode === 'learn' && tutorial && !tutorial.open) tutorial.toggle();
