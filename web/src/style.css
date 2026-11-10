@@ -106,3 +106,88 @@ button {
 }
 
 #fade.on { opacity: 1; }
+
+/* The tutorial panel (key T): a side card that never takes the mouse. */
+#tutorial {
+  position: fixed;
+  top: 16px;
+  right: 16px;
+  width: min(340px, calc(100vw - 32px));
+  max-height: calc(100vh - 32px);
+  overflow-y: auto;
+  box-sizing: border-box;
+  padding: 16px 18px 12px;
+  background: var(--card);
+  border: 1px solid rgba(201, 163, 106, 0.35);
+  border-radius: 10px;
+  font-size: 14px;
+  pointer-events: none;
+}
+
+#tutorial[hidden] { display: none; }
+#tutorial h3 { margin: 0 0 8px; font-weight: normal; font-size: 16px; color: var(--accent); }
+#tutorial p { margin: 0 0 10px; }
+#tutorial em { color: var(--accent); font-style: italic; }
+
+.tut-head {
+  margin-bottom: 10px;
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.tut-keys {
+  margin-top: 6px;
+  padding-top: 8px;
+  border-top: 1px solid rgba(201, 163, 106, 0.2);
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.tut-note {
+  margin: 4px 0 8px;
+  padding: 6px 10px;
+  border-left: 3px solid var(--accent);
+  background: rgba(201, 163, 106, 0.1);
+}
+
+.tut-go { color: var(--muted); }
+.tut-go b, .tut-q b, .tut-item b, .tut-list b { color: var(--accent); }
+.tut-q { font-size: 16px; }
+.tut-count { color: var(--muted); font-size: 12px; }
+.tut-score { font-size: 28px; color: var(--accent); margin: 6px 0 10px; }
+.tut-a { margin: 0 0 10px; padding: 8px 10px; border-radius: 6px; background: rgba(255, 255, 255, 0.05); }
+.tut-best { color: var(--muted); font-size: 12px; }
+
+.tut-strip { display: flex; flex-wrap: wrap; gap: 4px; margin: 4px 0 10px; }
+.tut-strip .cell {
+  width: 24px;
+  line-height: 24px;
+  border-radius: 50%;
+  text-align: center;
+  font-size: 12px;
+  color: var(--muted);
+  border: 1px solid rgba(201, 163, 106, 0.3);
+}
+.tut-strip .hand { border-color: var(--accent); border-width: 2px; line-height: 22px; width: 22px; }
+.tut-strip .decimus { border: 3px double var(--accent); line-height: 20px; width: 20px; background: rgba(74, 29, 79, 0.6); }
+.tut-strip .ok { color: var(--bg); background: var(--accent); }
+.tut-strip .next { color: var(--text); box-shadow: 0 0 0 2px var(--text); }
+
+.tut-list, .tut-rules, .tut-sets { margin: 0 0 10px; padding-left: 18px; }
+.tut-list { list-style: none; padding: 0; }
+.tut-list li { padding: 2px 0; color: var(--muted); }
+.tut-list li.ok { color: var(--text); }
+.tut-list li.ok::after { content: " \2713"; color: var(--accent); }
+.tut-rules li, .tut-sets li { margin-bottom: 6px; }
+
+.tut-card {
+  margin: 0 0 10px;
+  padding: 10px 12px;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.05);
+}
+.tut-item { font-size: 16px; margin-bottom: 6px; }
+.tut-image { font-style: italic; }
+.tut-hook { color: var(--muted); font-size: 13px; }

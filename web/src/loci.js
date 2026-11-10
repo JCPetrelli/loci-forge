@@ -5,6 +5,7 @@ import * as THREE from 'three';
 
 const SIZE = 0.42; // metres
 const BOB = 0.06; // metres of float up and down
+const FLASH = 2; // seconds a number shows when the tutorial flashes it
 
 // Every fifth locus gets a golden hand and every tenth a "Decimus", as the
 // Rhetorica ad Herennium (III.18) marks them, so the learner can count along.
@@ -61,7 +62,8 @@ export class LociHints {
   // `fromBlender` maps a Blender [x, y, z] to a three.js Vector3.
   constructor(loci, fromBlender) {
     this.group = new THREE.Group();
-    this.group.visible = false;
+    this.group.visible = this.shown = false;
+    this.flashUntil = 0;
     this.markers = loci.map((locus, i) => {
       const map = badge(i + 1);
       // Two sprites per number: a solid one hidden by walls, and a faint one
@@ -82,15 +84,29 @@ export class LociHints {
     });
   }
 
-  get visible() { return this.group.visible; }
+  // `visible` is the hints' own state (key L, or the tutorial); a flashed
+  // number shows on its own for a moment even while they are off.
+  get visible() { return this.shown; }
+
+  set visible(on) { this.shown = on; }
 
   toggle() {
-    this.group.visible = !this.group.visible;
-    return this.group.visible;
+    this.shown = !this.shown;
+    return this.shown;
+  }
+
+  flash(n) {
+    this.flashN = n;
+    this.flashUntil = performance.now() + FLASH * 1000;
   }
 
   update(time) {
+    const flashing = this.flashUntil > performance.now();
+    this.group.visible = this.shown || flashing;
     if (!this.group.visible) return;
-    for (const m of this.markers) m.position.y = m.userData.base + Math.sin(time * 1.6 + m.userData.n * 0.7) * BOB;
+    for (const m of this.markers) {
+      m.visible = this.shown || m.userData.n === this.flashN;
+      m.position.y = m.userData.base + Math.sin(time * 1.6 + m.userData.n * 0.7) * BOB;
+    }
   }
 }

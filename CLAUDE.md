@@ -2,7 +2,7 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
-loci-forge builds memory palaces (method of loci) in Blender and plays them in the browser. Claude's job is the palace: well-spaced, distinct loci on a fixed route, and a tutorial that teaches the technique. Claude never generates the mnemonic images or assigns the user's notions to loci; making and placing images is the human part of the method. There are two runtimes: Python inside Blender (`scripts/`, `palaces/`) and a static three.js player (`web/`). There is no test suite, linter or build step.
+loci-forge builds memory palaces (method of loci) in Blender and plays them in the browser. Claude's job is the palace: well-spaced, distinct loci on a fixed route, and a tutorial that teaches the technique. Claude never generates the mnemonic images or assigns the user's notions to loci; making and placing images is the human part of the method. The one exception is the tutorial's worked examples (`palaces/archive/tutorial.json`), practice lists whose example images fade out so the learner takes over. There are two runtimes: Python inside Blender (`scripts/`, `palaces/`) and a static three.js player (`web/`). There is no test suite, linter or build step.
 
 ## Commands
 
@@ -35,13 +35,15 @@ bpy.ops.wm.save_mainfile()
 
 **Object contract via custom properties**, used by the walker's collision, the exporter and the player alike: `loci_nocollide` (walk-through; exported into separate "decor" meshes), glass materials (split off and tagged `loci_glass` in glTF extras), and the player collection (never exported or collided).
 
-**Export pipeline** (`scripts/export_web.py` driving `loci_export/`): collect visible renderables → realize to plain meshes → cull exterior faces outside the interior box → split glass → group objects into atlases by texel density → store Object/Generated coords per vertex (`coords.py`, so procedural textures don't slide when joined) → unwrap → join per atlas and collision flag → bake Cycles lighting for *all* atlases before swapping any material → Draco `palace.glb`. It also writes `mannequin.glb`, `palace.json` (spawn, walker settings, export time) and copies `palaces/<name>/loci.json`. It never saves the .blend. Walker settings are read by registering the add-on, because Blender 5 hides `bpy.props` values from `scene.get`.
+**Export pipeline** (`scripts/export_web.py` driving `loci_export/`): collect visible renderables → realize to plain meshes → cull exterior faces outside the interior box → split glass → group objects into atlases by texel density → store Object/Generated coords per vertex (`coords.py`, so procedural textures don't slide when joined) → unwrap → join per atlas and collision flag → bake Cycles lighting for *all* atlases before swapping any material → Draco `palace.glb`. It also writes `mannequin.glb`, `palace.json` (spawn, walker settings, export time) and copies `palaces/<name>/loci.json` and `tutorial.json`. It never saves the .blend. Walker settings are read by registering the add-on, because Blender 5 hides `bpy.props` values from `scene.get`.
 
 **Web player** (`web/src/`, ES modules, three.js and three-mesh-bvh from a CDN import map): draws the baked atlases unlit, collides with a BVH of the same meshes, and ports the Blender walker's physics one to one (`physics.js`, `player.js`). Blender Z-up maps to three as `(x, y, z) -> (x, z, -y)`. `palace.json` is fetched with `no-cache` and its `exported` time versions the `.glb` URLs; don't drop that, or re-exports hide behind the browser cache. `window.loci` exposes `player`, `scene`, `camera`, `renderer` and `hints` for console testing (set the camera and call `renderer.render` to screenshot without pointer lock).
 
 **Portals** (`web/src/portals.js`, key `E`): near a portal locus the player shows a prompt, fades out and reloads as `?palace=<to>&from=<here>`; on load, the portal pointing back at `from` supplies the spawn.
 
 **Loci hints** (`web/src/loci.js`, key `L`): sprite badges from `loci.json`, drawn twice (depth-tested, plus a faint copy through walls). Every 5th locus gets a gold hand badge and every 10th a purple "Decimus" badge — a rule in code, not data, from the *Rhetorica ad Herennium*. Editing `loci.json` needs no re-bake: copy it to `web/assets/<palace>/` and reload.
+
+**Tutorial** (`web/src/tutorial.js` engine and side panel, `web/src/lessons.js` steps, key `T`): only palaces with a `tutorial.json` (worked example lists, exported next to `loci.json`) have one, so today only the Archive. Steps are lists of phases (read, walk, recall, rest, examples menu); walks finish by reaching loci in order, where "reaching" is the nearest marker within 2.2 m across the floor. Wrong loci get a gentle note, never a restart. Progress and scores live in `localStorage`. `[` and `]` jump between steps, and `window.loci.tutorial` drives it from the console.
 
 ## Designing loci
 

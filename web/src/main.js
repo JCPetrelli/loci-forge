@@ -9,6 +9,7 @@ import { Mannequin } from './mannequin.js';
 import { buildWorld, Mover } from './physics.js';
 import { Player } from './player.js';
 import { Portals } from './portals.js';
+import { Tutorial } from './tutorial.js';
 
 const params = new URLSearchParams(location.search);
 const palace = params.get('palace') || 'archive';
@@ -22,6 +23,8 @@ const ui = {
   title: document.getElementById('title'),
   prompt: document.getElementById('prompt'),
   fade: document.getElementById('fade'),
+  tutorial: document.getElementById('tutorial'),
+  hint: document.getElementById('hint'),
 };
 
 // Blender (x, y, z) Z-up -> three (x, z, -y) Y-up
@@ -105,14 +108,20 @@ async function main() {
   if (info.sky?.fog) [scene.fog.near, scene.fog.far] = info.sky.fog;
 
   ui.status.textContent = 'Loading palace…';
-  const [palaceGltf, mannequinGltf, lociData] = await Promise.all([
+  const [palaceGltf, mannequinGltf, lociData, examples] = await Promise.all([
     loader.loadAsync(`${base}palace.glb${v}`),
     loader.loadAsync(`${base}mannequin.glb${v}`),
     loadLoci(`${base}loci.json`),
+    loadLoci(`${base}tutorial.json`),
   ]);
   scene.add(palaceGltf.scene);
   const hints = lociData ? new LociHints(lociData.loci, fromBlender) : null;
   if (hints) scene.add(hints.group);
+  // Only a palace with worked examples (tutorial.json) has the tutorial.
+  const tutorial = hints && examples
+    ? new Tutorial({ loci: lociData.loci, examples, hints, fromBlender, palace, el: ui.tutorial })
+    : null;
+  if (tutorial) ui.hint.textContent = `T: tutorial · ${ui.hint.textContent}`;
   const portals = new Portals(lociData?.portals ?? [], lociData?.loci ?? [], fromBlender, palace);
   const arrival = portals.arrival(params.get('from'));
   const colliders = preparePalace(palaceGltf.scene);
@@ -132,7 +141,7 @@ async function main() {
   player.place();
 
   const input = new Input(renderer.domElement);
-  window.loci = { player, input, mover, scene, camera, renderer, hints, portals }; // for the console and tests
+  window.loci = { player, input, mover, scene, camera, renderer, hints, portals, tutorial }; // for the console and tests
   ui.status.textContent = 'Ready';
   ui.start.hidden = false;
   ui.start.addEventListener('click', () => input.lock());
@@ -144,6 +153,7 @@ async function main() {
   const loop = () => {
     // Read key presses before player.update consumes them.
     if (hints && input.pressed.has('KeyL')) hints.toggle();
+    tutorial?.update(input.pressed, player.pos);
     const door = leaving ? null : portals.near(player.pos);
     ui.prompt.hidden = !door;
     if (door) {

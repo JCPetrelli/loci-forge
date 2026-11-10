@@ -4,7 +4,8 @@
 
 Writes web/assets/<palace>/: palace.glb (baked atlases + glass),
 mannequin.glb, palace.json (spawn point and walker settings) and, when
-palaces/<palace>/loci.json exists, a copy of it (the player's loci hints).
+palaces/<palace>/loci.json exists, a copy of it (the player's loci hints),
+and likewise of tutorial.json (the tutorial's worked examples).
 A quick preview: --size 2048 --density 45 --samples 32 (about a minute).
 
 Options (after --):
@@ -195,9 +196,10 @@ def main():
     }
     with open(os.path.join(out_dir, "palace.json"), "w") as fh:
         json.dump(info, fh, indent=2)
-    loci = os.path.join(REPO, "palaces", args.palace, "loci.json")
-    if os.path.exists(loci):
-        shutil.copy(loci, out_dir)
+    for name in ("loci.json", "tutorial.json"):
+        path = os.path.join(REPO, "palaces", args.palace, name)
+        if os.path.exists(path):
+            shutil.copy(path, out_dir)
     shutil.rmtree(work_dir, ignore_errors=True)
     size_mb = sum(os.path.getsize(os.path.join(out_dir, f)) for f in os.listdir(out_dir)) / 1e6
     print(f"[export] done in {(time.time() - t0) / 60:.1f} min -> {out_dir} ({size_mb:.1f} MB)")
