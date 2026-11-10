@@ -6,6 +6,7 @@ import { DRACOLoader } from 'three/addons/loaders/DRACOLoader.js';
 import { Input } from './input.js';
 import { LociHints, loadLoci } from './loci.js';
 import { Mannequin } from './mannequin.js';
+import { Menu } from './menu.js';
 import { buildWorld, Mover } from './physics.js';
 import { Player } from './player.js';
 import { Portals } from './portals.js';
@@ -19,13 +20,14 @@ const ui = {
   overlay: document.getElementById('overlay'),
   status: document.getElementById('status'),
   progress: document.getElementById('progress'),
-  start: document.getElementById('start'),
-  title: document.getElementById('title'),
   prompt: document.getElementById('prompt'),
   fade: document.getElementById('fade'),
   tutorial: document.getElementById('tutorial'),
   hint: document.getElementById('hint'),
 };
+
+const menu = new Menu({ palace, onChoose: (mode) => choose(mode) });
+let choose = () => {};
 
 // Blender (x, y, z) Z-up -> three (x, z, -y) Y-up
 const fromBlender = ([x, y, z]) => new THREE.Vector3(x, z, -y);
@@ -97,8 +99,7 @@ async function main() {
   // so a re-export is never hidden behind the browser's cache.
   const info = await (await fetch(`${base}palace.json`, { cache: 'no-cache' })).json();
   const v = `?v=${encodeURIComponent(info.exported)}`;
-  ui.title.textContent = info.palace;
-  document.title = `${info.palace} · loci-forge`;
+  document.title = `${ui.overlay.querySelector('#title').textContent} · loci-forge`;
   lens = info.walker.lens;
   fitCamera();
   if (info.sky?.background) {
@@ -143,8 +144,12 @@ async function main() {
   const input = new Input(renderer.domElement);
   window.loci = { player, input, mover, scene, camera, renderer, hints, portals, tutorial }; // for the console and tests
   ui.status.textContent = 'Ready';
-  ui.start.hidden = false;
-  ui.start.addEventListener('click', () => input.lock());
+  choose = (mode) => {
+    if (mode === 'learn' && tutorial && !tutorial.open) tutorial.toggle();
+    if (mode === 'walk' && tutorial?.open) tutorial.toggle();
+    input.lock();
+  };
+  menu.ready({ learn: !!tutorial, play: false });
 
   // Only run the loop while walking; when paused, the last frame stays on screen.
   const clock = new THREE.Clock();
@@ -170,7 +175,7 @@ async function main() {
   };
   input.onLockChange = (locked) => {
     ui.overlay.classList.toggle('hidden', locked);
-    ui.start.textContent = 'Click to continue';
+    if (!locked) menu.paused();
     clock.getDelta();
     renderer.setAnimationLoop(locked ? loop : null);
   };

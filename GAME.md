@@ -1,0 +1,54 @@
+# Loci: the game
+
+A small, elegant browser game that teaches the method of loci in the palaces loci-forge already bakes. It runs in the existing three.js player (`web/`), not Unreal: the palaces are baked for the web, it needs no install, and it can be tested headlessly (`node tests/smoke.mjs`).
+
+## The idea in one screen
+
+The title screen opens on a slow camera drift through the palace. Three choices:
+
+- **Learn**: the guided tutorial (Simonides, the route, the image rules, worked examples, review).
+- **Play**: memory runs. The game gives you a list (words from a practice deck); you glide from locus to locus and make your *own* image for each item on each place; a short break; then you recall the list as the camera glides the route again. Score per locus, a ladder of 5 → 10 → 15 items, best scores and review reminders.
+- **Walk**: free walking, as today.
+
+The game provides practice items only. It never shows or suggests a mnemonic image: making the image is the player's work (see CLAUDE.md).
+
+## Design rules
+
+- Calm, museum-like look: a serif display face (Cormorant Garamond), a quiet sans for UI (Inter), warm gold accent on near-black glass panels, generous spacing, soft fades. No bright game-UI chrome.
+- Low motion by default: the camera glides between loci on a smooth path (no pointer lock needed in Play); free walking stays available. Respect `prefers-reduced-motion`.
+- Every step explains itself in one short sentence; nothing needs the manual.
+- Keyboard and mouse both work for everything; touch works for Play.
+- Rewards come from recall success, never time spent.
+- Modules stay small: one file per concern in `web/src/` (`game/` for play-mode modules).
+
+## Task queue (the overnight loop takes the first unchecked task)
+
+- [x] 1. Design system: fonts, colour tokens, glass panels; restyle the loading overlay into a title screen with Learn / Play / Walk and a palace picker.
+- [ ] 2. Glide camera (`web/src/glide.js`): a viewing pose per locus (stand back from the marker along the approach, look at it) and a smooth eased path between poses.
+- [ ] 3. Play state machine (`web/src/game/run.js`) and practice decks (`web/src/game/decks.js`): choose deck and length, phases encode → break → recall → results.
+- [ ] 4. Encode phase: glide to each locus, show the item card with the locus name and the image prompts, Space/click when the image is made.
+- [ ] 5. Break phase: a 60 s distractor (count back in sevens, or tap the odd shape), skippable.
+- [ ] 6. Recall phase: glide the route again; at each locus pick the item from four choices; instant gentle feedback.
+- [ ] 7. Results: per-locus row (right / wrong / missed), score, best, next rung of the ladder unlocked after a perfect run; saved in localStorage.
+- [ ] 8. Post-processing: subtle bloom, vignette, film grain, colour grade per palace; off when reduced motion or low FPS.
+- [ ] 9. Locus markers: replace sprite badges with an elegant floor ring + number; the active locus glows; 5th gold hand, 10th Decimus kept.
+- [ ] 10. Title-screen camera drift through the palace behind the menu.
+- [ ] 11. Recall variants: backwards, random order ("what was at 7?"), and typed answers for the hard mode.
+- [ ] 12. Sound: soft generated ambience and chimes (WebAudio, no files), mute toggle, off by default until first click.
+- [ ] 13. Restyle the tutorial panel to the new design; launch it from Learn without pressing T.
+- [ ] 14. Method explainer: three illustrated cards (the order of places, image rules, coming back) shown before the first run.
+- [ ] 15. Review schedule: list memories marked "keep", remind at 1 day / 1 week / 1 month on the title screen.
+- [ ] 16. Stats: weakest loci across runs, streaks; a small profile panel.
+- [ ] 17. Touch and small screens: tap to advance, bottom-sheet cards, safe areas.
+- [ ] 18. Accessibility pass: focus rings, ARIA live region for recall feedback, reduced motion, colour-independent markers.
+- [ ] 19. Garden in Play: check the glide poses and loci work outdoors; per-palace accent colour.
+- [ ] 20. Mini map: a top-down route map in recall (the van der Kamp map test as an optional bonus round).
+- [ ] 21. Polish pass: transitions between phases, empty states, copy edit (plain, short sentences).
+- [ ] 22. Performance: measure frame time headless, lazy-load the post-processing, cap pixel ratio on weak GPUs.
+- [ ] 23. Docs: README "Play" section, CLAUDE.md architecture for game modules, screenshots.
+
+## Log
+
+Each round adds one line: time, task, result.
+
+- 00:52 · 1 · Title screen (menu.js): Cormorant/Inter, gold-on-glass tokens, Learn/Play/Walk, palace picker, pause shows Resume. Headless smoke test added (tests/smoke.mjs). Play disabled until task 3. Mannequin blocks the menu view: task 10.

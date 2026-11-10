@@ -4,6 +4,9 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>loci-forge</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Inter:wght@400;500&display=swap">
   <link rel="stylesheet" href="src/style.css">
   <script type="importmap">
     {
@@ -17,24 +20,33 @@
 </head>
 <body>
   <div id="overlay">
-    <div class="card">
+    <div class="title-scrim"></div>
+    <main class="title">
+      <div class="eyebrow">The method of loci</div>
       <h1 id="title">loci-forge</h1>
-      <p id="status">Loading…</p>
-      <div class="bar"><div id="progress"></div></div>
-      <button id="start" hidden>Click to walk</button>
-      <table class="keys">
-        <tr><td>W A S D / arrows</td><td>move</td></tr>
-        <tr><td>mouse</td><td>look</td></tr>
-        <tr><td>Shift</td><td>run</td></tr>
-        <tr><td>Space</td><td>jump</td></tr>
-        <tr><td>V</td><td>first / third person</td></tr>
-        <tr><td>L</td><td>loci hints</td></tr>
-        <tr><td>E</td><td>go through a door</td></tr>
-        <tr><td>T</td><td>tutorial (in the Archive)</td></tr>
-        <tr><td>mouse wheel</td><td>camera distance</td></tr>
-        <tr><td>Esc</td><td>pause</td></tr>
-      </table>
-    </div>
+      <p class="lede">Remember anything in order: leave one image at each place along a walk you know, then walk it again.</p>
+      <div id="loading" class="loading">
+        <p id="status">Loading…</p>
+        <div class="bar"><div id="progress"></div></div>
+      </div>
+      <nav id="modes" class="modes" hidden></nav>
+      <div id="palaces" class="palaces"></div>
+      <details class="controls">
+        <summary>Controls</summary>
+        <table class="keys">
+          <tr><td>W A S D / arrows</td><td>move</td></tr>
+          <tr><td>mouse</td><td>look</td></tr>
+          <tr><td>Shift</td><td>run</td></tr>
+          <tr><td>Space</td><td>jump</td></tr>
+          <tr><td>V</td><td>first / third person</td></tr>
+          <tr><td>L</td><td>loci hints</td></tr>
+          <tr><td>E</td><td>go through a door</td></tr>
+          <tr><td>T</td><td>tutorial panel</td></tr>
+          <tr><td>mouse wheel</td><td>camera distance</td></tr>
+          <tr><td>Esc</td><td>pause</td></tr>
+        </table>
+      </details>
+    </main>
   </div>
   <div id="prompt" hidden></div>
   <div id="tutorial" hidden></div>

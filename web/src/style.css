@@ -1,9 +1,18 @@
+/* Design tokens: a calm, museum-like look. Warm gold on near-black glass. */
 :root {
-  --bg: #0e0c0a;
-  --card: rgba(20, 17, 14, 0.86);
-  --text: #eadfce;
-  --muted: #a8998a;
-  --accent: #c9a36a;
+  --bg: #0b0a09;
+  --card: rgba(16, 14, 12, 0.72);
+  --glass: rgba(20, 17, 14, 0.58);
+  --line: rgba(214, 178, 120, 0.22);
+  --line-strong: rgba(214, 178, 120, 0.5);
+  --text: #efe6d8;
+  --muted: #a99c8c;
+  --accent: #d6b278;
+  --accent-soft: rgba(214, 178, 120, 0.12);
+  --serif: "Cormorant Garamond", Georgia, "Times New Roman", serif;
+  --sans: Inter, -apple-system, "Helvetica Neue", Arial, sans-serif;
+  --ease: cubic-bezier(0.22, 0.61, 0.36, 1);
+  --radius: 14px;
 }
 
 html, body {
@@ -12,65 +21,117 @@ html, body {
   overflow: hidden;
   background: var(--bg);
   color: var(--text);
-  font: 15px/1.45 Georgia, "Times New Roman", serif;
+  font: 15px/1.5 var(--sans);
+  -webkit-font-smoothing: antialiased;
 }
 
 canvas { display: block; }
 
+/* Title screen: a column on the left over a soft scrim; the palace shows on the right. */
 #overlay {
   position: fixed;
   inset: 0;
-  display: grid;
-  place-items: center;
-  background: rgba(8, 7, 6, 0.55);
-  padding: 16px;
+  display: flex;
+  align-items: center;
+  transition: opacity 0.6s var(--ease);
+}
+#overlay.hidden { opacity: 0; pointer-events: none; }
+
+.title-scrim {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(90deg, rgba(8, 7, 6, 0.92) 0%, rgba(8, 7, 6, 0.7) 34%, rgba(8, 7, 6, 0.15) 70%, rgba(8, 7, 6, 0) 100%),
+    radial-gradient(ellipse at 70% 50%, transparent 40%, rgba(0, 0, 0, 0.45) 100%);
+  pointer-events: none;
 }
 
-#overlay.hidden { display: none; }
+.title {
+  position: relative;
+  box-sizing: border-box;
+  width: min(460px, 100%);
+  max-height: 100%;
+  overflow-y: auto;
+  padding: 48px 16px 32px clamp(16px, 7vw, 96px);
+  animation: rise 0.9s var(--ease) both;
+}
 
-.card {
-  background: var(--card);
-  border: 1px solid rgba(201, 163, 106, 0.35);
-  border-radius: 10px;
-  padding: 28px 32px;
-  max-width: 360px;
-  width: 100%;
-  text-align: center;
+@keyframes rise { from { opacity: 0; transform: translateY(12px); } }
+
+.eyebrow {
+  font-size: 11px;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: var(--accent);
+  margin-bottom: 10px;
 }
 
 h1 {
-  margin: 0 0 6px;
-  font-weight: normal;
-  letter-spacing: 0.06em;
-  color: var(--accent);
+  margin: 0 0 14px;
+  font: 500 clamp(44px, 7vw, 72px)/1 var(--serif);
+  letter-spacing: 0.01em;
+  color: var(--text);
 }
 
-#status { margin: 0 0 12px; color: var(--muted); }
-
-.bar {
-  height: 3px;
-  background: rgba(255, 255, 255, 0.08);
-  border-radius: 2px;
-  overflow: hidden;
-  margin-bottom: 18px;
+.lede {
+  margin: 0 0 30px;
+  font: italic 400 20px/1.4 var(--serif);
+  color: var(--muted);
+  max-width: 34ch;
 }
 
-#progress { height: 100%; width: 0; background: var(--accent); transition: width 0.2s; }
+.loading { margin-bottom: 28px; }
+.loading[hidden] { display: none; }
+#status { margin: 0 0 10px; color: var(--muted); font-size: 13px; }
 
-button {
-  font: inherit;
-  color: var(--bg);
-  background: var(--accent);
-  border: 0;
-  border-radius: 6px;
-  padding: 10px 22px;
-  cursor: pointer;
-  margin-bottom: 18px;
+.bar { height: 2px; background: rgba(255, 255, 255, 0.08); border-radius: 2px; overflow: hidden; max-width: 280px; }
+#progress { height: 100%; width: 0; background: var(--accent); transition: width 0.3s var(--ease); }
+
+button { font: inherit; color: inherit; cursor: pointer; }
+
+.modes { display: flex; flex-direction: column; gap: 10px; margin-bottom: 30px; }
+.modes[hidden] { display: none; }
+
+.mode {
+  display: block;
+  text-align: left;
+  padding: 14px 18px 13px;
+  background: var(--glass);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  transition: border-color 0.25s var(--ease), background 0.25s var(--ease), transform 0.25s var(--ease);
+  animation: rise 0.6s var(--ease) both;
 }
+.mode:nth-child(2) { animation-delay: 0.06s; }
+.mode:nth-child(3) { animation-delay: 0.12s; }
+.mode:nth-child(4) { animation-delay: 0.18s; }
+.mode:hover:not([disabled]), .mode:focus-visible {
+  border-color: var(--line-strong);
+  background: rgba(36, 30, 24, 0.7);
+  transform: translateX(4px);
+  outline: none;
+}
+.mode[disabled] { opacity: 0.45; cursor: default; }
+.m-name { display: block; font: 500 24px/1.15 var(--serif); color: var(--text); }
+.m-name small { font: 500 10px var(--sans); letter-spacing: 0.14em; text-transform: uppercase; color: var(--accent); margin-left: 6px; vertical-align: middle; }
+.m-desc { display: block; margin-top: 3px; font-size: 13px; color: var(--muted); }
+.mode.resume { border-color: var(--line-strong); background: var(--accent-soft); }
 
-.keys { margin: 0 auto; border-collapse: collapse; color: var(--muted); font-size: 13px; }
-.keys td { padding: 2px 10px; text-align: left; }
-.keys td:first-child { color: var(--text); text-align: right; }
+.palaces { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 16px; margin-bottom: 18px; font-size: 13px; }
+.palaces .label { font-size: 11px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--muted); }
+.palace { font: 500 18px var(--serif); color: var(--muted); text-decoration: none; border-bottom: 1px solid transparent; transition: color 0.2s, border-color 0.2s; }
+a.palace:hover, a.palace:focus-visible { color: var(--text); border-color: var(--line-strong); outline: none; }
+.palace.current { color: var(--accent); border-color: var(--accent); }
+
+.controls { color: var(--muted); font-size: 13px; }
+.controls summary { cursor: pointer; letter-spacing: 0.04em; }
+.controls summary:hover { color: var(--text); }
+
+.keys { margin: 10px 0 0; border-collapse: collapse; color: var(--muted); font-size: 12.5px; }
+.keys td { padding: 2px 14px 2px 0; text-align: left; }
+.keys td:first-child { color: var(--text); }
 
 #hint {
   position: fixed;
@@ -90,7 +151,7 @@ button {
   padding: 8px 16px;
   border-radius: 6px;
   background: var(--card);
-  border: 1px solid rgba(201, 163, 106, 0.35);
+  border: 1px solid var(--line);
   color: var(--text);
   font-size: 14px;
   pointer-events: none;
@@ -118,7 +179,7 @@ button {
   box-sizing: border-box;
   padding: 16px 18px 12px;
   background: var(--card);
-  border: 1px solid rgba(201, 163, 106, 0.35);
+  border: 1px solid var(--line);
   border-radius: 10px;
   font-size: 14px;
   pointer-events: none;
@@ -191,3 +252,7 @@ button {
 .tut-item { font-size: 16px; margin-bottom: 6px; }
 .tut-image { font-style: italic; }
 .tut-hook { color: var(--muted); font-size: 13px; }
+
+/* The key hint belongs to walking, not to the title screen. */
+#overlay:not(.hidden) ~ #hint { opacity: 0; }
+#hint { transition: opacity 0.4s; }
