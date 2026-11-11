@@ -64,6 +64,7 @@ export class LociHints {
     this.group = new THREE.Group();
     this.group.visible = this.shown = false;
     this.flashUntil = 0;
+    this.focus = 0; // a number kept lit on its own (Play), 0 for none
     this.markers = loci.map((locus, i) => {
       const map = badge(i + 1);
       // Two sprites per number: a solid one hidden by walls, and a faint one
@@ -102,10 +103,10 @@ export class LociHints {
 
   update(time) {
     const flashing = this.flashUntil > performance.now();
-    this.group.visible = this.shown || flashing;
+    this.group.visible = this.shown || flashing || this.focus > 0;
     if (!this.group.visible) return;
     for (const m of this.markers) {
-      m.visible = this.shown || m.userData.n === this.flashN;
+      m.visible = this.shown || m.userData.n === this.focus || (flashing && m.userData.n === this.flashN);
       m.position.y = m.userData.base + Math.sin(time * 1.6 + m.userData.n * 0.7) * BOB;
     }
   }

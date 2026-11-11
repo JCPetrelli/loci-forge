@@ -24,6 +24,9 @@ export class Run {
     this.index = 0; // locus index (0-based) within the current phase
     this.order = this.items.map((_, i) => i); // recall order (forwards for now)
     this.answers = new Array(length).fill(undefined);
+    this.times = new Array(length).fill(0); // ms from question to answer
+    this.streak = 0;
+    this.bestStreak = 0;
     this.started = Date.now();
   }
 
@@ -51,9 +54,14 @@ export class Run {
     return shuffle(pool, this.rand);
   }
 
-  answer(choice) {
+  // `choice` is the item picked, or null for "I don't know".
+  answer(choice, ms = 0) {
     this.answers[this.locus] = choice;
-    return choice === this.item;
+    this.times[this.locus] = ms;
+    const right = choice === this.item;
+    this.streak = right ? this.streak + 1 : 0;
+    this.bestStreak = Math.max(this.bestStreak, this.streak);
+    return right;
   }
 
   get score() { return this.answers.filter((a, i) => a === this.items[i]).length; }

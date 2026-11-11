@@ -39,7 +39,7 @@ export class Play {
   close() {
     this.active = false;
     this.el.hidden = true;
-    if (this.hints) this.hints.visible = false;
+    if (this.hints) { this.hints.visible = false; this.hints.focus = 0; }
     clearInterval(this.timer);
   }
 
@@ -69,10 +69,12 @@ export class Play {
 
   // Glide to locus i, then show `view` there.
   async visit(i, view) {
+    if (this.hints) this.hints.focus = 0;
     this.show('travel', { i });
     await this.glide.to(this.poses[i]);
     if (!this.active) return;
-    this.hints?.flash(i + 1);
+    if (this.hints) this.hints.focus = i + 1;
+    this.asked = performance.now();
     this.show(view, { i, choices: view === 'recall' ? this.run.choices() : undefined });
   }
 
@@ -125,8 +127,8 @@ export class Play {
   }
 
   pick(choice) {
-    if (this.data.answered) return;
-    const right = this.run.answer(choice);
+    if (this.data.answered !== undefined) return;
+    const right = this.run.answer(choice, performance.now() - this.asked);
     this.show('recall', { ...this.data, answered: choice, right });
     setTimeout(() => this.active && this.advance(), right ? FEEDBACK_MS : FEEDBACK_MS * 1.8);
   }
@@ -144,6 +146,7 @@ export class Play {
     if (act === 'skip') this.endBreak();
     if (act === 'odd') this.pickOdd(+value, b);
     if (act === 'pick') this.pick(value);
+    if (act === 'unknown') this.pick(null);
     if (act === 'again') this.start();
     if (act === 'setup') this.show('setup');
     if (act === 'exit') this.onExit();
@@ -160,6 +163,6 @@ export class Play {
     else if (v === 'recall' && /^Digit[1-4]$/.test(e.code)) {
       const c = this.data.choices?.[+e.code.slice(5) - 1];
       if (c) this.pick(c);
-    } else if (v === 'results' && go) { e.preventDefault(); this.start(); }
+    } else if (v === 'recall' && (e.code === 'Digit0' || e.code === 'KeyD')) this.pick(null); else if (v === 'results' && go) { e.preventDefault(); this.start(); }
   }
 }

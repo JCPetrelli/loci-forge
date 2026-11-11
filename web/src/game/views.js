@@ -81,17 +81,24 @@ export function rest(play, { left }) {
 }
 
 export function recall(play, { i, choices, answered, right }) {
-  const item = play.run.items[i];
+  const run = play.run;
+  const item = run.items[i];
+  const done = answered !== undefined;
+  const say = !done ? ''
+    : right ? (run.streak >= 3 ? `Yes. ${run.streak} in a row.` : 'Yes.')
+    : answered === null ? `It was the ${esc(item)}. Picture it at the ${esc(lower(play.label(i)))} now.`
+    : `It was the ${esc(item)}. See it there now.`;
   return `
-    <section class="play-card recall">
-      <div class="eyebrow">Place ${i + 1} of ${play.run.length}</div>
+    <section class="play-card recall ${done ? (right ? 'is-right' : 'is-wrong') : ''}">
+      <div class="eyebrow">Place ${i + 1} of ${run.length}</div>
       <h2>What did you leave at the ${esc(lower(play.label(i)))}?</h2>
       <div class="choices">${choices.map((c, k) => {
-        const state = !answered ? '' : c === item ? 'right' : c === answered ? 'wrong' : 'dim';
-        return `<button class="choice ${state}" data-act="pick" data-value="${esc(c)}" ${answered ? 'disabled' : ''}>
+        const state = !done ? '' : c === item ? 'right' : c === answered ? 'wrong' : 'dim';
+        return `<button class="choice ${state}" data-act="pick" data-value="${esc(c)}" ${done ? 'disabled' : ''}>
           <kbd>${k + 1}</kbd>${esc(c)}</button>`;
       }).join('')}</div>
-      <p class="feedback" role="status">${!answered ? '' : right ? 'Yes.' : `It was the ${esc(item)}. See it there now.`}</p>
+      ${done ? '' : '<button class="unknown" data-act="unknown">I don\'t remember <kbd>0</kbd></button>'}
+      <p class="feedback" role="status" aria-live="polite">${say}</p>
       ${progress(play, i)}
     </section>`;
 }
@@ -108,7 +115,7 @@ export function results(play) {
         const a = run.answers[k];
         const ok = a === it;
         return `<li class="${ok ? 'ok' : 'miss'}"><span class="t-place">${esc(play.label(k))}</span>
-          <span class="t-item">${esc(it)}${ok ? '' : ` <s>${esc(a ?? '—')}</s>`}</span></li>`;
+          <span class="t-item">${esc(it)}${ok ? '' : a ? ` <s>${esc(a)}</s>` : ' <i>not recalled</i>'}</span></li>`;
       }).join('')}</ol>
       <div class="play-actions">
         <button class="primary" data-act="again" autofocus>New list <kbd>Space</kbd></button>

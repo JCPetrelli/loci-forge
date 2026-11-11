@@ -31,6 +31,13 @@ export default async function (page, palace, out) {
   await page.keyboard.press('Space');
   for (let i = 0; i < 5; i++) {
     await waitView('recall');
+    if (i === 3) {
+      await page.keyboard.press('Digit0'); // "I don't remember"
+      await page.waitForTimeout(300);
+      await shot('recall-unknown');
+      await page.waitForFunction(() => window.loci.play.view !== 'recall' || window.loci.play.data.answered === undefined, null, { timeout: 8000 });
+      continue;
+    }
     const pick = await page.evaluate((wrong) => {
       const { play } = window.loci;
       const answer = play.run.item;
@@ -39,12 +46,12 @@ export default async function (page, palace, out) {
     }, i === 1);
     await page.keyboard.press(`Digit${pick}`);
     if (i === 1) { await page.waitForTimeout(300); await shot('recall-wrong'); }
-    await page.waitForFunction(() => window.loci.play.view !== 'recall' || !window.loci.play.data.answered, null, { timeout: 8000 });
+    await page.waitForFunction(() => window.loci.play.view !== 'recall' || window.loci.play.data.answered === undefined, null, { timeout: 8000 });
   }
   await waitView('results');
   const score = await page.evaluate(() => window.loci.play.run.score);
   await page.waitForTimeout(400);
   await shot('results');
-  if (score !== 4) throw new Error(`expected 4 of 5, got ${score} (${await view()})`);
+  if (score !== 3) throw new Error(`expected 3 of 5, got ${score} (${await view()})`);
   await page.keyboard.press('Escape');
 }
