@@ -116,9 +116,67 @@ export function computePoses(floor, view, loci, start) {
 
 const smoother = (t) => t * t * t * (t * (t * 6 - 15) + 10);
 
+// ---- Path planning: never glide through a wall or a floor ----
+const PATH_SAMPLES = 24;
+const PATH_CLEAR = 0.3; // metres the eye keeps from surfaces along the way
+
+// Is the polyline sampled from `curve` clear of geometry?
+export function curveClear(view, curve) {
+  const pts = curve.getPoints(PATH_SAMPLES);
+  for (let i = 1; i < pts.length; i++) {
+    const a = pts[i - 1];
+    const b = pts[i];
+    const d = _dir.subVectors(b, a);
+    const len = d.length();
+    if (len < 1e-4) continue;
+    d.divideScalar(len);
+    if (firstHit(view, a, d, len + PATH_CLEAR)) return false;
+  }
+  for (let i = 2; i < pts.length - 2; i += 3) {
+    view.closestPointToPoint(pts[i], _hit);
+    if (_hit.distance < PATH_CLEAR) return false;
+  }
+  return true;
+}
+
+function arc(from, to) {
+  const span = from.distanceTo(to);
+  const lift = Math.min(0.6, span * 0.08);
+  const c1 = from.clone().lerp(to, 1 / 3); c1.y += lift;
+  const c2 = from.clone().lerp(to, 2 / 3); c2.y += lift;
+  return new THREE.CubicBezierCurve3(from.clone(), c1, c2, to.clone());
+}
+
+// A clear curve from `from` to `to`: the gentle arc if it is clear, else a
+// smooth curve through one detour point; null if neither (the caller cuts).
+export function planPath(view, from, to) {
+  const direct = arc(from, to);
+  if (!view || curveClear(view, direct)) return direct;
+  const mid = from.clone().lerp(to, 0.5);
+  const along = new THREE.Vector3().subVectors(to, from).setY(0);
+  const side = new THREE.Vector3(-along.z, 0, along.x).normalize();
+  if (side.lengthSq() < 1e-6) side.set(1, 0, 0);
+  let best = null;
+  for (const up of [0, 0.8, 1.6, 2.4, -0.6]) {
+    for (const off of [0, 1, -1, 2, -2, 3, -3, 4.5, -4.5]) {
+      const m = mid.clone().addScaledVector(side, off);
+      m.y += up;
+      const curve = new THREE.CatmullRomCurve3([from.clone(), m, to.clone()], false, 'centripetal');
+      if (!curveClear(view, curve)) continue;
+      const cost = Math.abs(off) + Math.abs(up) * 1.3;
+      if (!best || cost < best.cost) best = { curve, cost };
+    }
+    if (best) break;
+  }
+  return best?.curve ?? null;
+}
+
 export class Glide {
-  constructor(camera) {
+  // `view` is the BVH of drawn meshes (for path checks), `veil` a fade element.
+  constructor(camera, { view = null, veil = null } = {}) {
     this.camera = camera;
+    this.view = view;
+    this.veil = veil;
     this.eye = new THREE.Vector3();
     this.look = new THREE.Vector3();
     this.anim = null;
@@ -139,16 +197,26 @@ export class Glide {
   to(pose) {
     if (this.reduced) { this.set(pose); return Promise.resolve(); }
     const from = { eye: this.eye.clone(), look: this.look.clone() };
-    const span = from.eye.distanceTo(pose.eye);
-    const time = THREE.MathUtils.clamp(span / SPEED, MIN_TIME, MAX_TIME);
-    // A gentle arc: control points a third of the way along, lifted a little.
-    const lift = Math.min(0.6, span * 0.08);
-    const c1 = from.eye.clone().lerp(pose.eye, 1 / 3); c1.y += lift;
-    const c2 = from.eye.clone().lerp(pose.eye, 2 / 3); c2.y += lift;
-    const curve = new THREE.CubicBezierCurve3(from.eye, c1, c2, pose.eye.clone());
+    const curve = planPath(this.view, from.eye, pose.eye);
     this.anim?.resolve();
+    this.lastCut = !curve;
+    if (!curve) return this.cut(pose);
+    const time = THREE.MathUtils.clamp(curve.getLength() / SPEED, MIN_TIME, MAX_TIME);
     return new Promise((resolve) => {
       this.anim = { curve, from, pose, time, t: 0, resolve };
+    });
+  }
+
+  // No clear path: fade through black and reappear at the pose.
+  cut(pose) {
+    if (!this.veil) { this.set(pose); return Promise.resolve(); }
+    this.veil.classList.add('on');
+    return new Promise((resolve) => {
+      setTimeout(() => {
+        this.set(pose);
+        this.veil.classList.remove('on');
+        setTimeout(resolve, 350);
+      }, 600);
     });
   }
 

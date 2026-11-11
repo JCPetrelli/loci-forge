@@ -559,3 +559,11 @@ button:focus-visible, a:focus-visible, input:focus-visible, summary:focus-visibl
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.01ms !important; animation-delay: 0ms !important; transition-duration: 0.01ms !important; }
 }
+
+/* Per-palace accent: the Garden trades gold for a soft red lacquer. */
+body[data-palace="garden"] {
+  --accent: #e2a07a;
+  --accent-soft: rgba(226, 160, 122, 0.13);
+  --line: rgba(226, 160, 122, 0.24);
+  --line-strong: rgba(226, 160, 122, 0.5);
+}

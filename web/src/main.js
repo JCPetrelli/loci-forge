@@ -20,6 +20,7 @@ import { Tutorial } from './tutorial.js';
 const params = new URLSearchParams(location.search);
 const palace = params.get('palace') || 'archive';
 const base = `assets/${palace}/`;
+document.body.dataset.palace = palace; // per-palace accent colour (style.css)
 
 const ui = {
   overlay: document.getElementById('overlay'),
@@ -171,7 +172,7 @@ async function main() {
   const lociAt = (lociData?.loci ?? []).map((l) => fromBlender(l.at));
   const viewBvh = buildWorld(drawn);
   const poses = computePoses(mover.bvh, viewBvh, lociAt, player.pos.clone().setY(player.pos.y + info.walker.eye_height));
-  const glide = new Glide(camera);
+  const glide = new Glide(camera, { view: viewBvh, veil: document.getElementById('veil') });
   const viewWorld = viewBvh;
   hints?.addThreads((p) => {
     const hit = viewWorld.raycastFirst(new THREE.Ray(p, new THREE.Vector3(0, -1, 0)), THREE.DoubleSide);
@@ -179,7 +180,7 @@ async function main() {
   });
 
   const input = new Input(renderer.domElement);
-  window.loci = { player, input, mover, scene, camera, renderer, hints, portals, tutorial, poses, glide, mannequin }; // for the console and tests
+  window.loci = { viewBvh, player, input, mover, scene, camera, renderer, hints, portals, tutorial, poses, glide, mannequin }; // for the console and tests
   ui.status.textContent = 'Ready';
   // Play: no pointer lock, the camera glides; its own loop runs while it is open.
   const play = poses.length ? new Play({
