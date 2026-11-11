@@ -3,6 +3,7 @@
 // is framed right of centre so the menu on the left never covers it.
 // Under reduced motion it holds one still shot.
 import * as THREE from 'three';
+import { reducedMotion } from './settings.js';
 
 const SHOT = 11; // seconds per shot
 const PUSH = 0.28; // fraction of the way towards the locus covered in a shot
@@ -16,7 +17,7 @@ export class Drift {
     this.camera = camera;
     this.poses = poses;
     this.fade = fadeEl;
-    this.still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
     this.order = poses.map((_, i) => i).sort(() => Math.random() - 0.5);
     this.k = 0;
     this.t = 0;
@@ -41,7 +42,7 @@ export class Drift {
   get pose() { return this.poses[this.order[this.k % this.order.length]]; }
 
   update(dt) {
-    if (!this.running || this.still) return;
+    if (!this.running || reducedMotion()) return;
     this.t += dt;
     if (this.t > SHOT - FADE) this.fade.classList.add('on');
     if (this.t >= SHOT) {

@@ -2,6 +2,7 @@
 // fine film grain and a light colour grade per palace. It switches itself off
 // if frames get slow, and keeps the grain still under reduced motion.
 import * as THREE from 'three';
+import { reducedMotion } from './settings.js';
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
@@ -51,7 +52,7 @@ export class Post {
   constructor(renderer, scene, camera, palace) {
     this.renderer = renderer;
     this.enabled = true;
-    this.still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
     const g = GRADES[palace] ?? GRADES.default;
     const size = renderer.getSize(new THREE.Vector2());
     this.composer = new EffectComposer(renderer);
@@ -97,7 +98,7 @@ export class Post {
       if (!this.lowRes) { this.lowRes = true; this.renderer.setPixelRatio(1); this.setSize(); console.info('post: 1x resolution (slow frames)'); }
       else { this.enabled = false; console.info('post: off (slow frames)'); }
     }
-    if (!this.still) this.finish.uniforms.time.value = now / 1000;
+    if (!reducedMotion()) this.finish.uniforms.time.value = now / 1000;
     this.composer.render();
   }
 }

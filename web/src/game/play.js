@@ -2,6 +2,7 @@
 // the play panel. No pointer lock: the camera glides, the player clicks or
 // presses keys. Views are small functions in views.js.
 import { deckById } from './decks.js';
+import { reducedMotion } from '../settings.js';
 import { OddOne } from './oddone.js';
 import { MapTest } from './maptest.js';
 import { Progress } from './progress.js';
@@ -139,7 +140,7 @@ export class Play {
   // A title card between phases: large words that fade in and out.
   async phaseTitle(title, sub) {
     this.show('phase', { title, sub });
-    await new Promise((r) => setTimeout(r, matchMedia('(prefers-reduced-motion: reduce)').matches ? 900 : 1700));
+    await new Promise((r) => setTimeout(r, reducedMotion() ? 900 : 1700));
   }
 
   async startBreak() {

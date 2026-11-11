@@ -3,6 +3,7 @@
 // A pose stands back from the locus marker, on a real floor at eye height,
 // with a clear line of sight; it prefers the side you approach from.
 import * as THREE from 'three';
+import { reducedMotion } from './settings.js';
 
 const EYE = 1.6; // metres above the floor
 const DISTANCES = [3.2, 2.6, 3.8, 2.0, 4.6, 5.6];
@@ -180,7 +181,7 @@ export class Glide {
     this.eye = new THREE.Vector3();
     this.look = new THREE.Vector3();
     this.anim = null;
-    this.reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
   }
 
   get busy() { return !!this.anim; }
@@ -195,7 +196,7 @@ export class Glide {
 
   // Glide to a pose; resolves when there. With reduced motion it cuts.
   to(pose) {
-    if (this.reduced) { this.set(pose); return Promise.resolve(); }
+    if (reducedMotion()) { this.set(pose); return Promise.resolve(); }
     const from = { eye: this.eye.clone(), look: this.look.clone() };
     const curve = planPath(this.view, from.eye, pose.eye);
     this.anim?.resolve();

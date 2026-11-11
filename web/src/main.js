@@ -11,6 +11,7 @@ import { Mannequin } from './mannequin.js';
 import { Menu } from './menu.js';
 import { Post } from './post.js';
 import { Sound } from './sound.js';
+import { SettingsPanel, onChange as onSettings, settings as getSettings } from './settings.js';
 import { Play } from './game/play.js';
 import { buildWorld, Mover } from './physics.js';
 import { Player } from './player.js';
@@ -35,6 +36,7 @@ const ui = {
 
 // Sound starts on the first click or key (browsers require a gesture).
 const sound = new Sound(palace);
+sound.volume = getSettings().volume;
 const soundBtn = document.getElementById('sound');
 const showSound = () => {
   soundBtn.classList.toggle('off', !sound.on);
@@ -124,7 +126,12 @@ async function main() {
   const info = await (await fetch(`${base}palace.json`, { cache: 'no-cache' })).json();
   const v = `?v=${encodeURIComponent(info.exported)}`;
   document.title = `${ui.overlay.querySelector('#title').textContent} · loci-forge`;
-  lens = info.walker.lens;
+  lens = getSettings().lens ?? info.walker.lens;
+  new SettingsPanel({ button: document.getElementById('gear'), el: document.getElementById('settings'), palace, defaultLens: info.walker.lens });
+  onSettings((st) => {
+    sound.setVolume(st.volume);
+    if (st.lens) { lens = st.lens; fitCamera(); }
+  });
   fitCamera();
   if (info.sky?.background) {
     scene.background.setRGB(...info.sky.background, THREE.LinearSRGBColorSpace);

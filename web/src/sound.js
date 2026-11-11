@@ -14,6 +14,7 @@ export class Sound {
     let saved = null;
     try { saved = localStorage.getItem(KEY); } catch { /* storage off */ }
     this.on = saved !== 'off';
+    this.volume = 0.8;
   }
 
   // Create the audio graph on the first user gesture.
@@ -44,7 +45,12 @@ export class Sound {
     if (!this.ctx) return;
     const t = this.ctx.currentTime;
     this.master.gain.cancelScheduledValues(t);
-    this.master.gain.setTargetAtTime(on ? 0.9 : 0, t, on ? 1.2 : 0.15);
+    this.master.gain.setTargetAtTime(on ? 1.1 * this.volume : 0, t, on ? 1.2 : 0.15);
+  }
+
+  setVolume(v) {
+    this.volume = v;
+    this.setOn(this.on);
   }
 
   toggle() { this.setOn(!this.on); return this.on; }
