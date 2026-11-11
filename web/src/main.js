@@ -170,8 +170,11 @@ async function main() {
 
   // Viewing poses for the guided glide (Play), computed once from the collision world.
   const lociAt = (lociData?.loci ?? []).map((l) => fromBlender(l.at));
+  const t0 = performance.now();
   const viewBvh = buildWorld(drawn);
+  const t1 = performance.now();
   const poses = computePoses(mover.bvh, viewBvh, lociAt, player.pos.clone().setY(player.pos.y + info.walker.eye_height));
+  const timings = { viewBvh: Math.round(t1 - t0), poses: Math.round(performance.now() - t1) };
   const glide = new Glide(camera, { view: viewBvh, veil: document.getElementById('veil') });
   const viewWorld = viewBvh;
   hints?.addThreads((p) => {
@@ -180,7 +183,7 @@ async function main() {
   });
 
   const input = new Input(renderer.domElement);
-  window.loci = { viewBvh, player, input, mover, scene, camera, renderer, hints, portals, tutorial, poses, glide, mannequin }; // for the console and tests
+  window.loci = { timings, viewBvh, player, input, mover, scene, camera, renderer, hints, portals, tutorial, poses, glide, mannequin }; // for the console and tests
   ui.status.textContent = 'Ready';
   // Play: no pointer lock, the camera glides; its own loop runs while it is open.
   const play = poses.length ? new Play({
@@ -194,18 +197,34 @@ async function main() {
       player.place();
       ui.overlay.classList.remove('hidden');
       refreshReviews().then(() => menu.render(false));
-      startTitle();
+  startTitle();
       menu.render(false);
     },
   }) : null;
   window.loci.play = play;
   window.loci.sound = sound;
-  const playLoop = () => {
-    const dt = Math.min(clock.getDelta(), 0.05);
+  const clock = new THREE.Clock();
+  // Run `step(dt)` at most `fps()` times a second (0 = every frame); the
+  // skipped frames' time is carried over so motion keeps its speed.
+  const IDLE_FPS = 24;
+  const DRIFT_FPS = 30;
+  let carried = 0;
+  const paced = (fps, step) => () => {
+    carried += clock.getDelta();
+    const f = fps();
+    if (f && carried < 1 / f - 0.002) return;
+    step(Math.min(carried, 0.25)); // time-based motion: slow machines skip, never crawl
+    carried = 0;
+  };
+
+  // Play renders at full rate only while the camera glides; a still screen
+  // (a card waiting for the player) drops to IDLE_FPS to keep laptops cool.
+  const playLoop = paced(() => (glide.busy ? 0 : IDLE_FPS), (dt) => {
+    post.fullRate = glide.busy;
     glide.update(dt);
     hints?.update(clock.elapsedTime);
     render();
-  };
+  });
 
   // Kept lists due for review appear on the title screen.
   const refreshReviews = async () => {
@@ -256,7 +275,6 @@ async function main() {
   });
 
   // Only run the loop while walking; when paused, the last frame stays on screen.
-  const clock = new THREE.Clock();
   const post = new Post(renderer, scene, camera, palace);
   if (params.has('nopost')) post.enabled = false;
   window.loci.post = post;
@@ -266,11 +284,13 @@ async function main() {
   // playing; after a pause the menu shows the frozen frame instead.
   const drift = new Drift(camera, poses, document.getElementById('veil'));
   window.loci.drift = drift;
-  const titleLoop = () => {
-    drift.update(Math.min(clock.getDelta(), 0.05));
+  // The drift is slow: 30 fps is smooth enough for it.
+  const titleLoop = paced(() => DRIFT_FPS, (dt) => {
+    post.fullRate = false;
+    drift.update(dt);
     hints?.update(clock.elapsedTime);
     render();
-  };
+  });
   const startTitle = () => {
     mannequin.root.visible = false;
     drift.start();
@@ -281,9 +301,11 @@ async function main() {
     drift.stop();
     mannequin.root.visible = true;
   };
+  window.loci.startTitle = startTitle;
   startTitle();
   let leaving = false;
   const loop = () => {
+    post.fullRate = true;
     // Read key presses before player.update consumes them.
     if (hints && input.pressed.has('KeyL')) hints.toggle();
     tutorial?.update(input.pressed, player.pos);

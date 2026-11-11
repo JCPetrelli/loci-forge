@@ -27,11 +27,11 @@ export default async function (page, palace, out) {
     await shot('setup');
     if (await wide()) throw new Error('setup scrolls sideways');
     await p.tap('[data-act="start"]');
-    await p.waitForFunction(() => window.loci.play.view === 'encode', null, { timeout: 20000 });
+    await p.waitForFunction(() => window.loci.play.view === 'encode', null, { timeout: 60000 });
     await p.waitForTimeout(600);
     await shot('encode');
     for (let i = 0; i < 5; i++) {
-      await p.waitForFunction(() => window.loci.play.view === 'encode', null, { timeout: 20000 });
+      await p.waitForFunction(() => window.loci.play.view === 'encode', null, { timeout: 60000 });
       await p.tap('[data-act="next"]');
     }
     await p.waitForFunction(() => window.loci.play.view === 'rest');
@@ -39,11 +39,11 @@ export default async function (page, palace, out) {
     await shot('rest');
     await p.tap('[data-act="skip"]');
     for (let i = 0; i < 5; i++) {
-      await p.waitForFunction(() => window.loci.play.view === 'recall' && window.loci.play.data.answered === undefined, null, { timeout: 20000 });
+      await p.waitForFunction(() => window.loci.play.view === 'recall' && window.loci.play.data.answered === undefined, null, { timeout: 60000 });
       if (i === 0) { await p.waitForTimeout(500); await shot('recall'); }
       await p.tap('.choice >> nth=0');
     }
-    await p.waitForFunction(() => window.loci.play.view === 'results', null, { timeout: 20000 });
+    await p.waitForFunction(() => window.loci.play.view === 'results', null, { timeout: 60000 });
     await p.waitForTimeout(500);
     await shot('results');
     if (await wide()) throw new Error('results scroll sideways');

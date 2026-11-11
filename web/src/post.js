@@ -68,14 +68,16 @@ export class Post {
     this.composer.addPass(new OutputPass());
     this.slow = 0;
     this.last = 0;
+    this.fullRate = true; // set by the loops: false while frames are paced
     this.scene = scene;
     this.camera = camera;
     this.setSize();
     addEventListener('resize', () => this.setSize());
   }
 
+  // The effects are soft, so they don't need retina resolution: cap at 1.5.
   setSize() {
-    this.composer.setPixelRatio(this.renderer.getPixelRatio());
+    this.composer.setPixelRatio(Math.min(this.renderer.getPixelRatio(), this.lowRes ? 1 : 1.5));
     this.composer.setSize(innerWidth, innerHeight);
     this.finish.uniforms.aspect.value = innerWidth / innerHeight;
   }
@@ -83,11 +85,18 @@ export class Post {
   render() {
     if (!this.enabled) return this.renderer.render(this.scene, this.camera);
     const now = performance.now();
-    // If frames stay slower than ~30 fps for two seconds, drop to plain rendering.
+    // Frames slower than ~30 fps for two seconds count as slow, but only while
+    // the loop is meant to run at full rate (paced idle frames are slow on purpose).
     const dt = now - this.last;
     this.last = now;
-    if (dt > 34 && dt < 500) this.slow += dt; else this.slow = Math.max(0, this.slow - dt);
-    if (this.slow > 2000 && !this.forced) { this.enabled = false; console.info('post: off (slow frames)'); }
+    if (this.fullRate && dt > 34 && dt < 500) this.slow += dt;
+    else if (this.fullRate) this.slow = Math.max(0, this.slow - dt);
+    // Slow frames: first drop to 1× resolution, then turn the effects off.
+    if (this.slow > 2000 && !this.forced) {
+      this.slow = 0;
+      if (!this.lowRes) { this.lowRes = true; this.renderer.setPixelRatio(1); this.setSize(); console.info('post: 1x resolution (slow frames)'); }
+      else { this.enabled = false; console.info('post: off (slow frames)'); }
+    }
     if (!this.still) this.finish.uniforms.time.value = now / 1000;
     this.composer.render();
   }
