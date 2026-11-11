@@ -92,6 +92,8 @@ export class Play {
     const deck = deckById(this.settings.deck);
     const { length, order, typed } = this.settings;
     this.run = new Run({ deck, length, order, typed });
+    await this.phaseTitle(`${length} places`, 'Make one image at each');
+    if (!this.active) return;
     if (this.hints) this.hints.visible = true;
     await this.visit(0, 'encode');
   }
@@ -131,7 +133,15 @@ export class Play {
     }
   }
 
-  startBreak() {
+  // A title card between phases: large words that fade in and out.
+  async phaseTitle(title, sub) {
+    this.show('phase', { title, sub });
+    await new Promise((r) => setTimeout(r, matchMedia('(prefers-reduced-motion: reduce)').matches ? 900 : 1700));
+  }
+
+  async startBreak() {
+    await this.phaseTitle('The break', 'A minute of something else');
+    if (!this.active) return;
     if (this.hints) this.hints.visible = false;
     let left = BREAK_SECONDS;
     this.odd = new OddOne();
@@ -145,9 +155,13 @@ export class Play {
     }, 1000);
   }
 
-  endBreak() {
+  async endBreak() {
     clearInterval(this.timer);
+    if (this.run.phase !== 'break') return;
     this.run.advancePhase();
+    const how = { forward: 'Place by place, from the first', backward: 'Backwards, from the last place', random: 'The places in any order' }[this.run.mode.order];
+    await this.phaseTitle('Bring them back', how);
+    if (!this.active) return;
     this.visit(this.run.locus, 'recall');
   }
 
@@ -187,6 +201,15 @@ export class Play {
     this.run.keptId = reviews.keep(this.progress.data, this.run);
     this.progress.save();
     this.render();
+  }
+
+  // Esc: leave at once outside a run; inside one, ask first (Esc again leaves).
+  escape() {
+    const inRun = ['encode', 'recall', 'rest', 'travel'].includes(this.view);
+    if (this.view === 'leave') return this.onExit();
+    if (!inRun) return this.onExit();
+    this.paused = { view: this.view, data: this.data };
+    this.show('leave');
   }
 
   finishIntro() {
@@ -231,6 +254,8 @@ export class Play {
     if (act === 'climb') { this.settings.length = +value; this.start(); }
     if (act === 'setup') this.show('setup');
     if (act === 'exit') this.onExit();
+    if (act === 'leave') this.onExit();
+    if (act === 'stay') this.show(this.paused.view, this.paused.data);
     if (act === 'map') { this.resultsData = this.data; this.map = new MapTest(this.points, this.run.items, this.entrance); this.show('map'); }
     if (act === 'map-item') { this.map.select(value); this.render(); }
     if (act === 'map-dot') { this.map.tap(+value); this.render(); }
@@ -247,7 +272,7 @@ export class Play {
 
   key(e) {
     if (!this.active) return;
-    if (e.code === 'Escape') { e.preventDefault(); return this.onExit(); }
+    if (e.code === 'Escape') { e.preventDefault(); return this.escape(); }
     // While typing an answer, keys belong to the text field (Enter submits).
     if (e.target.id === 'typed') {
       if (e.code === 'Enter') { e.preventDefault(); this.submitTyped(); }

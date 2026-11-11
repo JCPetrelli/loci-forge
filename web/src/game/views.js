@@ -13,7 +13,7 @@ const lower = (s) => s.charAt(0).toLowerCase() + s.slice(1);
 // Prompts that push the player to bind the item to the place, never an image.
 const PROMPTS = [
   (place) => `Make it touch the ${place}. What is it doing there?`,
-  (place) => `Make it huge, or make there be hundreds. How does the ${place} cope?`,
+  (place) => `Make it huge, or make hundreds of them. How does the ${place} cope?`,
   (place) => `Add a sound or a smell. What do you hear at the ${place}?`,
   (place) => `Something happens here. What does it do to the ${place}?`,
 ];
@@ -204,6 +204,23 @@ export function map(play) {
     </section>`;
 }
 
+export function phase(play, { title, sub }) {
+  return `<section class="phase-title" aria-live="polite"><div class="pt-title">${esc(title)}</div><div class="pt-sub">${esc(sub)}</div></section>`;
+}
+
+export function leave(play) {
+  const run = play.run;
+  return `
+    <section class="play-card leave">
+      <h2>Leave this run?</h2>
+      <p class="play-lede small">${run.phase === 'encode' ? 'The images you made so far will fade unused.' : 'This run will not count.'}</p>
+      <div class="play-actions">
+        <button class="primary" data-act="stay" autofocus>Keep going</button>
+        <button class="quiet" data-act="leave">Leave <kbd>Esc</kbd></button>
+      </div>
+    </section>`;
+}
+
 export function reviewIntro(play, { kept }) {
   const r = reviews.nextReview(kept);
   return `
@@ -232,7 +249,7 @@ export function results(play, change = {}) {
       <p class="play-lede">${run.review ? (run.perfect ? 'Every one is still there.'
         : 'Walk to the places that faded and make those images again, stranger than before.')
         : run.perfect ? 'Every one came back. Try a longer list on the same places.'
-        : 'The misses are where the image did not touch the place. Make those stranger next time.'}</p>
+        : 'The misses are where the image didn\'t touch the place. Next time make those images break, climb or soak the place.'}</p>
       <ol class="tally">${run.items.map((it, k) => {
         const a = run.answers[k];
         const ok = run.isRight(k);
