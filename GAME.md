@@ -45,7 +45,7 @@ The game provides practice items only. It never shows or suggests a mnemonic ima
 - [x] 20. Mini map: a top-down route map in recall (the van der Kamp map test as an optional bonus round).
 - [x] 21. Polish pass: transitions between phases, empty states, copy edit (plain, short sentences).
 - [x] 22. Performance: measure frame time headless, lazy-load the post-processing, cap pixel ratio on weak GPUs.
-- [ ] 23. Docs: README "Play" section, CLAUDE.md architecture for game modules, screenshots.
+- [x] 23. Docs: README "Play" section, CLAUDE.md architecture for game modules, screenshots.
 
 ## Log
 
@@ -72,3 +72,4 @@ Each round adds one line: time, task, result.
 - 05:20 · 20 · Map round (game/maptest.js + map view): "Bonus: the map" on results opens a top-down plate of the run's loci (unlabelled dots, double ring = upstairs, ▲ entrance from the spawn), pick a word then its place, Check shows green/red with the right word. Check tests/checks/q-map.mjs (runs after play.mjs so the first-run explainer stays first).
 - 05:30 · 21 · Phase title cards ("5 places / Make one image at each", "The break", "Bring them back / <order>") fade in and out between phases; Esc mid-run asks "Leave this run?" (Keep going / Leave, Esc twice leaves), outside a run it still leaves at once; endBreak guarded against double calls; copy edits on prompts and results advice. Check tests/checks/q-polish.mjs.
 - 06:26 · 22 · Render loops paced (main.js paced()): full rate only while the glide moves, 24 fps on still Play screens, 30 fps for the title drift; dt clamp raised to 0.25 s so glides keep their speed on slow machines instead of crawling. Post-processing at ≤1.5× pixel ratio; slow frames (counted only when full rate is expected) drop it to 1×, then off. Startup timings in window.loci.timings (Archive: view BVH ~70 ms, poses ~40 ms on an idle machine). Check tests/checks/perf.mjs. Tested under load average 25–30 from a separate Blender render, so phone.mjs timeouts went up to 60 s; Garden not re-run this round.
+- 06:26 · 23 · README: the three modes, what Play does, the no-images rule, sound, tests; Status updated. CLAUDE.md: test commands and check ordering, title/drift, game/ modules, glide planning, look modules, pacing; marker description updated. Screenshots stay in tests/out (gitignored).

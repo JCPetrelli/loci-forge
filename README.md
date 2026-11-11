@@ -97,11 +97,24 @@ just export garden.blend garden   # the Garden (about 5 min)
 just run-web       # then open http://localhost:8765/?palace=archive
 ```
 
-Click to start. The controls are the same as in Blender, with the mouse captured (Esc releases it).
+The title screen drifts slowly through the palace and offers three modes:
+
+- **Learn**: the guided tutorial (the Archive only): the story of Simonides, walking the empty route, the image rules, worked examples and coming back. It needs a keyboard and mouse.
+- **Play**: a memory game. The game gives you a list of words (everyday things, animals, a shopping list, the orchestra). The camera glides from locus to locus; at each one you make your own image of the word doing something to the place, and press Space. After a one-minute break (find the odd letter), the camera glides the route again and you recall each word: pick it from four, or type it in hard mode, in order, backwards or in any order. A perfect 5 unlocks 10, a perfect 10 unlocks 15. After a run you can try the map round (place each word on a top-down plan), see your recall per locus, and keep the list: kept lists come back on the title screen for review after a day, a week, a month and three months. Play works on phones by tapping.
+- **Walk**: free walking with the mouse captured (Esc releases it), as in Blender.
+
+The game never shows or suggests an image: it gives words and asks questions that push you to bind each word to its place. First-time players see three short cards on the method before choosing a list. Sound (generated, no files) starts on the first click; `M` or the speaker button mutes it. Scores, kept lists and settings stay in the browser's local storage.
+
+Headless tests play every mode in both palaces and save screenshots to `tests/out/`:
+
+```sh
+cd tests && npm install && cd ..
+node tests/smoke.mjs            # both palaces; or: node tests/smoke.mjs archive
+```
 
 Doors connect palaces. Walk up to the Archive's arched door (locus 15) and press `E` to go through to the Garden; its entry gate (locus 1) brings you back to the gallery. Links live in each palace's `loci.json` under `portals`, with the spot where you arrive when you come back.
 
-Press `L` to show the **loci hints**: floating numbers over the places worth hanging an image on, in walking order (entrance door, armillary sphere, clockwise round the ground floor to the piano, then up the stairs and along the gallery to the arched door onward). Look-alike objects count as one locus (the three display cases, the two paintings), since images placed on similar loci get mixed up; no two loci are the same kind of thing, and none sits directly above another. Every fifth locus has a gold badge with a hand and every tenth a purple one, the checkpoints the *Rhetorica ad Herennium* (III.18) recommends for counting along the route. Numbers always face the camera; those hidden behind walls show faintly, so the whole route stays readable. They come from `palaces/<palace>/loci.json` (Blender coordinates), which `just export` copies next to the palace; edit it and copy it to `web/assets/<palace>/` to move them without re-baking.
+Press `L` to show the **loci hints**: floating numbers over the places worth hanging an image on, in walking order (entrance door, armillary sphere, clockwise round the ground floor to the piano, then up the stairs and along the gallery to the arched door onward). Look-alike objects count as one locus (the three display cases, the two paintings), since images placed on similar loci get mixed up; no two loci are the same kind of thing, and none sits directly above another. Every fifth locus has a gold badge with a pointing hand (☞) and every tenth a purple double ring with a Roman X, the checkpoints the *Rhetorica ad Herennium* (III.18) recommends for counting along the route. Numbers always face the camera; those hidden behind walls show faintly, so the whole route stays readable. They come from `palaces/<palace>/loci.json` (Blender coordinates), which `just export` copies next to the palace; edit it and copy it to `web/assets/<palace>/` to move them without re-baking.
 
 How the export works (`scripts/export_web.py` and `scripts/loci_export/`):
 
@@ -135,7 +148,7 @@ scripts/   reusable Blender Python helpers
 
 ## Status
 
-Early stage. The walker, two palaces (the Archive and the Garden, joined by a door) and the browser player with loci hints work; the tutorial is next.
+The walker, two palaces (the Archive and the Garden, joined by a door), the browser player with loci hints, the tutorial and the Play game work. See `GAME.md` for the game's design notes and build log.
 
 ## License
 

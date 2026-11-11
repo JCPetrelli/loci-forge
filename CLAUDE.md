@@ -2,7 +2,7 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
-loci-forge builds memory palaces (method of loci) in Blender and plays them in the browser. Claude's job is the palace: well-spaced, distinct loci on a fixed route, and a tutorial that teaches the technique. Claude never generates the mnemonic images or assigns the user's notions to loci; making and placing images is the human part of the method. The one exception is the tutorial's worked examples (`palaces/archive/tutorial.json`), practice lists whose example images fade out so the learner takes over. There are two runtimes: Python inside Blender (`scripts/`, `palaces/`) and a static three.js player (`web/`). There is no test suite, linter or build step.
+loci-forge builds memory palaces (method of loci) in Blender and plays them in the browser. Claude's job is the palace: well-spaced, distinct loci on a fixed route, and a tutorial that teaches the technique. Claude never generates the mnemonic images or assigns the user's notions to loci; making and placing images is the human part of the method. The one exception is the tutorial's worked examples (`palaces/archive/tutorial.json`), practice lists whose example images fade out so the learner takes over. There are two runtimes: Python inside Blender (`scripts/`, `palaces/`) and a static three.js player (`web/`). There is no linter or build step; `node tests/smoke.mjs` runs headless browser checks (see Commands).
 
 ## Commands
 
@@ -18,7 +18,10 @@ just export            # bake loci_start.blend into web/assets/archive/ (~6 min,
 just export garden.blend garden   # bake the Garden into web/assets/garden/ (~5 min)
 just export loci_start.blend archive --size 2048 --density 45 --samples 32   # ~1 min preview bake
 just run-web           # serve web/ with no-cache headers on http://localhost:8765/?palace=archive
+node tests/smoke.mjs [palace]   # headless Chromium: loads each palace, runs tests/checks/*.mjs, screenshots to tests/out/
 ```
+
+Tests need `cd tests && npm install` once (Playwright + axe-core). Checks run in file-name order on one page per palace and share its state: `a-` runs first, `q-` after `play.mjs` (which expects the first-run explainer), `zz-` last. Software WebGL is slow; a loaded machine can push the full run past 10 minutes, so test one palace while iterating.
 
 Rebuild the Archive's furniture inside a running Blender (e.g. through the Blender MCP server), then save the .blend before exporting — `just export` reads the file from disk:
 
@@ -41,9 +44,15 @@ bpy.ops.wm.save_mainfile()
 
 **Portals** (`web/src/portals.js`, key `E`): near a portal locus the player shows a prompt, fades out and reloads as `?palace=<to>&from=<here>`; on load, the portal pointing back at `from` supplies the spawn.
 
-**Loci hints** (`web/src/loci.js`, key `L`): sprite badges from `loci.json`, drawn twice (depth-tested, plus a faint copy through walls). Every 5th locus gets a gold hand badge and every 10th a purple "Decimus" badge — a rule in code, not data, from the *Rhetorica ad Herennium*. Editing `loci.json` needs no re-bake: copy it to `web/assets/<palace>/` and reload.
+**Loci hints** (`web/src/loci.js`, key `L`): sprite badges from `loci.json`, drawn twice (depth-tested, plus a faint copy through walls). Every 5th locus gets a gold badge with a manicule (☞) and every 10th a purple double-ring "Decimus" badge with a Roman X — a rule in code, not data, from the *Rhetorica ad Herennium*. Editing `loci.json` needs no re-bake: copy it to `web/assets/<palace>/` and reload.
 
 **Tutorial** (`web/src/tutorial.js` engine and side panel, `web/src/lessons.js` steps, key `T`): only palaces with a `tutorial.json` (worked example lists, exported next to `loci.json`) have one, so today only the Archive. Steps are lists of phases (read, walk, recall, rest, examples menu); walks finish by reaching loci in order, where "reaching" is the nearest marker within 2.2 m across the floor. Wrong loci get a gentle note, never a restart. Progress and scores live in `localStorage`. `[` and `]` jump between steps, and `window.loci.tutorial` drives it from the console.
+
+**Title screen and modes** (`menu.js`, `drift.js`): Learn / Play / Walk plus the palace picker; the title camera pushes in on one locus at a time (`drift.js`) behind a `#veil` fade that sits under the menu. `?nopost` turns post-processing off.
+
+**Play** (`web/src/game/`, no pointer lock): `run.js` is the pure state of one run (encode → break → recall → results, recall order and typed mode); `play.js` the controller (keys, glide, sound, progress); `views.js` one function per screen; `decks.js` the practice word lists; `oddone.js` the break's odd-letter grid; `match.js` forgiving typed answers; `progress.js` the ladder, bests and run history in localStorage; `reviews.js` kept lists with 1 d / 1 w / 1 mo / 3 mo reviews; `stats.js` per-locus recall; `maptest.js` the bonus map round; `explainer.js` the three method cards. The game provides words only, never images.
+
+**Glide camera** (`glide.js`): `computePoses` finds a viewing pose per locus (real floor, eye 1.6 m, clear line of sight, open view scored by a ray fan against a BVH of every drawn mesh, other markers avoided); `planPath` checks each glide against that BVH and detours through a clear waypoint, or fades through `#veil` when none exists. **Look**: `post.js` (bloom, vignette, grain, per-palace grade; drops to 1× then off when slow), `sound.js` (WebAudio room tone and chimes), `loci.js` markers (Playfair numerals because canvas can't use lining figures; thread to the object; active halo). Loops are paced (`paced()` in `main.js`): full rate only while the camera moves.
 
 ## Designing loci
 
