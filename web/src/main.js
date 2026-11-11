@@ -189,6 +189,7 @@ async function main() {
       play.close();
       player.place();
       ui.overlay.classList.remove('hidden');
+      refreshReviews().then(() => menu.render(false));
       startTitle();
       menu.render(false);
     },
@@ -202,8 +203,32 @@ async function main() {
     render();
   };
 
+  // Kept lists due for review appear on the title screen.
+  const refreshReviews = async () => {
+    if (!play) return;
+    const R = await import('./game/reviews.js');
+    const data = play.progress.data;
+    const list = R.due(data).map((k) => {
+      const r = R.nextReview(k);
+      return { id: k.id, title: k.deckName, detail: `${k.items.length} places · kept ${R.ago(Date.now() - k.at)} · the ${R.label(r.days)} review` };
+    });
+    const up = R.upcoming(data);
+    menu.setReviews(list, up ? `Next review: ${up.k.deckName}, ${R.when(up.r.due - Date.now())}` : '');
+  };
+  window.loci.refreshReviews = refreshReviews;
+  window.loci.menuRender = () => menu.render(false);
+
   choose = (mode) => {
     stopTitle();
+    if (mode.startsWith('review:')) {
+      if (tutorial?.open) tutorial.toggle();
+      ui.overlay.classList.add('hidden');
+      mannequin.root.visible = false;
+      play.openReview(mode.slice(7));
+      clock.getDelta();
+      renderer.setAnimationLoop(playLoop);
+      return;
+    }
     if (mode === 'play') {
       if (tutorial?.open) tutorial.toggle();
       ui.overlay.classList.add('hidden');
@@ -217,6 +242,7 @@ async function main() {
     if (mode === 'walk' && tutorial?.open) tutorial.toggle();
     input.lock();
   };
+  await refreshReviews();
   menu.ready({ learn: tutorial ? true : 'in the Archive', play: !!play });
 
   // Only run the loop while walking; when paused, the last frame stays on screen.

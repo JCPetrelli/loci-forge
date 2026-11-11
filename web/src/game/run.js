@@ -18,12 +18,14 @@ export function shuffle(list, rand = Math.random) {
 export class Run {
   // `deck` from decks.js, `length` items (one per locus, from locus 1).
   // `order`: 'forward', 'backward' or 'random' recall; `typed`: answers are typed.
-  constructor({ deck, length, order = 'forward', typed = false, rand = Math.random }) {
+  // `items` replays a kept list (a review), which starts straight at recall.
+  constructor({ deck, length, order = 'forward', typed = false, items = null, review = null, rand = Math.random }) {
     this.deck = deck;
     this.length = length;
     this.rand = rand;
-    this.items = shuffle(deck.items, rand).slice(0, length);
-    this.phase = 'encode';
+    this.items = items ? items.slice() : shuffle(deck.items, rand).slice(0, length);
+    this.review = review; // kept-list id, or null
+    this.phase = items ? 'recall' : 'encode';
     this.index = 0; // locus index (0-based) within the current phase
     this.mode = { order, typed };
     const forward = this.items.map((_, i) => i);

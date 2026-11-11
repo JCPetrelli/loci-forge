@@ -37,7 +37,7 @@ The game provides practice items only. It never shows or suggests a mnemonic ima
 - [x] 12. Sound: soft generated ambience and chimes (WebAudio, no files), mute toggle, off by default until first click.
 - [x] 13. Restyle the tutorial panel to the new design; launch it from Learn without pressing T.
 - [x] 14. Method explainer: three illustrated cards (the order of places, image rules, coming back) shown before the first run.
-- [ ] 15. Review schedule: list memories marked "keep", remind at 1 day / 1 week / 1 month on the title screen.
+- [x] 15. Review schedule: list memories marked "keep", remind at 1 day / 1 week / 1 month on the title screen.
 - [ ] 16. Stats: weakest loci across runs, streaks; a small profile panel.
 - [ ] 17. Touch and small screens: tap to advance, bottom-sheet cards, safe areas.
 - [ ] 18. Accessibility pass: focus rings, ARIA live region for recall feedback, reduced motion, colour-independent markers.
@@ -64,3 +64,4 @@ Each round adds one line: time, task, result.
 - 03:13 · 12 · sound.js (WebAudio, no files): breathing brown-noise room tone per palace, a near-subliminal A/E drone in the Archive, sparse pentatonic wind chimes in the Garden; bell chimes (sine + inharmonic partials through a generated reverb) on arrive, right, wrong, odd-letter found, perfect/unlock. Starts on first gesture, toggle button top right + M key, remembered. Grain lowered to 0.02. Check tests/checks/sound.mjs. Not listened to: tuned by numbers only — needs a real listen.
 - 03:26 · 13 · Tutorial panel restyled: glass card, gold "Step n of 10" with step dots, serif step title, key hints rendered as chips (tutorial.js chips()), strip cells drawn like the markers (5 gold, 10 purple double ring), notes in italic serif. Learn already opens it (since task 1). The sound button moves left while the panel is open. Check tests/checks/tutorial.mjs.
 - 03:45 · 14 · game/explainer.js: three cards (Places keep the order / Make the image do something / Come back to it) with abstract gold line drawings that draw themselves in (route with a gold 5th stop, a place touched with motion and sound marks, a review timeline now→3 months). Shown before the first Play run (progress.seenIntro), again from "How it works" on setup; Space/Back/Skip. play.mjs screenshots all three.
+- 04:02 · 15 · game/reviews.js: "Keep this list" on results schedules reviews at 1 d / 1 w / 1 mo / 3 mo. Due reviews appear at the top of the title menu (gold card) with an upcoming-review line otherwise; a review is recall only on the same items/order, with its own intro (walk it in your head first) and results ("next review in N days"). Check tests/checks/reviews.mjs (schedule maths + a full review from the title).

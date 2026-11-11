@@ -5,6 +5,7 @@ import { deckById } from './decks.js';
 import { OddOne } from './oddone.js';
 import { Progress } from './progress.js';
 import { Run } from './run.js';
+import * as reviews from './reviews.js';
 import * as views from './views.js';
 
 const BREAK_SECONDS = 60;
@@ -96,6 +97,12 @@ export class Play {
       if (run.next()) return this.visit(run.locus, 'recall');
       run.advancePhase();
       if (this.hints) { this.hints.visible = true; this.hints.focus = 0; }
+      if (run.review) {
+        const r = reviews.complete(this.progress.data, run.review, run.score);
+        this.progress.save();
+        if (run.perfect) this.sound?.unlock();
+        return this.show('results', { review: r });
+      }
       const change = this.progress.record(run);
       if (change.unlocked || run.perfect) this.sound?.unlock();
       return this.show('results', change);
@@ -134,6 +141,30 @@ export class Play {
       void button.offsetWidth; // restart the shake
       button.classList.add('no');
     }
+  }
+
+  // A review of a kept list: recall only, same items, same order.
+  openReview(id) {
+    const k = (this.progress.data.kept ?? []).find((x) => x.id === id);
+    if (!k) return this.open();
+    this.open();
+    this.reviewing = k;
+    this.show('reviewIntro', { kept: k });
+  }
+
+  async startReview() {
+    const k = this.reviewing;
+    const deck = deckById(k.deck);
+    this.run = new Run({ deck, length: k.items.length, items: k.items, order: k.mode?.order ?? 'forward', typed: !!k.mode?.typed, review: k.id });
+    if (this.hints) this.hints.visible = false;
+    await this.visit(this.run.locus, 'recall');
+  }
+
+  keepList() {
+    if (this.run.keptId) return;
+    this.run.keptId = reviews.keep(this.progress.data, this.run);
+    this.progress.save();
+    this.render();
   }
 
   finishIntro() {
@@ -178,6 +209,8 @@ export class Play {
     if (act === 'climb') { this.settings.length = +value; this.start(); }
     if (act === 'setup') this.show('setup');
     if (act === 'exit') this.onExit();
+    if (act === 'keep') this.keepList();
+    if (act === 'review-start') this.startReview();
     if (act === 'how') this.show('explainer', { i: 0 });
     if (act === 'ex-next') this.show('explainer', { ...this.data, i: this.data.i + 1 });
     if (act === 'ex-back') this.show('explainer', { ...this.data, i: this.data.i - 1 });
@@ -197,7 +230,8 @@ export class Play {
     if (v === 'explainer' && go) {
       e.preventDefault();
       if (this.data.i < 2) this.show('explainer', { ...this.data, i: this.data.i + 1 }); else this.finishIntro();
-    } else if (v === 'setup' && e.code === 'Enter') this.start();
+    } else if (v === 'reviewIntro' && go) { e.preventDefault(); this.startReview(); }
+    else if (v === 'setup' && e.code === 'Enter') this.start();
     else if (v === 'encode' && go) { e.preventDefault(); this.advance(); }
     else if (v === 'rest' && go) { e.preventDefault(); this.endBreak(); }
     else if (v === 'recall' && /^Digit[1-4]$/.test(e.code)) {

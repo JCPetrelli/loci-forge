@@ -494,3 +494,9 @@ a.palace:hover, a.palace:focus-visible { color: var(--text); border-color: var(-
   .ex-art .ink { animation: none; stroke-dashoffset: 0; }
   .ex-art .stop { animation: none; opacity: 1; }
 }
+
+/* Reviews */
+.mode.review { border-color: var(--accent); background: linear-gradient(90deg, rgba(214, 178, 120, 0.16), var(--glass)); }
+.next-review { font-size: 12.5px; color: var(--muted); padding: 2px 4px; font-style: italic; }
+.kept { font-size: 13px; color: var(--accent); padding: 0 6px; }
+.keep { border-color: var(--line-strong); color: var(--text); }

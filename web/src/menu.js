@@ -46,19 +46,28 @@ export class Menu {
     this.el.modes.querySelector('button:not([disabled])')?.focus();
   }
 
+  // Kept lists due for review: [{ id, title, detail }], shown above the modes.
+  setReviews(list, upcoming) {
+    this.reviews = list;
+    this.upcoming = upcoming;
+  }
+
   render(paused) {
     const resume = paused
       ? `<button class="mode resume" data-mode="resume"><span class="m-name">Resume</span>
          <span class="m-desc">Back where you were.</span></button>`
       : '';
-    this.el.modes.innerHTML = resume + MODES.map((m) => {
+    const due = (this.reviews ?? []).map((r) => `<button class="mode review" data-mode="review:${r.id}">
+        <span class="m-name">${r.title} <small>review due</small></span><span class="m-desc">${r.detail}</span></button>`).join('');
+    const soon = !due && this.upcoming ? `<div class="next-review">${this.upcoming}</div>` : '';
+    this.el.modes.innerHTML = resume + due + MODES.map((m) => {
       // false = not yet, a string = why not here (e.g. "in the Archive").
       const why = this.available[m.id];
       const off = why === false || typeof why === 'string';
       return `<button class="mode" data-mode="${m.id}" ${off ? 'disabled' : ''}>
         <span class="m-name">${m.name}${off ? ` <small>${typeof why === 'string' ? why : 'soon'}</small>` : ''}</span>
         <span class="m-desc">${m.desc}</span></button>`;
-    }).join('');
+    }).join('') + soon;
     for (const b of this.el.modes.querySelectorAll('button')) {
       b.addEventListener('click', () => this.onChoose(b.dataset.mode));
     }

@@ -2,6 +2,7 @@
 // Copy is short and plain; every screen says what to do next.
 import { DECKS } from './decks.js';
 import { card } from './explainer.js';
+import * as reviews from './reviews.js';
 
 export const explainer = (play, { i = 0, first = false }) => card(i, { first });
 
@@ -136,16 +137,34 @@ export function recall(play, { i, choices, answered, right }) {
     </section>`;
 }
 
+export function reviewIntro(play, { kept }) {
+  const r = reviews.nextReview(kept);
+  return `
+    <section class="play-card setup">
+      <div class="eyebrow">Review · ${reviews.label(r.days)}</div>
+      <h2>${esc(kept.deckName)}</h2>
+      <p class="play-lede">You kept this list of ${kept.items.length} ${reviews.ago(Date.now() - kept.at)}.
+        Before you begin, walk the route in your head and see what waits at each place. Then answer place by place.</p>
+      <div class="play-actions">
+        <button class="primary" data-act="review-start" autofocus>Begin the review <kbd>Space</kbd></button>
+        <button class="quiet" data-act="exit">Not now</button>
+      </div>
+    </section>`;
+}
+
 export function results(play, change = {}) {
   const run = play.run;
   return `
     <section class="play-card results">
       <div class="eyebrow">${esc(run.deck.name)} · ${run.length} places${run.mode.order !== 'forward' ? ` · ${run.mode.order === 'backward' ? 'backwards' : 'any order'}` : ''}${run.mode.typed ? ' · typed' : ''}</div>
       <h2>${run.score} of ${run.length}</h2>
+      ${change.review ? `<div class="badge-line">${change.review.next ? `Next review ${reviews.when(change.review.next.due - Date.now())}` : 'All four reviews done'}</div>` : ''}
       ${change.unlocked ? `<div class="badge-line unlock">${change.unlocked} places unlocked</div>`
         : change.newBest ? `<div class="badge-line">New best, up from ${change.prev}</div>`
-        : !change.first && play.progress.best(run.length) !== null ? `<div class="badge-line quiet-line">Best: ${play.progress.best(run.length)} of ${run.length}</div>` : ''}
-      <p class="play-lede">${run.perfect ? 'Every one came back. Try a longer list on the same places.'
+        : !run.review && !change.first && play.progress.best(run.length) !== null ? `<div class="badge-line quiet-line">Best: ${play.progress.best(run.length)} of ${run.length}</div>` : ''}
+      <p class="play-lede">${run.review ? (run.perfect ? 'Every one is still there.'
+        : 'Walk to the places that faded and make those images again, stranger than before.')
+        : run.perfect ? 'Every one came back. Try a longer list on the same places.'
         : 'The misses are where the image did not touch the place. Make those stranger next time.'}</p>
       <ol class="tally">${run.items.map((it, k) => {
         const a = run.answers[k];
@@ -157,6 +176,8 @@ export function results(play, change = {}) {
         ${change.unlocked ? `<button class="primary" data-act="climb" data-value="${change.unlocked}" autofocus>Try ${change.unlocked}</button>
         <button class="quiet" data-act="again">Another ${run.length}</button>`
         : '<button class="primary" data-act="again" autofocus>New list <kbd>Space</kbd></button>'}
+        ${run.review ? '' : run.keptId ? '<span class="kept">Kept · review tomorrow</span>'
+          : '<button class="quiet keep" data-act="keep" title="Bring this list back after a day, a week and a month">Keep this list</button>'}
         <button class="quiet" data-act="setup">Change list</button>
         <button class="quiet" data-act="exit">Menu</button>
       </div>
