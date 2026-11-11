@@ -9,6 +9,13 @@ export default async function (page, palace, out) {
   await page.evaluate((p) => localStorage.removeItem(`loci-forge.play.${p}`), palace);
   await page.evaluate(() => { window.loci.post.forced = true; });
   await page.click('button[data-mode="play"]');
+  // First time: the three explainer cards, then setup.
+  await waitView('explainer');
+  for (let k = 0; k < 3; k++) {
+    await page.waitForTimeout(1800);
+    await shot(`explainer-${k + 1}`);
+    await page.keyboard.press('Space');
+  }
   await waitView('setup');
   await page.waitForTimeout(400);
   await shot('setup');

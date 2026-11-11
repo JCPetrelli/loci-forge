@@ -1,6 +1,9 @@
 // The play panel's views, one function per screen: (play, data) -> HTML.
 // Copy is short and plain; every screen says what to do next.
 import { DECKS } from './decks.js';
+import { card } from './explainer.js';
+
+export const explainer = (play, { i = 0, first = false }) => card(i, { first });
 
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const lower = (s) => s.charAt(0).toLowerCase() + s.slice(1);
@@ -54,6 +57,7 @@ export function setup(play) {
       <div class="play-actions">
         <button class="primary" data-act="start" autofocus>Begin</button>
         <button class="quiet" data-act="exit">Back</button>
+        <button class="skip" data-act="how">How it works</button>
       </div>
     </section>`;
 }

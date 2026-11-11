@@ -461,3 +461,36 @@ a.palace:hover, a.palace:focus-visible { color: var(--text); border-color: var(-
 #sound.off .waves { display: none; }
 #sound.off .cross { display: inline; }
 #tutorial:not([hidden]) ~ #sound { right: auto; left: 16px; }
+
+/* Method explainer cards */
+#play[data-view="explainer"]::before {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: radial-gradient(ellipse at center, rgba(8, 7, 6, 0.55), rgba(8, 7, 6, 0.85));
+}
+#play .explainer {
+  left: 50%; top: 50%; transform: translate(-50%, -50%);
+  width: min(460px, calc(100vw - 32px)); text-align: center; padding: 26px 30px 24px;
+}
+#play .explainer h2 { font-size: 32px; }
+#play .explainer p { margin: 0 auto 20px; max-width: 38ch; color: var(--muted); }
+#play .explainer .play-actions { justify-content: center; }
+.ex-dots { display: flex; justify-content: center; gap: 6px; margin-bottom: 8px; }
+.ex-dots span { width: 6px; height: 6px; border-radius: 50%; background: rgba(255, 255, 255, 0.16); }
+.ex-dots .here { background: var(--accent); }
+.ex-art { width: 100%; max-width: 300px; height: auto; margin: 4px auto 10px; display: block; overflow: visible; }
+.ex-art .ink { fill: none; stroke: var(--accent); stroke-width: 1.6; stroke-linecap: round; stroke-dasharray: 1; stroke-dashoffset: 1; animation: ink 1.4s var(--ease) 0.15s forwards; }
+.ex-art .faint { opacity: 0.45; stroke-dasharray: 0.02 0.02; animation: none; stroke-dashoffset: 0; }
+@keyframes ink { to { stroke-dashoffset: 0; } }
+.ex-art circle { fill: rgba(14, 12, 10, 0.9); stroke: var(--accent); stroke-width: 1.4; }
+.ex-art circle.gold { fill: var(--accent); }
+.ex-art text { font: 500 13px var(--serif); fill: var(--text); text-anchor: middle; }
+.ex-art .gold + text { fill: #17120c; }
+.ex-art text.small { font: 10px var(--sans); fill: var(--muted); letter-spacing: 0.04em; }
+.ex-art .stop { opacity: 0; animation: appear 0.6s var(--ease) var(--d) forwards; }
+@keyframes appear { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+.skip { background: none; border: 0; color: var(--muted); font-size: 13px; padding: 8px; text-decoration: underline; text-underline-offset: 3px; text-decoration-color: var(--line-strong); }
+.skip:hover, .skip:focus-visible { color: var(--text); outline: none; }
+@media (prefers-reduced-motion: reduce) {
+  .ex-art .ink { animation: none; stroke-dashoffset: 0; }
+  .ex-art .stop { animation: none; opacity: 1; }
+}

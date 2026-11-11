@@ -36,7 +36,9 @@ export class Play {
     // Start the glide from wherever the camera is now.
     this.glide.eye.copy(this.camera.position);
     this.glide.look.copy(this.camera.position).add(this.camera.getWorldDirection(this.glide.look.clone()).multiplyScalar(3));
-    this.show('setup');
+    // The first time, explain the method before the list choice.
+    if (!this.progress.data.seenIntro) this.show('explainer', { i: 0, first: true });
+    else this.show('setup');
   }
 
   close() {
@@ -134,6 +136,12 @@ export class Play {
     }
   }
 
+  finishIntro() {
+    this.progress.data.seenIntro = true;
+    this.progress.save();
+    this.show('setup');
+  }
+
   submitTyped() {
     const input = this.el.querySelector('#typed');
     const v = input?.value.trim();
@@ -170,6 +178,10 @@ export class Play {
     if (act === 'climb') { this.settings.length = +value; this.start(); }
     if (act === 'setup') this.show('setup');
     if (act === 'exit') this.onExit();
+    if (act === 'how') this.show('explainer', { i: 0 });
+    if (act === 'ex-next') this.show('explainer', { ...this.data, i: this.data.i + 1 });
+    if (act === 'ex-back') this.show('explainer', { ...this.data, i: this.data.i - 1 });
+    if (act === 'ex-done') this.finishIntro();
   }
 
   key(e) {
@@ -182,7 +194,10 @@ export class Play {
     }
     const v = this.view;
     const go = e.code === 'Space' || e.code === 'Enter';
-    if (v === 'setup' && e.code === 'Enter') this.start();
+    if (v === 'explainer' && go) {
+      e.preventDefault();
+      if (this.data.i < 2) this.show('explainer', { ...this.data, i: this.data.i + 1 }); else this.finishIntro();
+    } else if (v === 'setup' && e.code === 'Enter') this.start();
     else if (v === 'encode' && go) { e.preventDefault(); this.advance(); }
     else if (v === 'rest' && go) { e.preventDefault(); this.endBreak(); }
     else if (v === 'recall' && /^Digit[1-4]$/.test(e.code)) {
