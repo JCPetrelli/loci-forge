@@ -3,6 +3,7 @@
 import { DECKS } from './decks.js';
 import { card } from './explainer.js';
 import * as reviews from './reviews.js';
+import { stats as computeStats } from './stats.js';
 
 export const explainer = (play, { i = 0, first = false }) => card(i, { first });
 
@@ -59,6 +60,7 @@ export function setup(play) {
         <button class="primary" data-act="start" autofocus>Begin</button>
         <button class="quiet" data-act="exit">Back</button>
         <button class="skip" data-act="how">How it works</button>
+        <button class="skip" data-act="stats">Your progress</button>
       </div>
     </section>`;
 }
@@ -137,6 +139,40 @@ export function recall(play, { i, choices, answered, right }) {
     </section>`;
 }
 
+export function stats(play) {
+  const s = computeStats(play.progress.data, play.loci);
+  const pct = (x) => (x === null ? '—' : `${Math.round(x * 100)}%`);
+  const tile = (value, label) => `<div class="tile"><div class="tile-v">${value}</div><div class="tile-l">${label}</div></div>`;
+  const bars = s.places.map((p) => {
+    const h = p.rate === null ? 0 : Math.max(4, p.rate * 100);
+    const tip = p.tries ? `${p.n}. ${p.label}: ${p.tries ? Math.round(p.rate * 100) : 0}% of ${p.tries}` : `${p.n}. ${p.label}: not played yet`;
+    const weak = s.weakest.some((w) => w.n === p.n);
+    return `<div class="bar-col ${weak ? 'weak' : ''}" title="${esc(tip)}" aria-label="${esc(tip)}">
+      <div class="bar-track"><div class="bar" style="height:${h}%"></div></div><div class="bar-n">${p.n}</div></div>`;
+  }).join('');
+  return `
+    <section class="play-card setup stats">
+      <div class="eyebrow">Your progress · ${esc(play.palaceName ?? '')}</div>
+      <h2>${s.runs ? `${s.recalled} things remembered` : 'Nothing played yet'}</h2>
+      <div class="tiles">
+        ${tile(s.runs, s.runs === 1 ? 'run' : 'runs')}
+        ${tile(pct(s.accuracy), 'recalled')}
+        ${tile(s.bestStreak, 'best streak')}
+        ${tile(s.dayStreak, s.dayStreak === 1 ? 'day in a row' : 'days in a row')}
+      </div>
+      <div class="play-label">Recall by place</div>
+      <div class="bars" role="img" aria-label="Share recalled at each place">${bars}</div>
+      ${s.weakest.length ? `<div class="play-label">Places to strengthen</div>
+        <ol class="tally weak-list">${s.weakest.map((w) => `<li><span class="t-place">${esc(w.label)}</span>
+          <span class="t-item">${Math.round(w.rate * 100)}%</span></li>`).join('')}</ol>
+        <p class="play-lede small">Images slip where they don't touch the place. Next time, make the thing break, climb or soak these.</p>`
+        : `<p class="play-lede small">${s.runs ? 'No weak places yet. Play a few more runs to see a pattern.' : 'Play a list and your recall per place shows up here.'}</p>`}
+      <div class="play-actions">
+        <button class="primary" data-act="setup" autofocus>Back to lists</button>
+      </div>
+    </section>`;
+}
+
 export function reviewIntro(play, { kept }) {
   const r = reviews.nextReview(kept);
   return `
@@ -179,6 +215,7 @@ export function results(play, change = {}) {
         ${run.review ? '' : run.keptId ? '<span class="kept">Kept · review tomorrow</span>'
           : '<button class="quiet keep" data-act="keep" title="Bring this list back after a day, a week and a month">Keep this list</button>'}
         <button class="quiet" data-act="setup">Change list</button>
+        <button class="quiet" data-act="stats">Progress</button>
         <button class="quiet" data-act="exit">Menu</button>
       </div>
     </section>`;

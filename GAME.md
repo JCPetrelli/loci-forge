@@ -38,7 +38,7 @@ The game provides practice items only. It never shows or suggests a mnemonic ima
 - [x] 13. Restyle the tutorial panel to the new design; launch it from Learn without pressing T.
 - [x] 14. Method explainer: three illustrated cards (the order of places, image rules, coming back) shown before the first run.
 - [x] 15. Review schedule: list memories marked "keep", remind at 1 day / 1 week / 1 month on the title screen.
-- [ ] 16. Stats: weakest loci across runs, streaks; a small profile panel.
+- [x] 16. Stats: weakest loci across runs, streaks; a small profile panel.
 - [ ] 17. Touch and small screens: tap to advance, bottom-sheet cards, safe areas.
 - [ ] 18. Accessibility pass: focus rings, ARIA live region for recall feedback, reduced motion, colour-independent markers.
 - [ ] 19. Garden in Play (and glide quality): glide paths may cut through floors between levels (Archive 10→11→12); add waypoints where the straight arc is blocked. Archive 13 (globe, narrow gallery) gets a far pose. check the glide poses and loci work outdoors; per-palace accent colour.
@@ -65,3 +65,4 @@ Each round adds one line: time, task, result.
 - 03:26 · 13 · Tutorial panel restyled: glass card, gold "Step n of 10" with step dots, serif step title, key hints rendered as chips (tutorial.js chips()), strip cells drawn like the markers (5 gold, 10 purple double ring), notes in italic serif. Learn already opens it (since task 1). The sound button moves left while the panel is open. Check tests/checks/tutorial.mjs.
 - 03:45 · 14 · game/explainer.js: three cards (Places keep the order / Make the image do something / Come back to it) with abstract gold line drawings that draw themselves in (route with a gold 5th stop, a place touched with motion and sound marks, a review timeline now→3 months). Shown before the first Play run (progress.seenIntro), again from "How it works" on setup; Space/Back/Skip. play.mjs screenshots all three.
 - 04:02 · 15 · game/reviews.js: "Keep this list" on results schedules reviews at 1 d / 1 w / 1 mo / 3 mo. Due reviews appear at the top of the title menu (gold card) with an upcoming-review line otherwise; a review is recall only on the same items/order, with its own intro (walk it in your head first) and results ("next review in N days"). Check tests/checks/reviews.mjs (schedule maths + a full review from the title).
+- 04:15 · 16 · game/stats.js + stats view ("Your progress" from setup and results): tiles for runs / % recalled / best streak / days in a row, a thin gold bar per locus (one hue, rounded tops, title tooltips, 5th numbers gold), weakest three places listed with advice. Lining figures for all numbers (Cormorant's 1 looked like I); scrim added behind stats and review intro. Check tests/checks/stats.mjs.

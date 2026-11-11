@@ -15,6 +15,7 @@ export class Play {
   // `loci` are { n, label } in route order, `poses` from glide.computePoses.
   constructor({ el, glide, poses, loci, hints, camera, palace, sound, onExit }) {
     this.sound = sound;
+    this.palaceName = palace.charAt(0).toUpperCase() + palace.slice(1);
     this.el = el;
     this.glide = glide;
     this.poses = poses;
@@ -210,6 +211,7 @@ export class Play {
     if (act === 'setup') this.show('setup');
     if (act === 'exit') this.onExit();
     if (act === 'keep') this.keepList();
+    if (act === 'stats') this.show('stats');
     if (act === 'review-start') this.startReview();
     if (act === 'how') this.show('explainer', { i: 0 });
     if (act === 'ex-next') this.show('explainer', { ...this.data, i: this.data.i + 1 });

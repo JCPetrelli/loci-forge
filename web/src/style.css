@@ -27,6 +27,9 @@ html, body {
 
 canvas { display: block; }
 
+/* Cormorant's old-style 1 reads like an I: use lining figures for numbers. */
+.tile-v, .item, #play h2, .timer, .chip, .bar-n, .tut-score, .tut-strip .cell, .odd-found b, .play-progress, .tally li::before { font-variant-numeric: lining-nums; }
+
 /* Title screen: a column on the left over a soft scrim; the palace shows on the right. */
 #overlay {
   position: fixed;
@@ -296,7 +299,7 @@ a.palace:hover, a.palace:focus-visible { color: var(--text); border-color: var(-
 }
 
 /* Setup and results sit on the left, like the title; the scene stays visible. */
-#play[data-view="setup"]::before, #play[data-view="results"]::before {
+#play[data-view="setup"]::before, #play[data-view="results"]::before, #play[data-view="stats"]::before, #play[data-view="reviewIntro"]::before {
   content: ""; position: absolute; inset: 0; pointer-events: none;
   background: linear-gradient(90deg, rgba(8, 7, 6, 0.92), rgba(8, 7, 6, 0.6) 40%, rgba(8, 7, 6, 0.1) 75%, transparent);
 }
@@ -500,3 +503,20 @@ a.palace:hover, a.palace:focus-visible { color: var(--text); border-color: var(-
 .next-review { font-size: 12.5px; color: var(--muted); padding: 2px 4px; font-style: italic; }
 .kept { font-size: 13px; color: var(--accent); padding: 0 6px; }
 .keep { border-color: var(--line-strong); color: var(--text); }
+
+/* Stats */
+.tiles { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 4px 0 22px; }
+.tile { padding: 10px 10px 8px; border-radius: 10px; background: var(--glass); border: 1px solid var(--line); }
+.tile-v { font: 500 28px/1 var(--serif); color: var(--text); }
+.tile-l { margin-top: 4px; font-size: 11px; color: var(--muted); }
+.bars { display: flex; gap: 2px; align-items: flex-end; height: 96px; margin-bottom: 20px; }
+.bar-col { flex: 1; display: flex; flex-direction: column; height: 100%; cursor: default; }
+.bar-track { flex: 1; display: flex; align-items: flex-end; border-bottom: 1px solid var(--line); }
+.bar { width: 100%; max-width: 18px; margin: 0 auto; background: rgba(214, 178, 120, 0.55); border-radius: 4px 4px 0 0; transition: background 0.2s; }
+.bar-col:hover .bar { background: var(--accent); }
+.bar-col.weak .bar { background: rgba(214, 178, 120, 0.25); outline: 1px dashed var(--accent); outline-offset: -1px; }
+.bar-n { text-align: center; font: 500 12px/20px var(--serif); color: var(--muted); }
+.bar-col:nth-child(5n) .bar-n { color: var(--accent); }
+.play-lede.small { font-size: 16px; margin-bottom: 18px; }
+.weak-list { margin-bottom: 8px; }
+.weak-list li::before { content: none; }
