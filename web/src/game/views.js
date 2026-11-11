@@ -70,11 +70,13 @@ export function encode(play, { i }) {
 export function rest(play, { left }) {
   return `
     <section class="play-card rest">
-      <div class="eyebrow">A short break</div>
-      <h2>Clear your head</h2>
-      <p class="play-lede">Count backwards from 200 in sevens, aloud: 200, 193, 186… A break makes the recall honest.</p>
-      <div class="timer"><span data-left>${left}</span><small>seconds</small></div>
-      <div class="play-actions"><button class="quiet" data-act="skip" autofocus>I'm ready <kbd>Space</kbd></button></div>
+      <div class="eyebrow">A short break · <span data-left>${left}</span> s</div>
+      <h2>Find the odd letter</h2>
+      <p class="play-lede">One letter differs from the rest. A minute of something else makes the recall honest.
+        <span class="or">Or look away and count back from 200 in sevens.</span></p>
+      ${play.odd.html()}
+      <div class="odd-found">Found <b data-found>${play.odd.found}</b></div>
+      <div class="play-actions"><button class="quiet" data-act="skip">I'm ready <kbd>Space</kbd></button></div>
     </section>`;
 }
 

@@ -370,3 +370,25 @@ a.palace:hover, a.palace:focus-visible { color: var(--text); border-color: var(-
 .tally .miss .t-item { color: #e0a593; }
 .tally s { color: var(--muted); font-size: 14px; margin-left: 6px; }
 #play:not([hidden]) ~ #hint { opacity: 0; }
+
+/* Break: the odd-letter grid. */
+#play .rest .play-lede { font-size: 16px; margin-bottom: 14px; }
+#play .rest .or { display: block; font-size: 14px; opacity: 0.8; }
+.odd-grid {
+  display: grid; grid-template-columns: repeat(var(--n), 1fr); gap: 6px;
+  width: min(300px, 100%); margin: 0 auto 10px;
+}
+.odd-cell {
+  aspect-ratio: 1; border-radius: 8px; background: var(--glass); border: 1px solid var(--line);
+  font: 500 26px/1 var(--serif); color: var(--text); transition: border-color 0.2s, background 0.2s;
+}
+.odd-cell:hover, .odd-cell:focus-visible { border-color: var(--line-strong); background: rgba(36, 30, 24, 0.7); outline: none; }
+.odd-cell.no { animation: shake 0.35s; border-color: #c98a7a; }
+@keyframes shake { 25% { transform: translateX(-3px); } 75% { transform: translateX(3px); } }
+.odd-found { font-size: 12px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); }
+.odd-found b { color: var(--accent); font: 500 18px var(--serif); letter-spacing: 0; }
+#play[data-view="rest"]::before {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: rgba(8, 7, 6, 0.55); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+  animation: rise 0.6s var(--ease) both;
+}

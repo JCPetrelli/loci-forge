@@ -18,6 +18,15 @@ export default async function (page, palace, out) {
   }
   await waitView('rest');
   await page.waitForTimeout(500);
+  // Find two odd letters, and miss once.
+  for (let k = 0; k < 2; k++) {
+    const at = await page.evaluate(() => window.loci.play.odd.at);
+    await page.click(`.odd-cell[data-value="${at}"]`);
+  }
+  const miss = await page.evaluate(() => (window.loci.play.odd.at + 1) % 16);
+  await page.click(`.odd-cell[data-value="${miss}"]`);
+  const found = await page.evaluate(() => window.loci.play.odd.found);
+  if (found !== 2) throw new Error(`odd-one: found ${found}, expected 2`);
   await shot('rest');
   await page.keyboard.press('Space');
   for (let i = 0; i < 5; i++) {

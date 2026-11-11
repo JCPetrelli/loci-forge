@@ -2,6 +2,7 @@
 // the play panel. No pointer lock: the camera glides, the player clicks or
 // presses keys. Views are small functions in views.js.
 import { deckById } from './decks.js';
+import { OddOne } from './oddone.js';
 import { Run } from './run.js';
 import * as views from './views.js';
 
@@ -93,6 +94,7 @@ export class Play {
   startBreak() {
     if (this.hints) this.hints.visible = false;
     let left = BREAK_SECONDS;
+    this.odd = new OddOne();
     this.show('rest', { left });
     clearInterval(this.timer);
     this.timer = setInterval(() => {
@@ -107,6 +109,19 @@ export class Play {
     clearInterval(this.timer);
     this.run.advancePhase();
     this.visit(this.run.locus, 'recall');
+  }
+
+  pickOdd(i, button) {
+    if (this.odd.pick(i)) {
+      const grid = this.el.querySelector('.odd-grid');
+      grid.outerHTML = this.odd.html();
+      const f = this.el.querySelector('[data-found]');
+      if (f) f.textContent = this.odd.found;
+    } else {
+      button.classList.remove('no');
+      void button.offsetWidth; // restart the shake
+      button.classList.add('no');
+    }
   }
 
   pick(choice) {
@@ -127,6 +142,7 @@ export class Play {
     if (act === 'start') this.start();
     if (act === 'next') this.advance();
     if (act === 'skip') this.endBreak();
+    if (act === 'odd') this.pickOdd(+value, b);
     if (act === 'pick') this.pick(value);
     if (act === 'again') this.start();
     if (act === 'setup') this.show('setup');
