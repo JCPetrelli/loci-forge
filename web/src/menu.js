@@ -52,9 +52,11 @@ export class Menu {
          <span class="m-desc">Back where you were.</span></button>`
       : '';
     this.el.modes.innerHTML = resume + MODES.map((m) => {
-      const off = this.available[m.id] === false;
+      // false = not yet, a string = why not here (e.g. "in the Archive").
+      const why = this.available[m.id];
+      const off = why === false || typeof why === 'string';
       return `<button class="mode" data-mode="${m.id}" ${off ? 'disabled' : ''}>
-        <span class="m-name">${m.name}${off ? ' <small>soon</small>' : ''}</span>
+        <span class="m-name">${m.name}${off ? ` <small>${typeof why === 'string' ? why : 'soon'}</small>` : ''}</span>
         <span class="m-desc">${m.desc}</span></button>`;
     }).join('');
     for (const b of this.el.modes.querySelectorAll('button')) {

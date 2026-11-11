@@ -13,6 +13,8 @@ export default async function (page, palace, out) {
     if (n > info.length) continue;
     await page.evaluate((i) => {
       const { glide, poses, renderer, scene, camera, hints } = window.loci;
+      window.loci.drift.stop();
+      renderer.setAnimationLoop(null);
       document.getElementById('overlay').classList.add('hidden');
       if (hints) hints.visible = true;
       window.loci.mannequin.root.visible = false;

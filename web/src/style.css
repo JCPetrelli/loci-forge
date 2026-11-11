@@ -412,3 +412,7 @@ a.palace:hover, a.palace:focus-visible { color: var(--text); border-color: var(-
 .badge-line { display: inline-block; margin: 0 0 14px; padding: 4px 12px; border-radius: 999px; border: 1px solid var(--accent); color: var(--accent); font-size: 12px; letter-spacing: 0.1em; text-transform: uppercase; }
 .badge-line.unlock { background: var(--accent); color: #17120c; animation: rise 0.6s var(--ease) 0.2s both; }
 .badge-line.quiet-line { border-color: var(--line); color: var(--muted); }
+
+/* The title drift's fade: over the scene, under the menu. */
+#veil { position: fixed; inset: 0; background: #000; opacity: 0; pointer-events: none; transition: opacity 0.9s var(--ease); }
+#veil.on { opacity: 1; }

@@ -5,6 +5,7 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { DRACOLoader } from 'three/addons/loaders/DRACOLoader.js';
 import { Input } from './input.js';
 import { LociHints, loadLoci, loadMarkerFont } from './loci.js';
+import { Drift } from './drift.js';
 import { computePoses, Glide } from './glide.js';
 import { Mannequin } from './mannequin.js';
 import { Menu } from './menu.js';
@@ -168,11 +169,9 @@ async function main() {
     loci: lociData.loci.map((l, i) => ({ n: i + 1, label: l.label })),
     onExit: () => {
       play.close();
-      renderer.setAnimationLoop(null);
-      mannequin.root.visible = true;
       player.place();
-      render();
       ui.overlay.classList.remove('hidden');
+      startTitle();
       menu.render(false);
     },
   }) : null;
@@ -185,6 +184,7 @@ async function main() {
   };
 
   choose = (mode) => {
+    stopTitle();
     if (mode === 'play') {
       if (tutorial?.open) tutorial.toggle();
       ui.overlay.classList.add('hidden');
@@ -198,7 +198,7 @@ async function main() {
     if (mode === 'walk' && tutorial?.open) tutorial.toggle();
     input.lock();
   };
-  menu.ready({ learn: !!tutorial, play: !!play });
+  menu.ready({ learn: tutorial ? true : 'in the Archive', play: !!play });
 
   // Only run the loop while walking; when paused, the last frame stays on screen.
   const clock = new THREE.Clock();
@@ -206,6 +206,27 @@ async function main() {
   if (params.has('nopost')) post.enabled = false;
   window.loci.post = post;
   const render = () => post.render();
+
+  // The title screen's drift runs until the player first starts walking or
+  // playing; after a pause the menu shows the frozen frame instead.
+  const drift = new Drift(camera, poses, document.getElementById('veil'));
+  window.loci.drift = drift;
+  const titleLoop = () => {
+    drift.update(Math.min(clock.getDelta(), 0.05));
+    hints?.update(clock.elapsedTime);
+    render();
+  };
+  const startTitle = () => {
+    mannequin.root.visible = false;
+    drift.start();
+    clock.getDelta();
+    renderer.setAnimationLoop(titleLoop);
+  };
+  const stopTitle = () => {
+    drift.stop();
+    mannequin.root.visible = true;
+  };
+  startTitle();
   let leaving = false;
   const loop = () => {
     // Read key presses before player.update consumes them.
