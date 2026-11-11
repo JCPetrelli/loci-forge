@@ -46,7 +46,8 @@ export class Progress {
       length: n,
       score: run.score,
       items: run.items,
-      right: run.items.map((it, i) => run.answers[i] === it),
+      mode: run.mode,
+      right: run.items.map((_, i) => (run.isRight ? run.isRight(i) : run.answers[i] === run.items[i])),
       ms: run.times.map(Math.round),
     });
     if (this.data.runs.length > KEEP) this.data.runs.splice(0, this.data.runs.length - KEEP);

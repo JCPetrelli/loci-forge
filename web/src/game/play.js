@@ -22,7 +22,7 @@ export class Play {
     this.onExit = onExit;
     this.active = false;
     this.progress = new Progress(palace, loci.length);
-    this.settings = { deck: 'things', length: this.progress.data.unlocked };
+    this.settings = { deck: 'things', length: this.progress.data.unlocked, order: 'forward', typed: false };
     this.view = 'setup';
     el.addEventListener('click', (e) => this.click(e));
     addEventListener('keydown', (e) => this.key(e));
@@ -64,7 +64,8 @@ export class Play {
 
   async start() {
     const deck = deckById(this.settings.deck);
-    this.run = new Run({ deck, length: this.settings.length });
+    const { length, order, typed } = this.settings;
+    this.run = new Run({ deck, length, order, typed });
     if (this.hints) this.hints.visible = true;
     await this.visit(0, 'encode');
   }
@@ -77,7 +78,7 @@ export class Play {
     if (!this.active) return;
     if (this.hints) this.hints.focus = i + 1;
     this.asked = performance.now();
-    this.show(view, { i, choices: view === 'recall' ? this.run.choices() : undefined });
+    this.show(view, { i, choices: view === 'recall' && !this.run.mode.typed ? this.run.choices() : undefined });
   }
 
   async advance() {
@@ -128,6 +129,13 @@ export class Play {
     }
   }
 
+  submitTyped() {
+    const input = this.el.querySelector('#typed');
+    const v = input?.value.trim();
+    if (v) this.pick(v);
+    else input?.focus();
+  }
+
   pick(choice) {
     if (this.data.answered !== undefined) return;
     const right = this.run.answer(choice, performance.now() - this.asked);
@@ -147,7 +155,10 @@ export class Play {
     if (act === 'next') this.advance();
     if (act === 'skip') this.endBreak();
     if (act === 'odd') this.pickOdd(+value, b);
+    if (act === 'order') { this.settings.order = value; this.render(); }
+    if (act === 'typed') { this.settings.typed = value === 'type'; this.render(); }
     if (act === 'pick') this.pick(value);
+    if (act === 'submit') this.submitTyped();
     if (act === 'unknown') this.pick(null);
     if (act === 'again') this.start();
     if (act === 'climb') { this.settings.length = +value; this.start(); }
@@ -158,6 +169,11 @@ export class Play {
   key(e) {
     if (!this.active) return;
     if (e.code === 'Escape') { e.preventDefault(); return this.onExit(); }
+    // While typing an answer, keys belong to the text field (Enter submits).
+    if (e.target.id === 'typed') {
+      if (e.code === 'Enter') { e.preventDefault(); this.submitTyped(); }
+      return;
+    }
     const v = this.view;
     const go = e.code === 'Space' || e.code === 'Enter';
     if (v === 'setup' && e.code === 'Enter') this.start();

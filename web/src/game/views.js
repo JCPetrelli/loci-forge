@@ -41,6 +41,16 @@ export function setup(play) {
           return next ? `A perfect ${lengths[lengths.indexOf(next) - 1]} unlocks ${next}.` : 'Every length is open.';
         })()}</span>
       </div>
+      <div class="play-row">
+        <div><div class="play-label">Recall</div>
+          <div class="seg">${[['forward', 'In order'], ['backward', 'Backwards'], ['random', 'Any order']].map(([v, t]) => `
+            <button class="${play.settings.order === v ? 'on' : ''}" data-act="order" data-value="${v}" aria-pressed="${play.settings.order === v}">${t}</button>`).join('')}</div></div>
+        <div><div class="play-label">Answer</div>
+          <div class="seg">${[['choose', 'Choose'], ['type', 'Type it']].map(([v, t]) => {
+            const on = (v === 'type') === play.settings.typed;
+            return `<button class="${on ? 'on' : ''}" data-act="typed" data-value="${v}" aria-pressed="${on}">${t}</button>`;
+          }).join('')}</div></div>
+      </div>
       <div class="play-actions">
         <button class="primary" data-act="start" autofocus>Begin</button>
         <button class="quiet" data-act="exit">Back</button>
@@ -90,6 +100,15 @@ export function rest(play, { left }) {
     </section>`;
 }
 
+function typedField(done, answered, right) {
+  if (done) {
+    return answered === null ? '' : `<div class="typed-answer ${right ? 'right' : 'wrong'}">${esc(answered)}</div>`;
+  }
+  return `<form class="typed-row" onsubmit="return false">
+    <input id="typed" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Type the word" aria-label="Your answer" autofocus>
+    <button class="primary" type="button" data-act="submit">Check <kbd>Enter</kbd></button></form>`;
+}
+
 export function recall(play, { i, choices, answered, right }) {
   const run = play.run;
   const item = run.items[i];
@@ -100,14 +119,14 @@ export function recall(play, { i, choices, answered, right }) {
     : `It was the ${esc(item)}. See it there now.`;
   return `
     <section class="play-card recall ${done ? (right ? 'is-right' : 'is-wrong') : ''}">
-      <div class="eyebrow">Place ${i + 1} of ${run.length}</div>
+      <div class="eyebrow">${run.mode.order === 'forward' ? `Place ${i + 1} of ${run.length}` : `${run.index + 1} of ${run.length} · place ${i + 1}`}</div>
       <h2>What did you leave at the ${esc(lower(play.label(i)))}?</h2>
-      <div class="choices">${choices.map((c, k) => {
+      ${run.mode.typed ? typedField(done, answered, right) : `<div class="choices">${choices.map((c, k) => {
         const state = !done ? '' : c === item ? 'right' : c === answered ? 'wrong' : 'dim';
         return `<button class="choice ${state}" data-act="pick" data-value="${esc(c)}" ${done ? 'disabled' : ''}>
           <kbd>${k + 1}</kbd>${esc(c)}</button>`;
-      }).join('')}</div>
-      ${done ? '' : '<button class="unknown" data-act="unknown">I don\'t remember <kbd>0</kbd></button>'}
+      }).join('')}</div>`}
+      ${done ? '' : `<button class="unknown" data-act="unknown">I don't remember${run.mode.typed ? '' : ' <kbd>0</kbd>'}</button>`}
       <p class="feedback" role="status" aria-live="polite">${say}</p>
       ${progress(play, i)}
     </section>`;
@@ -117,7 +136,7 @@ export function results(play, change = {}) {
   const run = play.run;
   return `
     <section class="play-card results">
-      <div class="eyebrow">${esc(run.deck.name)} · ${run.length} places</div>
+      <div class="eyebrow">${esc(run.deck.name)} · ${run.length} places${run.mode.order !== 'forward' ? ` · ${run.mode.order === 'backward' ? 'backwards' : 'any order'}` : ''}${run.mode.typed ? ' · typed' : ''}</div>
       <h2>${run.score} of ${run.length}</h2>
       ${change.unlocked ? `<div class="badge-line unlock">${change.unlocked} places unlocked</div>`
         : change.newBest ? `<div class="badge-line">New best, up from ${change.prev}</div>`
@@ -126,7 +145,7 @@ export function results(play, change = {}) {
         : 'The misses are where the image did not touch the place. Make those stranger next time.'}</p>
       <ol class="tally">${run.items.map((it, k) => {
         const a = run.answers[k];
-        const ok = a === it;
+        const ok = run.isRight(k);
         return `<li class="${ok ? 'ok' : 'miss'}"><span class="t-place">${esc(play.label(k))}</span>
           <span class="t-item">${esc(it)}${ok ? '' : a ? ` <s>${esc(a)}</s>` : ' <i>not recalled</i>'}</span></li>`;
       }).join('')}</ol>

@@ -2,6 +2,8 @@
 // test: the list to remember, then phases encode -> break -> recall -> results.
 // Recall asks for each locus in turn; an answer is the item picked (or null).
 
+import { matches } from './match.js';
+
 export const PHASES = ['encode', 'break', 'recall', 'results'];
 
 export function shuffle(list, rand = Math.random) {
@@ -15,14 +17,17 @@ export function shuffle(list, rand = Math.random) {
 
 export class Run {
   // `deck` from decks.js, `length` items (one per locus, from locus 1).
-  constructor({ deck, length, rand = Math.random }) {
+  // `order`: 'forward', 'backward' or 'random' recall; `typed`: answers are typed.
+  constructor({ deck, length, order = 'forward', typed = false, rand = Math.random }) {
     this.deck = deck;
     this.length = length;
     this.rand = rand;
     this.items = shuffle(deck.items, rand).slice(0, length);
     this.phase = 'encode';
     this.index = 0; // locus index (0-based) within the current phase
-    this.order = this.items.map((_, i) => i); // recall order (forwards for now)
+    this.mode = { order, typed };
+    const forward = this.items.map((_, i) => i);
+    this.order = order === 'backward' ? forward.reverse() : order === 'random' ? shuffle(forward, rand) : forward;
     this.answers = new Array(length).fill(undefined);
     this.times = new Array(length).fill(0); // ms from question to answer
     this.streak = 0;
@@ -58,12 +63,17 @@ export class Run {
   answer(choice, ms = 0) {
     this.answers[this.locus] = choice;
     this.times[this.locus] = ms;
-    const right = choice === this.item;
+    const right = choice !== null && (this.mode.typed ? matches(choice, this.item) : choice === this.item);
     this.streak = right ? this.streak + 1 : 0;
     this.bestStreak = Math.max(this.bestStreak, this.streak);
     return right;
   }
 
-  get score() { return this.answers.filter((a, i) => a === this.items[i]).length; }
+  isRight(i) {
+    const a = this.answers[i];
+    return a != null && (this.mode.typed ? matches(a, this.items[i]) : a === this.items[i]);
+  }
+
+  get score() { return this.items.filter((_, i) => this.isRight(i)).length; }
   get perfect() { return this.score === this.length; }
 }
