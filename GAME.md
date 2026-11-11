@@ -46,6 +46,10 @@ The game provides practice items only. It never shows or suggests a mnemonic ima
 - [x] 21. Polish pass: transitions between phases, empty states, copy edit (plain, short sentences).
 - [x] 22. Performance: measure frame time headless, lazy-load the post-processing, cap pixel ratio on weak GPUs.
 - [x] 23. Docs: README "Play" section, CLAUDE.md architecture for game modules, screenshots.
+- [ ] 24. Full run of both palaces once the machine is quieter; fix anything the Garden shows.
+- [ ] 25. Route first (research stage 2: learn the loci before encoding): an optional "Learn the route" in Play setup that glides the empty route with labels, then quizzes "what stands at 4?" from the loci names.
+- [ ] 26. Fading hints as difficulty (research: number → faint glow → nothing): a Markers setting in Play (numbers / faint / none) for encode and recall.
+- [ ] 27. Settings: field of view, volume, reduced motion override, reset progress (with confirm).
 
 ## Log
 
