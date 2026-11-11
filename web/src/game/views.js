@@ -1,0 +1,117 @@
+// The play panel's views, one function per screen: (play, data) -> HTML.
+// Copy is short and plain; every screen says what to do next.
+import { DECKS } from './decks.js';
+
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const lower = (s) => s.charAt(0).toLowerCase() + s.slice(1);
+
+// Prompts that push the player to bind the item to the place, never an image.
+const PROMPTS = [
+  (place) => `Make it touch the ${place}. What is it doing there?`,
+  (place) => `Make it huge, or make there be hundreds. How does the ${place} cope?`,
+  (place) => `Add a sound or a smell. What do you hear at the ${place}?`,
+  (place) => `Something happens here. What does it do to the ${place}?`,
+];
+
+export function setup(play) {
+  const { deck, length } = play.settings;
+  const lengths = [5, 10, 15].filter((n) => n <= play.loci.length);
+  return `
+    <section class="play-card setup">
+      <div class="eyebrow">Play</div>
+      <h2>Remember a list</h2>
+      <p class="play-lede">You will glide past ${length} places. At each one you get a word: picture it
+        <em>doing something</em> to the place. After a short break, you bring the list back.</p>
+      <div class="play-label">List</div>
+      <div class="decks">${DECKS.map((d) => `
+        <button class="deck ${d.id === deck ? 'on' : ''}" data-act="deck" data-value="${d.id}" aria-pressed="${d.id === deck}">
+          <span class="d-name">${d.name}</span><span class="d-blurb">${d.blurb}</span></button>`).join('')}
+      </div>
+      <div class="play-label">Length</div>
+      <div class="lengths">${lengths.map((n) => `
+        <button class="chip ${n === length ? 'on' : ''}" data-act="length" data-value="${n}" aria-pressed="${n === length}">${n}</button>`).join('')}
+      </div>
+      <div class="play-actions">
+        <button class="primary" data-act="start" autofocus>Begin</button>
+        <button class="quiet" data-act="exit">Back</button>
+      </div>
+    </section>`;
+}
+
+function progress(play, i) {
+  const run = play.run;
+  return `<div class="play-progress" aria-hidden="true">${run.items.map((_, k) => {
+    const done = run.phase === 'recall' ? run.order.indexOf(k) < run.index : k < i;
+    return `<span class="${k === i ? 'here' : done ? 'done' : ''}"></span>`;
+  }).join('')}</div>`;
+}
+
+export function travel(play, { i }) {
+  const phase = play.run.phase === 'recall' ? 'Recall' : 'Remember';
+  return `<section class="play-card travel"><div class="eyebrow">${phase} · place ${i + 1}</div>
+    <div class="travel-place">${esc(play.label(i))}</div>${progress(play, i)}</section>`;
+}
+
+export function encode(play, { i }) {
+  const place = play.label(i);
+  const prompt = PROMPTS[i % PROMPTS.length](esc(lower(place)));
+  return `
+    <section class="play-card encode">
+      <div class="eyebrow">Place ${i + 1} of ${play.run.length} · ${esc(place)}</div>
+      <div class="item">${esc(play.run.items[i])}</div>
+      <p class="play-prompt">${prompt}</p>
+      ${progress(play, i)}
+      <div class="play-actions">
+        <button class="primary" data-act="next" autofocus>Image made <kbd>Space</kbd></button>
+      </div>
+    </section>`;
+}
+
+export function rest(play, { left }) {
+  return `
+    <section class="play-card rest">
+      <div class="eyebrow">A short break</div>
+      <h2>Clear your head</h2>
+      <p class="play-lede">Count backwards from 200 in sevens, aloud: 200, 193, 186… A break makes the recall honest.</p>
+      <div class="timer"><span data-left>${left}</span><small>seconds</small></div>
+      <div class="play-actions"><button class="quiet" data-act="skip" autofocus>I'm ready <kbd>Space</kbd></button></div>
+    </section>`;
+}
+
+export function recall(play, { i, choices, answered, right }) {
+  const item = play.run.items[i];
+  return `
+    <section class="play-card recall">
+      <div class="eyebrow">Place ${i + 1} of ${play.run.length}</div>
+      <h2>What did you leave at the ${esc(lower(play.label(i)))}?</h2>
+      <div class="choices">${choices.map((c, k) => {
+        const state = !answered ? '' : c === item ? 'right' : c === answered ? 'wrong' : 'dim';
+        return `<button class="choice ${state}" data-act="pick" data-value="${esc(c)}" ${answered ? 'disabled' : ''}>
+          <kbd>${k + 1}</kbd>${esc(c)}</button>`;
+      }).join('')}</div>
+      <p class="feedback" role="status">${!answered ? '' : right ? 'Yes.' : `It was the ${esc(item)}. See it there now.`}</p>
+      ${progress(play, i)}
+    </section>`;
+}
+
+export function results(play) {
+  const run = play.run;
+  return `
+    <section class="play-card results">
+      <div class="eyebrow">${esc(run.deck.name)} · ${run.length} places</div>
+      <h2>${run.score} of ${run.length}</h2>
+      <p class="play-lede">${run.perfect ? 'Every one came back. Try a longer list on the same places.'
+        : 'The misses are where the image did not touch the place. Make those stranger next time.'}</p>
+      <ol class="tally">${run.items.map((it, k) => {
+        const a = run.answers[k];
+        const ok = a === it;
+        return `<li class="${ok ? 'ok' : 'miss'}"><span class="t-place">${esc(play.label(k))}</span>
+          <span class="t-item">${esc(it)}${ok ? '' : ` <s>${esc(a ?? '—')}</s>`}</span></li>`;
+      }).join('')}</ol>
+      <div class="play-actions">
+        <button class="primary" data-act="again" autofocus>New list <kbd>Space</kbd></button>
+        <button class="quiet" data-act="setup">Change list</button>
+        <button class="quiet" data-act="exit">Menu</button>
+      </div>
+    </section>`;
+}

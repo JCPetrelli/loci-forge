@@ -8,6 +8,7 @@ import { LociHints, loadLoci } from './loci.js';
 import { computePoses, Glide } from './glide.js';
 import { Mannequin } from './mannequin.js';
 import { Menu } from './menu.js';
+import { Play } from './game/play.js';
 import { buildWorld, Mover } from './physics.js';
 import { Player } from './player.js';
 import { Portals } from './portals.js';
@@ -24,6 +25,7 @@ const ui = {
   prompt: document.getElementById('prompt'),
   fade: document.getElementById('fade'),
   tutorial: document.getElementById('tutorial'),
+  play: document.getElementById('play'),
   hint: document.getElementById('hint'),
 };
 
@@ -152,12 +154,43 @@ async function main() {
   const input = new Input(renderer.domElement);
   window.loci = { player, input, mover, scene, camera, renderer, hints, portals, tutorial, poses, glide, mannequin }; // for the console and tests
   ui.status.textContent = 'Ready';
+  // Play: no pointer lock, the camera glides; its own loop runs while it is open.
+  const play = poses.length ? new Play({
+    el: ui.play, glide, poses, hints, camera,
+    loci: lociData.loci.map((l, i) => ({ n: i + 1, label: l.label })),
+    onExit: () => {
+      play.close();
+      renderer.setAnimationLoop(null);
+      mannequin.root.visible = true;
+      player.place();
+      render();
+      ui.overlay.classList.remove('hidden');
+      menu.render(false);
+    },
+  }) : null;
+  window.loci.play = play;
+  const playLoop = () => {
+    const dt = Math.min(clock.getDelta(), 0.05);
+    glide.update(dt);
+    hints?.update(clock.elapsedTime);
+    render();
+  };
+
   choose = (mode) => {
+    if (mode === 'play') {
+      if (tutorial?.open) tutorial.toggle();
+      ui.overlay.classList.add('hidden');
+      mannequin.root.visible = false;
+      play.open();
+      clock.getDelta();
+      renderer.setAnimationLoop(playLoop);
+      return;
+    }
     if (mode === 'learn' && tutorial && !tutorial.open) tutorial.toggle();
     if (mode === 'walk' && tutorial?.open) tutorial.toggle();
     input.lock();
   };
-  menu.ready({ learn: !!tutorial, play: false });
+  menu.ready({ learn: !!tutorial, play: !!play });
 
   // Only run the loop while walking; when paused, the last frame stays on screen.
   const clock = new THREE.Clock();

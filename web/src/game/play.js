@@ -1,0 +1,149 @@
+// Play mode: the controller that ties a Run (run.js) to the glide camera and
+// the play panel. No pointer lock: the camera glides, the player clicks or
+// presses keys. Views are small functions in views.js.
+import { deckById } from './decks.js';
+import { Run } from './run.js';
+import * as views from './views.js';
+
+const BREAK_SECONDS = 60;
+const FEEDBACK_MS = 1100;
+
+export class Play {
+  // `loci` are { n, label } in route order, `poses` from glide.computePoses.
+  constructor({ el, glide, poses, loci, hints, camera, onExit }) {
+    this.el = el;
+    this.glide = glide;
+    this.poses = poses;
+    this.loci = loci;
+    this.hints = hints;
+    this.camera = camera;
+    this.onExit = onExit;
+    this.active = false;
+    this.settings = { deck: 'things', length: Math.min(5, loci.length) };
+    this.view = 'setup';
+    el.addEventListener('click', (e) => this.click(e));
+    addEventListener('keydown', (e) => this.key(e));
+  }
+
+  open() {
+    this.active = true;
+    this.el.hidden = false;
+    if (this.hints) this.hints.visible = false;
+    // Start the glide from wherever the camera is now.
+    this.glide.eye.copy(this.camera.position);
+    this.glide.look.copy(this.camera.position).add(this.camera.getWorldDirection(this.glide.look.clone()).multiplyScalar(3));
+    this.show('setup');
+  }
+
+  close() {
+    this.active = false;
+    this.el.hidden = true;
+    if (this.hints) this.hints.visible = false;
+    clearInterval(this.timer);
+  }
+
+  show(view, data = {}) {
+    this.view = view;
+    this.data = data;
+    this.render();
+  }
+
+  render() {
+    const html = views[this.view]?.(this, this.data) ?? '';
+    this.el.innerHTML = html;
+    this.el.dataset.view = this.view;
+    this.el.querySelector('[autofocus]')?.focus();
+  }
+
+  label(i) { return this.loci[i].label; }
+
+  // ---- the run ----
+
+  async start() {
+    const deck = deckById(this.settings.deck);
+    this.run = new Run({ deck, length: this.settings.length });
+    if (this.hints) this.hints.visible = true;
+    await this.visit(0, 'encode');
+  }
+
+  // Glide to locus i, then show `view` there.
+  async visit(i, view) {
+    this.show('travel', { i });
+    await this.glide.to(this.poses[i]);
+    if (!this.active) return;
+    this.hints?.flash(i + 1);
+    this.show(view, { i, choices: view === 'recall' ? this.run.choices() : undefined });
+  }
+
+  async advance() {
+    const run = this.run;
+    if (run.phase === 'encode') {
+      if (run.next()) return this.visit(run.locus, 'encode');
+      run.advancePhase();
+      return this.startBreak();
+    }
+    if (run.phase === 'recall') {
+      if (run.next()) return this.visit(run.locus, 'recall');
+      run.advancePhase();
+      if (this.hints) this.hints.visible = true;
+      return this.show('results');
+    }
+  }
+
+  startBreak() {
+    if (this.hints) this.hints.visible = false;
+    let left = BREAK_SECONDS;
+    this.show('rest', { left });
+    clearInterval(this.timer);
+    this.timer = setInterval(() => {
+      left--;
+      if (left <= 0) return this.endBreak();
+      const t = this.el.querySelector('[data-left]');
+      if (t) t.textContent = left;
+    }, 1000);
+  }
+
+  endBreak() {
+    clearInterval(this.timer);
+    this.run.advancePhase();
+    this.visit(this.run.locus, 'recall');
+  }
+
+  pick(choice) {
+    if (this.data.answered) return;
+    const right = this.run.answer(choice);
+    this.show('recall', { ...this.data, answered: choice, right });
+    setTimeout(() => this.active && this.advance(), right ? FEEDBACK_MS : FEEDBACK_MS * 1.8);
+  }
+
+  // ---- input ----
+
+  click(e) {
+    const b = e.target.closest('[data-act]');
+    if (!b) return;
+    const { act, value } = b.dataset;
+    if (act === 'deck') { this.settings.deck = value; this.render(); }
+    if (act === 'length') { this.settings.length = +value; this.render(); }
+    if (act === 'start') this.start();
+    if (act === 'next') this.advance();
+    if (act === 'skip') this.endBreak();
+    if (act === 'pick') this.pick(value);
+    if (act === 'again') this.start();
+    if (act === 'setup') this.show('setup');
+    if (act === 'exit') this.onExit();
+  }
+
+  key(e) {
+    if (!this.active) return;
+    if (e.code === 'Escape') { e.preventDefault(); return this.onExit(); }
+    const v = this.view;
+    const go = e.code === 'Space' || e.code === 'Enter';
+    if (v === 'setup' && e.code === 'Enter') this.start();
+    else if (v === 'encode' && go) { e.preventDefault(); this.advance(); }
+    else if (v === 'rest' && go) { e.preventDefault(); this.endBreak(); }
+    else if (v === 'recall' && /^Digit[1-4]$/.test(e.code)) {
+      const c = this.data.choices?.[+e.code.slice(5) - 1];
+      if (c) this.pick(c);
+    } else if (v === 'results' && go) { e.preventDefault(); this.start(); }
+  }
+}

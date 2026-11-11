@@ -25,8 +25,8 @@ The game provides practice items only. It never shows or suggests a mnemonic ima
 
 - [x] 1. Design system: fonts, colour tokens, glass panels; restyle the loading overlay into a title screen with Learn / Play / Walk and a palace picker.
 - [x] 2. Glide camera (`web/src/glide.js`): a viewing pose per locus (stand back from the marker along the approach, look at it) and a smooth eased path between poses.
-- [ ] 3. Play state machine (`web/src/game/run.js`) and practice decks (`web/src/game/decks.js`): choose deck and length, phases encode → break → recall → results.
-- [ ] 4. Encode phase: glide to each locus, show the item card with the locus name and the image prompts, Space/click when the image is made.
+- [x] 3. Play state machine (`web/src/game/run.js`) and practice decks (`web/src/game/decks.js`): choose deck and length, phases encode → break → recall → results.
+- [x] 4. Encode phase: glide to each locus, show the item card with the locus name and the image prompts, Space/click when the image is made.
 - [ ] 5. Break phase: a 60 s distractor (count back in sevens, or tap the odd shape), skippable.
 - [ ] 6. Recall phase: glide the route again; at each locus pick the item from four choices; instant gentle feedback.
 - [ ] 7. Results: per-locus row (right / wrong / missed), score, best, next rung of the ladder unlocked after a perfect run; saved in localStorage.
@@ -53,3 +53,4 @@ Each round adds one line: time, task, result.
 
 - 00:52 · 1 · Title screen (menu.js): Cormorant/Inter, gold-on-glass tokens, Learn/Play/Walk, palace picker, pause shows Resume. Headless smoke test added (tests/smoke.mjs). Play disabled until task 3. Mannequin blocks the menu view: task 10.
 - 01:13 · 2 · glide.js: per-locus viewing poses searched round each marker (real floor, eye 1.6 m, clear line of sight, open view scored with a ray fan against all drawn meshes, other markers avoided) + eased bezier glide, cut under reduced motion. Check tests/checks/glide.mjs renders poses 1/5/8/11/13 for both palaces; no fallbacks.
+- 01:31 · 3+4 · Play is playable end to end: game/run.js (pure state), game/decks.js (4 decks × 30 concrete words), game/play.js (controller, glide, keys 1–4/Space/Esc), game/views.js (setup, travel, encode, rest, recall, results). Basic break, recall and results already work, so tasks 5–7 are polish. Check tests/checks/play.mjs plays a 5-item run (one wrong on purpose) in both palaces.

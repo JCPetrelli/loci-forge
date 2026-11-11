@@ -256,3 +256,117 @@ a.palace:hover, a.palace:focus-visible { color: var(--text); border-color: var(-
 /* The key hint belongs to walking, not to the title screen. */
 #overlay:not(.hidden) ~ #hint { opacity: 0; }
 #hint { transition: opacity 0.4s; }
+
+/* ---- Play panel ---- */
+#play { position: fixed; inset: 0; pointer-events: none; }
+#play[hidden] { display: none; }
+#play .play-card {
+  pointer-events: auto;
+  position: absolute;
+  box-sizing: border-box;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  backdrop-filter: blur(14px) saturate(1.1);
+  -webkit-backdrop-filter: blur(14px) saturate(1.1);
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.45);
+  padding: 22px 26px;
+  animation: rise 0.5s var(--ease) both;
+}
+#play h2 { margin: 2px 0 10px; font: 500 34px/1.1 var(--serif); }
+#play em { font-style: italic; color: var(--accent); }
+#play kbd {
+  display: inline-block; min-width: 1.4em; margin-left: 8px; padding: 1px 6px;
+  border: 1px solid currentColor; border-radius: 4px; opacity: 0.6;
+  font: 500 11px var(--sans); text-align: center;
+}
+
+/* Setup and results sit on the left, like the title; the scene stays visible. */
+#play[data-view="setup"]::before, #play[data-view="results"]::before {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(90deg, rgba(8, 7, 6, 0.85), rgba(8, 7, 6, 0.3) 55%, transparent 80%);
+}
+#play .setup, #play .results {
+  left: clamp(16px, 7vw, 96px); top: 50%; transform: translateY(-50%);
+  width: min(460px, calc(100vw - 32px)); max-height: calc(100vh - 48px); overflow-y: auto;
+  background: transparent; border: 0; box-shadow: none; backdrop-filter: none; -webkit-backdrop-filter: none; padding: 0;
+  animation: none;
+}
+.play-lede { margin: 0 0 22px; font: italic 19px/1.45 var(--serif); color: var(--muted); }
+.play-label { font-size: 11px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--muted); margin: 0 0 8px; }
+
+.decks { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 20px; }
+.deck {
+  text-align: left; padding: 11px 14px; border-radius: 10px;
+  background: var(--glass); border: 1px solid var(--line);
+  transition: border-color 0.2s, background 0.2s;
+}
+.deck:hover { border-color: var(--line-strong); }
+.deck.on { border-color: var(--accent); background: var(--accent-soft); }
+.d-name { display: block; font: 500 19px/1.2 var(--serif); }
+.d-blurb { display: block; font-size: 12px; color: var(--muted); margin-top: 2px; }
+
+.lengths { display: flex; gap: 8px; margin-bottom: 26px; }
+.chip {
+  width: 52px; height: 40px; border-radius: 20px; background: var(--glass); border: 1px solid var(--line);
+  font: 500 20px var(--serif);
+}
+.chip.on { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); }
+
+.play-actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-top: 4px; }
+.primary {
+  padding: 11px 22px; border: 0; border-radius: 999px; background: var(--accent); color: #17120c;
+  font-weight: 500; transition: filter 0.2s, transform 0.2s;
+}
+.primary:hover, .primary:focus-visible { filter: brightness(1.08); transform: translateY(-1px); outline: none; }
+.quiet { padding: 10px 16px; border-radius: 999px; background: transparent; border: 1px solid var(--line); color: var(--muted); }
+.quiet:hover, .quiet:focus-visible { color: var(--text); border-color: var(--line-strong); outline: none; }
+
+/* Encode, travel and recall cards: bottom centre, out of the way of the locus. */
+#play .travel, #play .encode, #play .recall, #play .rest {
+  left: 50%; bottom: 28px; transform: translateX(-50%);
+  width: min(560px, calc(100vw - 32px)); text-align: center;
+}
+#play .travel { padding: 14px 22px; background: rgba(16, 14, 12, 0.45); }
+.travel-place { font: italic 22px var(--serif); color: var(--muted); margin-bottom: 8px; }
+#play .eyebrow { margin-bottom: 6px; }
+.item { font: 500 clamp(44px, 6vw, 64px)/1.05 var(--serif); color: var(--text); margin: 4px 0 10px; letter-spacing: 0.01em; }
+.play-prompt { margin: 0 auto 14px; max-width: 40ch; color: var(--muted); font-size: 14px; }
+#play .encode .play-actions, #play .rest .play-actions { justify-content: center; margin-top: 14px; }
+
+.play-progress { display: flex; justify-content: center; gap: 6px; margin: 6px 0 2px; }
+.play-progress span { width: 6px; height: 6px; border-radius: 50%; background: rgba(255, 255, 255, 0.14); transition: background 0.3s, transform 0.3s; }
+.play-progress .done { background: rgba(214, 178, 120, 0.55); }
+.play-progress .here { background: var(--accent); transform: scale(1.5); }
+
+#play .rest { top: 50%; bottom: auto; transform: translate(-50%, -50%); }
+.timer { font: 500 72px/1 var(--serif); color: var(--accent); margin: 8px 0 4px; }
+.timer small { display: block; font: 11px var(--sans); letter-spacing: 0.2em; text-transform: uppercase; color: var(--muted); margin-top: 4px; }
+
+#play .recall h2 { font-size: 28px; }
+.choices { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 14px 0 8px; }
+.choice {
+  display: flex; align-items: center; justify-content: center; gap: 4px; padding: 13px 12px; border-radius: 10px;
+  background: var(--glass); border: 1px solid var(--line); font: 500 21px var(--serif);
+  transition: border-color 0.2s, background 0.3s, opacity 0.3s;
+}
+.choice kbd { order: -1; margin: 0 8px 0 0 !important; }
+.choice:hover:not([disabled]) { border-color: var(--line-strong); background: rgba(36, 30, 24, 0.7); }
+.choice.right { border-color: #9fbf86; background: rgba(120, 160, 100, 0.22); }
+.choice.wrong { border-color: #c98a7a; background: rgba(170, 90, 70, 0.2); }
+.choice.dim { opacity: 0.35; }
+.choice[disabled] { cursor: default; }
+.feedback { min-height: 1.4em; margin: 0 0 6px; font: italic 17px var(--serif); color: var(--muted); }
+
+.tally { list-style: none; counter-reset: t; padding: 0; margin: 0 0 22px; }
+.tally li {
+  counter-increment: t; display: flex; justify-content: space-between; gap: 16px;
+  padding: 7px 0; border-bottom: 1px solid var(--line); font-size: 14px;
+}
+.tally li::before { content: counter(t); width: 1.6em; color: var(--muted); font: 500 15px var(--serif); }
+.t-place { flex: 1; color: var(--muted); }
+.t-item { font: 500 18px var(--serif); }
+.tally .ok .t-item::after { content: " \2713"; color: var(--accent); font-size: 14px; }
+.tally .miss .t-item { color: #e0a593; }
+.tally s { color: var(--muted); font-size: 14px; margin-left: 6px; }
+#play:not([hidden]) ~ #hint { opacity: 0; }
