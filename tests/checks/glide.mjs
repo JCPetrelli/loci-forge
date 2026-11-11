@@ -18,7 +18,8 @@ export default async function (page, palace, out) {
       window.loci.mannequin.root.visible = false;
       glide.set(poses[i]);
       hints?.update(0);
-      renderer.render(scene, camera);
+      window.loci.post.forced = true;
+      window.loci.post.render();
     }, n - 1);
     await page.waitForTimeout(700);
     await page.screenshot({ path: join(out, `${palace}-pose-${n}.png`) });

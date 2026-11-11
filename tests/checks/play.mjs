@@ -7,6 +7,7 @@ export default async function (page, palace, out) {
   const view = () => page.evaluate(() => window.loci.play.view);
   const waitView = (v) => page.waitForFunction((x) => window.loci.play.view === x, v, { timeout: 20000 });
   await page.evaluate((p) => localStorage.removeItem(`loci-forge.play.${p}`), palace);
+  await page.evaluate(() => { window.loci.post.forced = true; });
   await page.click('button[data-mode="play"]');
   await waitView('setup');
   await page.waitForTimeout(400);

@@ -30,7 +30,7 @@ The game provides practice items only. It never shows or suggests a mnemonic ima
 - [x] 5. Break phase: a 60 s distractor (count back in sevens, or tap the odd shape), skippable.
 - [x] 6. Recall phase: glide the route again; at each locus pick the item from four choices; instant gentle feedback.
 - [x] 7. Results: per-locus row (right / wrong / missed), score, best, next rung of the ladder unlocked after a perfect run; saved in localStorage.
-- [ ] 8. Post-processing: subtle bloom, vignette, film grain, colour grade per palace; off when reduced motion or low FPS.
+- [x] 8. Post-processing: subtle bloom, vignette, film grain, colour grade per palace; off when reduced motion or low FPS.
 - [ ] 9. Locus markers: replace sprite badges with an elegant floor ring + number; the active locus glows; 5th gold hand, 10th Decimus kept.
 - [ ] 10. Title-screen camera drift through the palace behind the menu.
 - [ ] 11. Recall variants: backwards, random order ("what was at 7?"), and typed answers for the hard mode.
@@ -57,3 +57,4 @@ Each round adds one line: time, task, result.
 - 01:27 · 5 · Break: game/oddone.js odd-letter grid (b/d, p/q, E/F…; 4×4 growing to 6×6), wrong taps shake, count-back-in-sevens offered as the alternative, scene dimmed and blurred behind. play.mjs now finds two letters and misses one.
 - 01:42 · 6 · Recall: "I don't remember" (0/D) scored honestly as not recalled, current locus number stays lit (LociHints.focus), streak line from 3 in a row, gold pulse on right answers, response times stored per locus for stats. Results scrim stronger for the bright Garden.
 - 01:56 · 7 · game/progress.js: per-palace ladder (perfect 5 unlocks 10, perfect 10 unlocks 15), best per length, last 200 runs with per-locus right/ms. Setup shows locked chips + best badges; results show "N places unlocked" (with a Try N button), "New best" or the current best. Check tests/checks/progress.mjs.
+- 02:12 · 8 · post.js: EffectComposer with soft UnrealBloom, vignette, film grain, lift/gain/saturation grade per palace (warm Archive, clean Garden). Turns itself off after 2 s under ~30 fps; still grain under reduced motion; `?nopost` disables it. Tests force it on.

@@ -8,6 +8,7 @@ import { LociHints, loadLoci } from './loci.js';
 import { computePoses, Glide } from './glide.js';
 import { Mannequin } from './mannequin.js';
 import { Menu } from './menu.js';
+import { Post } from './post.js';
 import { Play } from './game/play.js';
 import { buildWorld, Mover } from './physics.js';
 import { Player } from './player.js';
@@ -194,7 +195,10 @@ async function main() {
 
   // Only run the loop while walking; when paused, the last frame stays on screen.
   const clock = new THREE.Clock();
-  const render = () => renderer.render(scene, camera);
+  const post = new Post(renderer, scene, camera, palace);
+  if (params.has('nopost')) post.enabled = false;
+  window.loci.post = post;
+  const render = () => post.render();
   let leaving = false;
   const loop = () => {
     // Read key presses before player.update consumes them.
