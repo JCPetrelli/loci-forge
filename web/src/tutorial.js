@@ -131,10 +131,22 @@ export class Tutorial {
     if (!this.open) return;
     const step = this.steps[this.index];
     const phase = this.phase;
+    const keys = [phase.keys, '[ ]: step', 'T: close'].filter(Boolean).join(' · ');
+    const dots = this.steps.map((_, i) => `<span class="${i < this.index ? 'done' : i === this.index ? 'here' : ''}"></span>`).join('');
     this.el.innerHTML = `
-      <div class="tut-head">Step ${this.index + 1} of ${this.steps.length} · ${step.title}</div>
+      <div class="tut-head"><span>Step ${this.index + 1} of ${this.steps.length}</span><span class="tut-dots">${dots}</span></div>
+      <div class="tut-title">${step.title}</div>
       <div class="tut-body">${phase.view(this)}</div>
       ${this.noteText ? `<div class="tut-note">${this.noteText}</div>` : ''}
-      <div class="tut-keys">${phase.keys ?? ''}${phase.keys ? ' · ' : ''}[ ] step · T close</div>`;
+      <div class="tut-keys">${chips(keys)}</div>`;
   }
+}
+
+// "Enter: next · Y: I had it" -> key chips followed by their labels.
+function chips(text) {
+  return text.split(' · ').map((part) => {
+    const at = part.indexOf(': ');
+    if (at < 0) return `<span class="k">${part}</span>`;
+    return `<span class="k"><kbd>${part.slice(0, at)}</kbd>${part.slice(at + 2)}</span>`;
+  }).join('');
 }
