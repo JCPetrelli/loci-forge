@@ -12,7 +12,8 @@ const FEEDBACK_MS = 1100;
 
 export class Play {
   // `loci` are { n, label } in route order, `poses` from glide.computePoses.
-  constructor({ el, glide, poses, loci, hints, camera, palace, onExit }) {
+  constructor({ el, glide, poses, loci, hints, camera, palace, sound, onExit }) {
+    this.sound = sound;
     this.el = el;
     this.glide = glide;
     this.poses = poses;
@@ -77,6 +78,7 @@ export class Play {
     await this.glide.to(this.poses[i]);
     if (!this.active) return;
     if (this.hints) this.hints.focus = i + 1;
+    this.sound?.arrive(i + 1);
     this.asked = performance.now();
     this.show(view, { i, choices: view === 'recall' && !this.run.mode.typed ? this.run.choices() : undefined });
   }
@@ -92,7 +94,9 @@ export class Play {
       if (run.next()) return this.visit(run.locus, 'recall');
       run.advancePhase();
       if (this.hints) { this.hints.visible = true; this.hints.focus = 0; }
-      return this.show('results', this.progress.record(run));
+      const change = this.progress.record(run);
+      if (change.unlocked || run.perfect) this.sound?.unlock();
+      return this.show('results', change);
     }
   }
 
@@ -118,6 +122,7 @@ export class Play {
 
   pickOdd(i, button) {
     if (this.odd.pick(i)) {
+      this.sound?.tick();
       const grid = this.el.querySelector('.odd-grid');
       grid.outerHTML = this.odd.html();
       const f = this.el.querySelector('[data-found]');
@@ -139,6 +144,7 @@ export class Play {
   pick(choice) {
     if (this.data.answered !== undefined) return;
     const right = this.run.answer(choice, performance.now() - this.asked);
+    if (right) this.sound?.right(); else this.sound?.wrong();
     this.show('recall', { ...this.data, answered: choice, right });
     setTimeout(() => this.active && this.advance(), right ? FEEDBACK_MS : FEEDBACK_MS * 1.8);
   }

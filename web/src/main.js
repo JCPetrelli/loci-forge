@@ -10,6 +10,7 @@ import { computePoses, Glide } from './glide.js';
 import { Mannequin } from './mannequin.js';
 import { Menu } from './menu.js';
 import { Post } from './post.js';
+import { Sound } from './sound.js';
 import { Play } from './game/play.js';
 import { buildWorld, Mover } from './physics.js';
 import { Player } from './player.js';
@@ -30,6 +31,23 @@ const ui = {
   play: document.getElementById('play'),
   hint: document.getElementById('hint'),
 };
+
+// Sound starts on the first click or key (browsers require a gesture).
+const sound = new Sound(palace);
+const soundBtn = document.getElementById('sound');
+const showSound = () => {
+  soundBtn.classList.toggle('off', !sound.on);
+  soundBtn.setAttribute('aria-pressed', String(sound.on));
+  soundBtn.title = sound.on ? 'Sound on (M)' : 'Sound off (M)';
+};
+showSound();
+const wake = () => sound.wake();
+addEventListener('pointerdown', wake, { once: true });
+addEventListener('keydown', wake, { once: true });
+soundBtn.addEventListener('click', (e) => { e.stopPropagation(); sound.wake(); sound.toggle(); showSound(); });
+addEventListener('keydown', (e) => {
+  if (e.code === 'KeyM' && e.target.tagName !== 'INPUT') { sound.wake(); sound.toggle(); showSound(); }
+});
 
 const menu = new Menu({ palace, onChoose: (mode) => choose(mode) });
 let choose = () => {};
@@ -165,7 +183,7 @@ async function main() {
   ui.status.textContent = 'Ready';
   // Play: no pointer lock, the camera glides; its own loop runs while it is open.
   const play = poses.length ? new Play({
-    el: ui.play, glide, poses, hints, camera, palace,
+    el: ui.play, glide, poses, hints, camera, palace, sound,
     loci: lociData.loci.map((l, i) => ({ n: i + 1, label: l.label })),
     onExit: () => {
       play.close();
@@ -176,6 +194,7 @@ async function main() {
     },
   }) : null;
   window.loci.play = play;
+  window.loci.sound = sound;
   const playLoop = () => {
     const dt = Math.min(clock.getDelta(), 0.05);
     glide.update(dt);

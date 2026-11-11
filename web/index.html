@@ -44,6 +44,7 @@
           <tr><td>E</td><td>go through a door</td></tr>
           <tr><td>T</td><td>tutorial panel</td></tr>
           <tr><td>mouse wheel</td><td>camera distance</td></tr>
+          <tr><td>M</td><td>sound on / off</td></tr>
           <tr><td>Esc</td><td>pause</td></tr>
         </table>
       </details>
@@ -53,6 +54,11 @@
   <div id="tutorial" hidden></div>
   <div id="play" hidden></div>
   <div id="fade"></div>
+  <button id="sound" aria-label="Sound" aria-pressed="true">
+    <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/>
+      <path class="waves" d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+      <path class="cross" d="M16.5 9.5l5 5m0-5l-5 5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+  </button>
   <div id="hint">V: switch view · L: loci hints · Esc: pause</div>
   <script type="module" src="src/main.js"></script>
 </body>

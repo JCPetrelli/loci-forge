@@ -435,3 +435,15 @@ a.palace:hover, a.palace:focus-visible { color: var(--text); border-color: var(-
 .typed-answer { margin: 14px auto 8px; font: 500 30px var(--serif); }
 .typed-answer.right { color: #b7d39f; }
 .typed-answer.wrong { color: #e0a593; text-decoration: line-through; text-decoration-thickness: 1px; }
+
+/* Sound toggle, top right, always available. */
+#sound {
+  position: fixed; top: 16px; right: 16px; z-index: 5; width: 38px; height: 38px; display: grid; place-items: center;
+  border-radius: 50%; border: 1px solid var(--line); background: var(--glass); color: var(--muted);
+  backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); transition: color 0.2s, border-color 0.2s;
+}
+#sound:hover, #sound:focus-visible { color: var(--text); border-color: var(--line-strong); outline: none; }
+#sound .cross { display: none; }
+#sound.off .waves { display: none; }
+#sound.off .cross { display: inline; }
+#tutorial:not([hidden]) ~ #sound { right: auto; left: 16px; }

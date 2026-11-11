@@ -34,7 +34,7 @@ The game provides practice items only. It never shows or suggests a mnemonic ima
 - [x] 9. Locus markers: replace sprite badges with an elegant floor ring + number; the active locus glows; 5th gold hand, 10th Decimus kept.
 - [x] 10. Title-screen camera drift through the palace behind the menu.
 - [x] 11. Recall variants: backwards, random order ("what was at 7?"), and typed answers for the hard mode.
-- [ ] 12. Sound: soft generated ambience and chimes (WebAudio, no files), mute toggle, off by default until first click.
+- [x] 12. Sound: soft generated ambience and chimes (WebAudio, no files), mute toggle, off by default until first click.
 - [ ] 13. Restyle the tutorial panel to the new design; launch it from Learn without pressing T.
 - [ ] 14. Method explainer: three illustrated cards (the order of places, image rules, coming back) shown before the first run.
 - [ ] 15. Review schedule: list memories marked "keep", remind at 1 day / 1 week / 1 month on the title screen.
@@ -61,3 +61,4 @@ Each round adds one line: time, task, result.
 - 02:27 · 9 · Markers redrawn at 256 px in Cormorant: thin gold ring on dark glass; every 5th gold with the manuscript manicule ☞; every 10th purple double ring with a Roman X (shape differs, not just colour). Fine gold thread from each number to the surface below; active locus enlarges, bobs and gets a pulsing additive halo; other numbers stay still. Kept the floating badge instead of a floor ring: rings would hide inside furniture.
 - 02:42 · 10 · drift.js: title screen pushes slowly in on one locus at a time (11 s, shuffled), object framed right of the menu, fades through a #veil that sits under the menu; mannequin hidden on the title; still shot under reduced motion; leaving Play returns to the drift. Learn in the Garden now says "in the Archive" instead of "soon". Check tests/checks/a-drift.mjs.
 - 02:58 · 11 · Setup gets Recall (in order / backwards / any order) and Answer (choose / type it). game/match.js forgives case, articles, plurals and one typo on words of 5+ letters. Recall eyebrow shows question k of N + place for non-forward orders; results show the mode; history stores it. Check tests/checks/typed.mjs (matcher + a typed backwards run).
+- 03:13 · 12 · sound.js (WebAudio, no files): breathing brown-noise room tone per palace, a near-subliminal A/E drone in the Archive, sparse pentatonic wind chimes in the Garden; bell chimes (sine + inharmonic partials through a generated reverb) on arrive, right, wrong, odd-letter found, perfect/unlock. Starts on first gesture, toggle button top right + M key, remembered. Grain lowered to 0.02. Check tests/checks/sound.mjs. Not listened to: tuned by numbers only — needs a real listen.

@@ -20,7 +20,7 @@ const FinishShader = {
     tDiffuse: { value: null },
     time: { value: 0 },
     vignette: { value: 0.35 },
-    grain: { value: 0.035 },
+    grain: { value: 0.02 },
     lift: { value: new THREE.Vector3() },
     gain: { value: new THREE.Vector3(1, 1, 1) },
     sat: { value: 1 },
