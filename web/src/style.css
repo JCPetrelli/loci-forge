@@ -520,3 +520,27 @@ a.palace:hover, a.palace:focus-visible { color: var(--text); border-color: var(-
 .play-lede.small { font-size: 16px; margin-bottom: 18px; }
 .weak-list { margin-bottom: 8px; }
 .weak-list li::before { content: none; }
+
+/* ---- Touch and small screens ---- */
+@media (hover: none) and (pointer: coarse) {
+  #play kbd, .tut-keys kbd { display: none; }
+  .choice kbd { display: none; }
+  .controls { display: none; }
+}
+#play .travel, #play .encode, #play .recall { bottom: calc(28px + env(safe-area-inset-bottom)); }
+#sound { top: calc(16px + env(safe-area-inset-top)); right: calc(16px + env(safe-area-inset-right)); }
+@media (max-width: 640px) {
+  .title-scrim { background: linear-gradient(180deg, rgba(8, 7, 6, 0.55), rgba(8, 7, 6, 0.85) 30%, rgba(8, 7, 6, 0.9)); }
+  .title { padding: calc(56px + env(safe-area-inset-top)) 20px calc(28px + env(safe-area-inset-bottom)); width: 100%; }
+  #play[data-view="setup"]::before, #play[data-view="results"]::before, #play[data-view="stats"]::before, #play[data-view="reviewIntro"]::before {
+    background: rgba(8, 7, 6, 0.86);
+  }
+  #play .setup, #play .results { left: 20px; right: 20px; width: auto; top: calc(56px + env(safe-area-inset-top)); transform: none; max-height: calc(100% - 76px - env(safe-area-inset-top)); }
+  #play .travel, #play .encode, #play .recall, #play .rest { bottom: calc(12px + env(safe-area-inset-bottom)); width: calc(100vw - 24px); padding: 18px 18px; }
+  #play h2 { font-size: 28px; }
+  .item { font-size: 46px; }
+  .tiles { grid-template-columns: repeat(2, 1fr); }
+  .tally .t-item s { display: block; margin: 0; }
+  .tally li { align-items: baseline; }
+  .tally .t-item { text-align: right; }
+}

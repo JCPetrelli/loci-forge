@@ -243,7 +243,13 @@ async function main() {
     input.lock();
   };
   await refreshReviews();
-  menu.ready({ learn: tutorial ? true : 'in the Archive', play: !!play });
+  // Walking needs a keyboard and mouse; on a touch-only device Play still works.
+  const touchOnly = matchMedia('(pointer: coarse)').matches && !matchMedia('(pointer: fine)').matches;
+  menu.ready({
+    learn: touchOnly ? 'needs a keyboard' : tutorial ? true : 'in the Archive',
+    play: !!play,
+    walk: touchOnly ? 'needs a keyboard' : true,
+  });
 
   // Only run the loop while walking; when paused, the last frame stays on screen.
   const clock = new THREE.Clock();

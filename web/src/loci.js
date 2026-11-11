@@ -7,6 +7,9 @@ const SIZE = 0.42; // metres
 const BOB = 0.05; // metres of float up and down
 const FLASH = 2; // seconds a number shows when the tutorial flashes it
 const SERIF = '"Cormorant Garamond", Georgia, "Times New Roman", serif';
+// Numerals need lining figures (Cormorant's old-style 1 reads as I), which a
+// canvas can't switch on, so they use Playfair Display.
+const NUMERAL = '"Playfair Display", Georgia, serif';
 
 // Every fifth locus gets a pointing hand (the manuscript manicule) and every
 // tenth a "Decimus", as the Rhetorica ad Herennium (III.18) marks them, so the
@@ -48,7 +51,7 @@ function badge(n) {
     g.fillText(kind === 'hand' ? '☞' : 'X'.repeat(n / 10), c, 64);
     y = c + 26;
   }
-  g.font = `500 ${kind !== 'plain' ? 100 : n > 9 ? 116 : 136}px ${SERIF}`;
+  g.font = `500 ${kind !== 'plain' ? 84 : n > 9 ? 96 : 112}px ${NUMERAL}`;
   g.fillText(String(n), c, y);
   const texture = new THREE.CanvasTexture(canvas);
   texture.colorSpace = THREE.SRGBColorSpace;
@@ -77,7 +80,7 @@ function halo() {
 
 // Make sure the numerals' web font is in before drawing badges on canvas.
 export async function loadMarkerFont() {
-  try { await document.fonts.load(`500 100px ${SERIF}`); } catch { /* fallback serif */ }
+  try { await Promise.all([document.fonts.load(`500 100px ${SERIF}`), document.fonts.load(`500 100px ${NUMERAL}`)]); } catch { /* fallback serif */ }
 }
 
 // A palace's loci.json ({loci, portals}), or null for a palace without one.
