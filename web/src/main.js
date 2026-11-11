@@ -156,7 +156,7 @@ async function main() {
   ui.status.textContent = 'Ready';
   // Play: no pointer lock, the camera glides; its own loop runs while it is open.
   const play = poses.length ? new Play({
-    el: ui.play, glide, poses, hints, camera,
+    el: ui.play, glide, poses, hints, camera, palace,
     loci: lociData.loci.map((l, i) => ({ n: i + 1, label: l.label })),
     onExit: () => {
       play.close();

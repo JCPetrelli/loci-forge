@@ -6,6 +6,7 @@ export default async function (page, palace, out) {
   const shot = (name) => page.screenshot({ path: join(out, `${palace}-play-${name}.png`) });
   const view = () => page.evaluate(() => window.loci.play.view);
   const waitView = (v) => page.waitForFunction((x) => window.loci.play.view === x, v, { timeout: 20000 });
+  await page.evaluate((p) => localStorage.removeItem(`loci-forge.play.${p}`), palace);
   await page.click('button[data-mode="play"]');
   await waitView('setup');
   await page.waitForTimeout(400);

@@ -3,6 +3,7 @@
 // presses keys. Views are small functions in views.js.
 import { deckById } from './decks.js';
 import { OddOne } from './oddone.js';
+import { Progress } from './progress.js';
 import { Run } from './run.js';
 import * as views from './views.js';
 
@@ -11,7 +12,7 @@ const FEEDBACK_MS = 1100;
 
 export class Play {
   // `loci` are { n, label } in route order, `poses` from glide.computePoses.
-  constructor({ el, glide, poses, loci, hints, camera, onExit }) {
+  constructor({ el, glide, poses, loci, hints, camera, palace, onExit }) {
     this.el = el;
     this.glide = glide;
     this.poses = poses;
@@ -20,7 +21,8 @@ export class Play {
     this.camera = camera;
     this.onExit = onExit;
     this.active = false;
-    this.settings = { deck: 'things', length: Math.min(5, loci.length) };
+    this.progress = new Progress(palace, loci.length);
+    this.settings = { deck: 'things', length: this.progress.data.unlocked };
     this.view = 'setup';
     el.addEventListener('click', (e) => this.click(e));
     addEventListener('keydown', (e) => this.key(e));
@@ -88,8 +90,8 @@ export class Play {
     if (run.phase === 'recall') {
       if (run.next()) return this.visit(run.locus, 'recall');
       run.advancePhase();
-      if (this.hints) this.hints.visible = true;
-      return this.show('results');
+      if (this.hints) { this.hints.visible = true; this.hints.focus = 0; }
+      return this.show('results', this.progress.record(run));
     }
   }
 
@@ -140,7 +142,7 @@ export class Play {
     if (!b) return;
     const { act, value } = b.dataset;
     if (act === 'deck') { this.settings.deck = value; this.render(); }
-    if (act === 'length') { this.settings.length = +value; this.render(); }
+    if (act === 'length' && this.progress.isUnlocked(+value)) { this.settings.length = +value; this.render(); }
     if (act === 'start') this.start();
     if (act === 'next') this.advance();
     if (act === 'skip') this.endBreak();
@@ -148,6 +150,7 @@ export class Play {
     if (act === 'pick') this.pick(value);
     if (act === 'unknown') this.pick(null);
     if (act === 'again') this.start();
+    if (act === 'climb') { this.settings.length = +value; this.start(); }
     if (act === 'setup') this.show('setup');
     if (act === 'exit') this.onExit();
   }

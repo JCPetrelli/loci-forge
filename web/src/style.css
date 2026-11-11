@@ -401,3 +401,14 @@ a.palace:hover, a.palace:focus-visible { color: var(--text); border-color: var(-
 #play .recall.is-right { animation: glow 0.9s var(--ease); }
 @keyframes glow { 0% { box-shadow: 0 0 0 0 rgba(214, 178, 120, 0.55), 0 20px 60px rgba(0,0,0,.45); } 100% { box-shadow: 0 0 0 18px rgba(214, 178, 120, 0), 0 20px 60px rgba(0,0,0,.45); } }
 .tally i { color: var(--muted); font: italic 14px var(--serif); margin-left: 6px; }
+
+/* Ladder and results badges */
+.lengths { align-items: center; flex-wrap: wrap; }
+.chip { position: relative; }
+.chip small { position: absolute; top: -7px; right: -6px; min-width: 16px; padding: 0 4px; border-radius: 8px; background: var(--accent); color: #17120c; font: 600 10px/16px var(--sans); }
+.chip.locked { opacity: 0.38; cursor: not-allowed; }
+.chip.locked::after { content: ""; position: absolute; left: 50%; bottom: -5px; width: 6px; height: 6px; margin-left: -3px; border-radius: 50%; background: var(--muted); }
+.ladder-note { font-size: 12px; color: var(--muted); margin-left: 6px; }
+.badge-line { display: inline-block; margin: 0 0 14px; padding: 4px 12px; border-radius: 999px; border: 1px solid var(--accent); color: var(--accent); font-size: 12px; letter-spacing: 0.1em; text-transform: uppercase; }
+.badge-line.unlock { background: var(--accent); color: #17120c; animation: rise 0.6s var(--ease) 0.2s both; }
+.badge-line.quiet-line { border-color: var(--line); color: var(--muted); }

@@ -28,8 +28,18 @@ export function setup(play) {
           <span class="d-name">${d.name}</span><span class="d-blurb">${d.blurb}</span></button>`).join('')}
       </div>
       <div class="play-label">Length</div>
-      <div class="lengths">${lengths.map((n) => `
-        <button class="chip ${n === length ? 'on' : ''}" data-act="length" data-value="${n}" aria-pressed="${n === length}">${n}</button>`).join('')}
+      <div class="lengths">${lengths.map((n) => {
+        const open = play.progress.isUnlocked(n);
+        const best = play.progress.best(n);
+        const below = lengths[lengths.indexOf(n) - 1];
+        const title = open ? (best === null ? 'Not played yet' : `Best: ${best} of ${n}`) : `A perfect ${below} unlocks ${n}`;
+        return `<button class="chip ${n === length ? 'on' : ''} ${open ? '' : 'locked'}" data-act="length" data-value="${n}"
+          aria-pressed="${n === length}" ${open ? '' : 'aria-disabled="true"'} title="${title}">${n}${best !== null ? `<small>${best}</small>` : ''}</button>`;
+      }).join('')}
+        <span class="ladder-note">${(() => {
+          const next = lengths.find((n) => !play.progress.isUnlocked(n));
+          return next ? `A perfect ${lengths[lengths.indexOf(next) - 1]} unlocks ${next}.` : 'Every length is open.';
+        })()}</span>
       </div>
       <div class="play-actions">
         <button class="primary" data-act="start" autofocus>Begin</button>
@@ -103,12 +113,15 @@ export function recall(play, { i, choices, answered, right }) {
     </section>`;
 }
 
-export function results(play) {
+export function results(play, change = {}) {
   const run = play.run;
   return `
     <section class="play-card results">
       <div class="eyebrow">${esc(run.deck.name)} · ${run.length} places</div>
       <h2>${run.score} of ${run.length}</h2>
+      ${change.unlocked ? `<div class="badge-line unlock">${change.unlocked} places unlocked</div>`
+        : change.newBest ? `<div class="badge-line">New best, up from ${change.prev}</div>`
+        : !change.first && play.progress.best(run.length) !== null ? `<div class="badge-line quiet-line">Best: ${play.progress.best(run.length)} of ${run.length}</div>` : ''}
       <p class="play-lede">${run.perfect ? 'Every one came back. Try a longer list on the same places.'
         : 'The misses are where the image did not touch the place. Make those stranger next time.'}</p>
       <ol class="tally">${run.items.map((it, k) => {
@@ -118,7 +131,9 @@ export function results(play) {
           <span class="t-item">${esc(it)}${ok ? '' : a ? ` <s>${esc(a)}</s>` : ' <i>not recalled</i>'}</span></li>`;
       }).join('')}</ol>
       <div class="play-actions">
-        <button class="primary" data-act="again" autofocus>New list <kbd>Space</kbd></button>
+        ${change.unlocked ? `<button class="primary" data-act="climb" data-value="${change.unlocked}" autofocus>Try ${change.unlocked}</button>
+        <button class="quiet" data-act="again">Another ${run.length}</button>`
+        : '<button class="primary" data-act="again" autofocus>New list <kbd>Space</kbd></button>'}
         <button class="quiet" data-act="setup">Change list</button>
         <button class="quiet" data-act="exit">Menu</button>
       </div>
