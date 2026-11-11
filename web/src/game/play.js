@@ -5,6 +5,7 @@ import { deckById } from './decks.js';
 import { OddOne } from './oddone.js';
 import { MapTest } from './maptest.js';
 import { Progress } from './progress.js';
+import { RouteLesson } from './route.js';
 import { Run } from './run.js';
 import * as reviews from './reviews.js';
 import * as views from './views.js';
@@ -205,11 +206,57 @@ export class Play {
 
   // Esc: leave at once outside a run; inside one, ask first (Esc again leaves).
   escape() {
-    const inRun = ['encode', 'recall', 'rest', 'travel'].includes(this.view);
+    const inRun = ['encode', 'recall', 'rest', 'travel', 'routeWalk', 'routeTravel', 'routeQuiz'].includes(this.view);
     if (this.view === 'leave') return this.onExit();
     if (!inRun) return this.onExit();
     this.paused = { view: this.view, data: this.data };
     this.show('leave');
+  }
+
+  // ---- Learn the route: walk the empty loci, then a short quiz ----
+
+  async startRoute() {
+    this.route = new RouteLesson(this.loci.map((l) => l.label), this.settings.length);
+    if (this.hints) this.hints.visible = false;
+    await this.phaseTitle('The route', `${this.route.length} places, empty`);
+    if (!this.active) return;
+    this.routeVisit();
+  }
+
+  async routeVisit() {
+    const i = this.route.index;
+    if (this.hints) this.hints.focus = 0;
+    this.show('routeTravel', { i });
+    await this.glide.to(this.poses[i]);
+    if (!this.active || !this.route) return;
+    if (this.hints) this.hints.focus = i + 1;
+    this.sound?.arrive(i + 1);
+    this.show('routeWalk', { i });
+  }
+
+  async routeNext() {
+    if (this.route.next()) return this.routeVisit();
+    if (this.hints) this.hints.focus = 0;
+    await this.phaseTitle('Without looking', 'What stands where?');
+    if (!this.active) return;
+    this.show('routeQuiz', { choices: this.route.choices() });
+  }
+
+  routePick(label) {
+    if (this.data.answered !== undefined) return;
+    const right = this.route.answer(label);
+    if (right) this.sound?.right(); else this.sound?.wrong();
+    this.show('routeQuiz', { ...this.data, answered: label, right });
+    setTimeout(() => {
+      if (!this.active || this.view !== 'routeQuiz') return;
+      if (this.route.nextQuestion()) this.show('routeQuiz', { choices: this.route.choices() });
+      else {
+        this.progress.data.routeKnown ??= {};
+        if (this.route.perfect) this.progress.data.routeKnown[this.route.length] = Date.now();
+        this.progress.save();
+        this.show('routeDone');
+      }
+    }, right ? 900 : 1700);
   }
 
   finishIntro() {
@@ -261,6 +308,9 @@ export class Play {
     if (act === 'map-dot') { this.map.tap(+value); this.render(); }
     if (act === 'map-check') { const n = this.map.check(); if (n === this.map.items.length) this.sound?.unlock(); else this.sound?.arrive(1); this.render(); }
     if (act === 'map-done') this.show('results', this.resultsData);
+    if (act === 'route') this.startRoute();
+    if (act === 'route-next') this.routeNext();
+    if (act === 'route-pick') this.routePick(value);
     if (act === 'keep') this.keepList();
     if (act === 'stats') this.show('stats');
     if (act === 'review-start') this.startReview();
@@ -283,7 +333,12 @@ export class Play {
     if (v === 'explainer' && go) {
       e.preventDefault();
       if (this.data.i < 2) this.show('explainer', { ...this.data, i: this.data.i + 1 }); else this.finishIntro();
-    } else if (v === 'reviewIntro' && go) { e.preventDefault(); this.startReview(); }
+    } else if (v === 'routeWalk' && go) { e.preventDefault(); this.routeNext(); }
+    else if (v === 'routeQuiz' && /^Digit[1-4]$/.test(e.code)) {
+      const c = this.data.choices?.[+e.code.slice(5) - 1];
+      if (c) this.routePick(c);
+    } else if (v === 'routeDone' && go) { e.preventDefault(); this.show('setup'); }
+    else if (v === 'reviewIntro' && go) { e.preventDefault(); this.startReview(); }
     else if (v === 'setup' && e.code === 'Enter') this.start();
     else if (v === 'encode' && go) { e.preventDefault(); this.advance(); }
     else if (v === 'rest' && go) { e.preventDefault(); this.endBreak(); }

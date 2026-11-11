@@ -59,6 +59,7 @@ export function setup(play) {
       <div class="play-actions">
         <button class="primary" data-act="start" autofocus>Begin</button>
         <button class="quiet" data-act="exit">Back</button>
+        <button class="skip" data-act="route">${play.progress.data.routeKnown?.[length] ? 'Walk the route again' : 'Learn the route first'}</button>
         <button class="skip" data-act="how">How it works</button>
         <button class="skip" data-act="stats">Your progress</button>
       </div>
@@ -217,6 +218,55 @@ export function leave(play) {
       <div class="play-actions">
         <button class="primary" data-act="stay" autofocus>Keep going</button>
         <button class="quiet" data-act="leave">Leave <kbd>Esc</kbd></button>
+      </div>
+    </section>`;
+}
+
+export function routeTravel(play, { i }) {
+  return `<section class="play-card travel"><div class="eyebrow">The route · place ${i + 1}</div>
+    <div class="travel-place">${esc(play.label(i))}</div></section>`;
+}
+
+export function routeWalk(play, { i }) {
+  const r = play.route;
+  const mark = (i + 1) % 10 === 0 ? ' · the tenth, marked X' : (i + 1) % 5 === 0 ? ' · the fifth, marked with a hand' : '';
+  return `
+    <section class="play-card encode">
+      <div class="eyebrow">Place ${i + 1} of ${r.length}${mark}</div>
+      <div class="item route-name">${esc(play.label(i))}</div>
+      <p class="play-prompt">Look at it for a moment. Nothing goes here yet: just learn the place and where it comes in the walk.</p>
+      <div class="play-actions"><button class="primary" data-act="route-next" autofocus>Next place <kbd>Space</kbd></button></div>
+    </section>`;
+}
+
+export function routeQuiz(play, { choices, answered, right }) {
+  const r = play.route;
+  const n = r.asked + 1;
+  const truth = r.labels[r.asked];
+  const done = answered !== undefined;
+  return `
+    <section class="play-card recall route-quiz ${done ? (right ? 'is-right' : 'is-wrong') : ''}">
+      <div class="eyebrow">Question ${r.q + 1} of ${r.questions.length}</div>
+      <h2>What stands at place ${n}?</h2>
+      <div class="choices">${choices.map((c, k) => {
+        const state = !done ? '' : c === truth ? 'right' : c === answered ? 'wrong' : 'dim';
+        return `<button class="choice ${state}" data-act="route-pick" data-value="${esc(c)}" ${done ? 'disabled' : ''}><kbd>${k + 1}</kbd>${esc(c)}</button>`;
+      }).join('')}</div>
+      <p class="feedback" role="status">${!done ? '' : right ? 'Yes.' : `Place ${n} is the ${esc(lower(truth))}.`}</p>
+    </section>`;
+}
+
+export function routeDone(play) {
+  const r = play.route;
+  return `
+    <section class="play-card setup">
+      <div class="eyebrow">The route</div>
+      <h2>${r.right} of ${r.questions.length}</h2>
+      <p class="play-lede">${r.perfect ? `You know the first ${r.length} places. Now give them something to hold.`
+        : 'Walk it once more, or begin anyway: the places get easier as images land on them.'}</p>
+      <div class="play-actions">
+        <button class="primary" data-act="setup" autofocus>Choose a list <kbd>Space</kbd></button>
+        ${r.perfect ? '' : '<button class="quiet" data-act="route">Walk it again</button>'}
       </div>
     </section>`;
 }

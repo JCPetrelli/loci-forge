@@ -46,8 +46,8 @@ The game provides practice items only. It never shows or suggests a mnemonic ima
 - [x] 21. Polish pass: transitions between phases, empty states, copy edit (plain, short sentences).
 - [x] 22. Performance: measure frame time headless, lazy-load the post-processing, cap pixel ratio on weak GPUs.
 - [x] 23. Docs: README "Play" section, CLAUDE.md architecture for game modules, screenshots.
-- [ ] 24. Full run of both palaces once the machine is quieter; fix anything the Garden shows.
-- [ ] 25. Route first (research stage 2: learn the loci before encoding): an optional "Learn the route" in Play setup that glides the empty route with labels, then quizzes "what stands at 4?" from the loci names.
+- [x] 24. Full run of both palaces once the machine is quieter; fix anything the Garden shows.
+- [x] 25. Route first (research stage 2: learn the loci before encoding): an optional "Learn the route" in Play setup that glides the empty route with labels, then quizzes "what stands at 4?" from the loci names.
 - [ ] 26. Fading hints as difficulty (research: number → faint glow → nothing): a Markers setting in Play (numbers / faint / none) for encode and recall.
 - [ ] 27. Settings: field of view, volume, reduced motion override, reset progress (with confirm).
 
@@ -77,3 +77,5 @@ Each round adds one line: time, task, result.
 - 05:30 · 21 · Phase title cards ("5 places / Make one image at each", "The break", "Bring them back / <order>") fade in and out between phases; Esc mid-run asks "Leave this run?" (Keep going / Leave, Esc twice leaves), outside a run it still leaves at once; endBreak guarded against double calls; copy edits on prompts and results advice. Check tests/checks/q-polish.mjs.
 - 06:26 · 22 · Render loops paced (main.js paced()): full rate only while the glide moves, 24 fps on still Play screens, 30 fps for the title drift; dt clamp raised to 0.25 s so glides keep their speed on slow machines instead of crawling. Post-processing at ≤1.5× pixel ratio; slow frames (counted only when full rate is expected) drop it to 1×, then off. Startup timings in window.loci.timings (Archive: view BVH ~70 ms, poses ~40 ms on an idle machine). Check tests/checks/perf.mjs. Tested under load average 25–30 from a separate Blender render, so phone.mjs timeouts went up to 60 s; Garden not re-run this round.
 - 06:26 · 23 · README: the three modes, what Play does, the no-images rule, sound, tests; Status updated. CLAUDE.md: test commands and check ordering, title/drift, game/ modules, glide planning, look modules, pacing; marker description updated. Screenshots stay in tests/out (gitignored).
+- 06:44 · 24 · Both palaces pass every check (Archive 06:25 under load, Garden 06:43 on a quiet machine); nothing to fix.
+- 07:05 · 25 · game/route.js + views: "Learn the route first" on setup glides the empty loci for the chosen length (name, 5th/10th marks explained, "nothing goes here yet"), then "Without looking": 5 questions "What stands at place n?" from the loci names on a blurred scene; a perfect quiz is remembered per length (link turns into "Walk the route again"). Also fixed: answered recall cards replayed their fade-in on re-render. Check tests/checks/q-route.mjs.
