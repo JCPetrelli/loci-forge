@@ -48,7 +48,7 @@ The game provides practice items only. It never shows or suggests a mnemonic ima
 - [x] 23. Docs: README "Play" section, CLAUDE.md architecture for game modules, screenshots.
 - [x] 24. Full run of both palaces once the machine is quieter; fix anything the Garden shows.
 - [x] 25. Route first (research stage 2: learn the loci before encoding): an optional "Learn the route" in Play setup that glides the empty route with labels, then quizzes "what stands at 4?" from the loci names.
-- [ ] 26. Fading hints as difficulty (research: number → faint glow → nothing): a Markers setting in Play (numbers / faint / none) for encode and recall.
+- [x] 26. Fading hints as difficulty (research: number → faint glow → nothing): a Markers setting in Play (numbers / faint / none) for encode and recall.
 - [ ] 27. Settings: field of view, volume, reduced motion override, reset progress (with confirm).
 
 ## Log
@@ -79,3 +79,4 @@ Each round adds one line: time, task, result.
 - 06:26 · 23 · README: the three modes, what Play does, the no-images rule, sound, tests; Status updated. CLAUDE.md: test commands and check ordering, title/drift, game/ modules, glide planning, look modules, pacing; marker description updated. Screenshots stay in tests/out (gitignored).
 - 06:44 · 24 · Both palaces pass every check (Archive 06:25 under load, Garden 06:43 on a quiet machine); nothing to fix.
 - 07:05 · 25 · game/route.js + views: "Learn the route first" on setup glides the empty loci for the chosen length (name, 5th/10th marks explained, "nothing goes here yet"), then "Without looking": 5 questions "What stands at place n?" from the loci names on a blurred scene; a perfect quiz is remembered per length (link turns into "Walk the route again"). Also fixed: answered recall cards replayed their fade-in on re-render. Check tests/checks/q-route.mjs.
+- 07:17 · 26 · Markers setting in Play (Numbers / Glow / None): LociHints.style; with Glow only the current place's halo shows (no number, no thread), with None nothing does, and the whole numbered route shows during encode only with Numbers. Reset to Numbers when Play closes. Check tests/checks/q-markers.mjs.

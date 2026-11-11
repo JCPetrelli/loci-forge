@@ -97,6 +97,9 @@ export class LociHints {
     this.group.visible = this.shown = false;
     this.flashUntil = 0;
     this.focus = 0; // a number kept lit on its own (Play), 0 for none
+    // How the focused locus shows in Play: 'numbers' (badge, thread, halo),
+    // 'glow' (only the halo: a faint, unnumbered cue) or 'none'.
+    this.style = 'numbers';
     this.markers = loci.map((locus, i) => {
       const map = badge(i + 1);
       // Two sprites per number: a solid one hidden by walls, and a faint one
@@ -159,7 +162,10 @@ export class LociHints {
     this.group.visible = this.shown || flashing || this.focus > 0;
     if (!this.group.visible) return;
     for (const m of this.markers) {
-      m.visible = this.shown || m.userData.n === this.focus || (flashing && m.userData.n === this.flashN);
+      const focused = m.userData.n === this.focus;
+      m.visible = this.shown || (focused && this.style !== 'none') || (flashing && m.userData.n === this.flashN);
+      const bare = focused && !this.shown && this.style === 'glow';
+      for (const c of m.children) if (c !== m.userData.glow) c.visible = !bare;
       const active = m.userData.n === this.focus;
       // The thread hangs from a fixed point, so only the active number bobs.
       m.position.y = m.userData.base + (active ? Math.sin(time * 1.6) * BOB : 0);

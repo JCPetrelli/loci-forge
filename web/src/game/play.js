@@ -30,7 +30,7 @@ export class Play {
     this.onExit = onExit;
     this.active = false;
     this.progress = new Progress(palace, loci.length);
-    this.settings = { deck: 'things', length: this.progress.data.unlocked, order: 'forward', typed: false };
+    this.settings = { deck: 'things', length: this.progress.data.unlocked, order: 'forward', typed: false, markers: 'numbers' };
     this.view = 'setup';
     el.addEventListener('click', (e) => this.click(e));
     addEventListener('keydown', (e) => this.key(e));
@@ -51,7 +51,7 @@ export class Play {
   close() {
     this.active = false;
     this.el.hidden = true;
-    if (this.hints) { this.hints.visible = false; this.hints.focus = 0; }
+    if (this.hints) { this.hints.visible = false; this.hints.focus = 0; this.hints.style = 'numbers'; }
     clearInterval(this.timer);
   }
 
@@ -93,9 +93,11 @@ export class Play {
     const deck = deckById(this.settings.deck);
     const { length, order, typed } = this.settings;
     this.run = new Run({ deck, length, order, typed });
+    if (this.hints) { this.hints.style = this.settings.markers; this.hints.visible = false; }
     await this.phaseTitle(`${length} places`, 'Make one image at each');
     if (!this.active) return;
-    if (this.hints) this.hints.visible = true;
+    // With numbers on, the whole route shows while encoding; fainter settings show only the current place.
+    if (this.hints) this.hints.visible = this.settings.markers === 'numbers';
     await this.visit(0, 'encode');
   }
 
@@ -293,6 +295,7 @@ export class Play {
     if (act === 'skip') this.endBreak();
     if (act === 'odd') this.pickOdd(+value, b);
     if (act === 'order') { this.settings.order = value; this.render(); }
+    if (act === 'markers') { this.settings.markers = value; this.render(); }
     if (act === 'typed') { this.settings.typed = value === 'type'; this.render(); }
     if (act === 'pick') this.pick(value);
     if (act === 'submit') this.submitTyped();

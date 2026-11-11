@@ -50,6 +50,10 @@ export function setup(play) {
         <div><div class="play-label">Recall</div>
           <div class="seg">${[['forward', 'In order'], ['backward', 'Backwards'], ['random', 'Any order']].map(([v, t]) => `
             <button class="${play.settings.order === v ? 'on' : ''}" data-act="order" data-value="${v}" aria-pressed="${play.settings.order === v}">${t}</button>`).join('')}</div></div>
+        <div><div class="play-label">Markers</div>
+          <div class="seg">${[['numbers', 'Numbers'], ['glow', 'Glow'], ['none', 'None']].map(([v, t]) => `
+            <button class="${play.settings.markers === v ? 'on' : ''}" data-act="markers" data-value="${v}" aria-pressed="${play.settings.markers === v}"
+              title="${v === 'numbers' ? 'Numbered markers on the route' : v === 'glow' ? 'Only a faint glow at the current place' : 'No markers: you find the place yourself'}">${t}</button>`).join('')}</div></div>
         <div><div class="play-label">Answer</div>
           <div class="seg">${[['choose', 'Choose'], ['type', 'Type it']].map(([v, t]) => {
             const on = (v === 'type') === play.settings.typed;
