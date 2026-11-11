@@ -173,6 +173,37 @@ export function stats(play) {
     </section>`;
 }
 
+export function map(play) {
+  const m = play.map;
+  const dots = m.points.map((p, i) => {
+    const { left, top } = m.at(p);
+    const a = m.assigned[i];
+    const state = m.checked ? (m.isRight(i) ? 'right' : 'wrong') : a ? 'filled' : '';
+    const label = m.checked ? `${a ?? 'empty'}${m.isRight(i) ? ', right' : `, should be ${m.items[i]}`}` : a ? `holds ${a}` : 'empty place';
+    return `<button class="map-dot ${state} ${p.up ? 'up' : ''}" style="left:${left}%;top:${top}%" data-act="map-dot" data-value="${i}" aria-label="Place on the map: ${esc(label)}">
+      ${a ? `<span class="map-tag">${esc(a)}${m.checked && !m.isRight(i) ? ` <s>→ ${esc(m.items[i])}</s>` : ''}</span>` : ''}</button>`;
+  }).join('');
+  const ent = m.at(m.entrance);
+  return `
+    <section class="play-card map-card">
+      <div class="eyebrow">Bonus · the map</div>
+      <h2>${m.checked ? `${m.score} of ${m.items.length} on the map` : 'Where did each one go?'}</h2>
+      <p class="play-lede small">${m.checked ? (m.score === m.items.length ? 'You know the palace from above, too.' : 'The places you mixed up are the ones to walk again.')
+        : 'The palace from above, without numbers. Pick a word, then the place where you left it.'}</p>
+      <div class="map-plate" style="aspect-ratio:${m.aspect.toFixed(3)}">
+        <span class="map-entrance" style="left:${ent.left}%;top:${ent.top}%">entrance</span>
+        ${dots}
+      </div>
+      ${m.checked ? '' : `<div class="map-items">${m.items.slice().sort().map((it) => `
+        <button class="chip-word ${m.selected === it ? 'on' : ''} ${m.isPlaced(it) ? 'placed' : ''}" data-act="map-item" data-value="${esc(it)}" aria-pressed="${m.selected === it}">${esc(it)}</button>`).join('')}</div>`}
+      <div class="play-actions">
+        ${m.checked ? '<button class="primary" data-act="map-done" autofocus>Back to results</button>'
+          : `<button class="primary" data-act="map-check" ${m.complete ? '' : 'disabled'}>Check</button>
+             <button class="quiet" data-act="map-done">Skip</button>`}
+      </div>
+    </section>`;
+}
+
 export function reviewIntro(play, { kept }) {
   const r = reviews.nextReview(kept);
   return `
@@ -215,6 +246,7 @@ export function results(play, change = {}) {
         ${run.review ? '' : run.keptId ? '<span class="kept">Kept · review tomorrow</span>'
           : '<button class="quiet keep" data-act="keep" title="Bring this list back after a day, a week and a month">Keep this list</button>'}
         <button class="quiet" data-act="setup">Change list</button>
+        ${run.length >= 3 ? '<button class="quiet" data-act="map">Bonus: the map</button>' : ''}
         <button class="quiet" data-act="stats">Progress</button>
         <button class="quiet" data-act="exit">Menu</button>
       </div>

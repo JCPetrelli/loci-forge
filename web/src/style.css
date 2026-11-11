@@ -567,3 +567,38 @@ body[data-palace="garden"] {
   --line: rgba(226, 160, 122, 0.24);
   --line-strong: rgba(226, 160, 122, 0.5);
 }
+
+/* Map round */
+#play[data-view="map"]::before { content: ""; position: absolute; inset: 0; background: rgba(8, 7, 6, 0.8); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
+#play .map-card { left: 50%; top: 50%; transform: translate(-50%, -50%); width: min(620px, calc(100vw - 24px)); max-height: calc(100vh - 24px); overflow-y: auto; text-align: center; }
+.map-plate {
+  position: relative; width: 100%; max-height: 46vh; margin: 6px auto 16px; border-radius: 12px;
+  background:
+    linear-gradient(var(--line) 1px, transparent 1px) 0 0 / 10% 10%,
+    linear-gradient(90deg, var(--line) 1px, transparent 1px) 0 0 / 10% 10%,
+    rgba(0, 0, 0, 0.3);
+  border: 1px solid var(--line-strong);
+}
+.map-dot {
+  position: absolute; width: 22px; height: 22px; margin: -11px 0 0 -11px; padding: 0; border-radius: 50%;
+  background: rgba(14, 12, 10, 0.9); border: 1.5px solid var(--accent); transition: transform 0.2s, background 0.2s;
+}
+.map-dot::after { content: ""; position: absolute; inset: -10px; } /* bigger hit target */
+.map-dot.up { border-style: double; border-width: 4px; }
+.map-dot:hover { transform: scale(1.2); }
+.map-dot.filled { background: var(--accent); }
+.map-dot.right { background: #9fbf86; border-color: #9fbf86; }
+.map-dot.wrong { background: #c98a7a; border-color: #c98a7a; }
+.map-tag {
+  position: absolute; left: 50%; top: 100%; transform: translate(-50%, 4px); white-space: nowrap; pointer-events: none;
+  padding: 1px 7px; border-radius: 6px; background: rgba(8, 7, 6, 0.85); font: 500 14px var(--serif); color: var(--text);
+}
+.map-tag s { color: #e0a593; text-decoration: none; }
+.map-entrance { position: absolute; transform: translate(-50%, -50%); font-size: 10px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--muted); pointer-events: none; }
+.map-entrance::before { content: "▲"; display: block; color: var(--accent); font-size: 12px; }
+.map-items { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin-bottom: 16px; }
+.chip-word { padding: 6px 12px; border-radius: 999px; border: 1px solid var(--line); background: var(--glass); font: 500 17px var(--serif); }
+.chip-word.on { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); }
+.chip-word.placed { opacity: 0.45; }
+#play .map-card .play-actions { justify-content: center; }
+.primary[disabled] { opacity: 0.4; cursor: default; transform: none; filter: none; }

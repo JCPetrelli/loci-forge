@@ -185,6 +185,9 @@ async function main() {
   // Play: no pointer lock, the camera glides; its own loop runs while it is open.
   const play = poses.length ? new Play({
     el: ui.play, glide, poses, hints, camera, palace, sound,
+    // Top-down plan positions; a locus 3 m above the spawn floor counts as upstairs.
+    points: lociAt.map((p) => ({ x: p.x, z: p.z, up: p.y - player.pos.y > 4 })),
+    entrance: { x: player.pos.x, z: player.pos.z },
     loci: lociData.loci.map((l, i) => ({ n: i + 1, label: l.label })),
     onExit: () => {
       play.close();

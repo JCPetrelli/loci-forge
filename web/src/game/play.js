@@ -3,6 +3,7 @@
 // presses keys. Views are small functions in views.js.
 import { deckById } from './decks.js';
 import { OddOne } from './oddone.js';
+import { MapTest } from './maptest.js';
 import { Progress } from './progress.js';
 import { Run } from './run.js';
 import * as reviews from './reviews.js';
@@ -13,7 +14,10 @@ const FEEDBACK_MS = 1100;
 
 export class Play {
   // `loci` are { n, label } in route order, `poses` from glide.computePoses.
-  constructor({ el, glide, poses, loci, hints, camera, palace, sound, onExit }) {
+  // `points` are the loci's floor positions { x, z, up }, `entrance` the spawn { x, z }.
+  constructor({ el, glide, poses, loci, points, entrance, hints, camera, palace, sound, onExit }) {
+    this.points = points;
+    this.entrance = entrance;
     this.sound = sound;
     this.palaceName = palace.charAt(0).toUpperCase() + palace.slice(1);
     this.el = el;
@@ -227,6 +231,11 @@ export class Play {
     if (act === 'climb') { this.settings.length = +value; this.start(); }
     if (act === 'setup') this.show('setup');
     if (act === 'exit') this.onExit();
+    if (act === 'map') { this.resultsData = this.data; this.map = new MapTest(this.points, this.run.items, this.entrance); this.show('map'); }
+    if (act === 'map-item') { this.map.select(value); this.render(); }
+    if (act === 'map-dot') { this.map.tap(+value); this.render(); }
+    if (act === 'map-check') { const n = this.map.check(); if (n === this.map.items.length) this.sound?.unlock(); else this.sound?.arrive(1); this.render(); }
+    if (act === 'map-done') this.show('results', this.resultsData);
     if (act === 'keep') this.keepList();
     if (act === 'stats') this.show('stats');
     if (act === 'review-start') this.startReview();
