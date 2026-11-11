@@ -32,7 +32,7 @@ export class OddOne {
   html() {
     const n = this.size;
     const cells = Array.from({ length: n * n }, (_, i) => (
-      `<button class="odd-cell" data-act="odd" data-value="${i}" aria-label="letter ${i + 1}">${i === this.at ? this.odd : this.common}</button>`
+      `<button class="odd-cell" data-act="odd" data-value="${i}" aria-label="${i === this.at ? this.odd : this.common}, square ${i + 1}">${i === this.at ? this.odd : this.common}</button>`
     )).join('');
     return `<div class="odd-grid" style="--n:${n}">${cells}</div>`;
   }

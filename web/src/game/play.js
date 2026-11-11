@@ -61,6 +61,23 @@ export class Play {
     this.el.innerHTML = html;
     this.el.dataset.view = this.view;
     this.el.querySelector('[autofocus]')?.focus();
+    this.announce();
+  }
+
+  // One sentence per screen for screen readers, in a live region that stays
+  // in the page (the panel itself is rebuilt on every render).
+  announce() {
+    const live = document.getElementById('sr-live');
+    if (!live) return;
+    const d = this.data ?? {};
+    const run = this.run;
+    let text = '';
+    if (this.view === 'encode') text = `Place ${d.i + 1} of ${run.length}, ${this.label(d.i)}: ${run.items[d.i]}.`;
+    else if (this.view === 'recall' && d.answered === undefined) text = `Place ${d.i + 1}, ${this.label(d.i)}. What did you leave here?`;
+    else if (this.view === 'recall') text = d.right ? 'Right.' : `It was the ${run.items[d.i]}.`;
+    else if (this.view === 'rest') text = 'A short break. Find the odd letter, or press Space when ready.';
+    else if (this.view === 'results') text = `${run.score} of ${run.length} recalled.`;
+    if (text && live.textContent !== text) live.textContent = text;
   }
 
   label(i) { return this.loci[i].label; }

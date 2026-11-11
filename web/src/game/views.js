@@ -131,7 +131,7 @@ export function recall(play, { i, choices, answered, right }) {
       ${run.mode.typed ? typedField(done, answered, right) : `<div class="choices">${choices.map((c, k) => {
         const state = !done ? '' : c === item ? 'right' : c === answered ? 'wrong' : 'dim';
         return `<button class="choice ${state}" data-act="pick" data-value="${esc(c)}" ${done ? 'disabled' : ''}>
-          <kbd>${k + 1}</kbd>${esc(c)}</button>`;
+          <kbd>${k + 1}</kbd>${esc(c)}${state === 'right' ? '<span class="mark" aria-label="right"> ✓</span>' : state === 'wrong' ? '<span class="mark" aria-label="wrong"> ✗</span>' : ''}</button>`;
       }).join('')}</div>`}
       ${done ? '' : `<button class="unknown" data-act="unknown">I don't remember${run.mode.typed ? '' : ' <kbd>0</kbd>'}</button>`}
       <p class="feedback" role="status" aria-live="polite">${say}</p>

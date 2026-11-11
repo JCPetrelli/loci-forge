@@ -30,7 +30,7 @@
         <p id="status">Loading…</p>
         <div class="bar"><div id="progress"></div></div>
       </div>
-      <nav id="modes" class="modes" hidden></nav>
+      <nav id="modes" class="modes" aria-label="Modes" hidden></nav>
       <div id="palaces" class="palaces"></div>
       <details class="controls">
         <summary>Controls</summary>
@@ -53,6 +53,7 @@
   <div id="prompt" hidden></div>
   <div id="tutorial" hidden></div>
   <div id="play" hidden></div>
+  <div id="sr-live" class="sr-only" aria-live="polite" aria-atomic="true"></div>
   <div id="fade"></div>
   <button id="sound" aria-label="Sound" aria-pressed="true">
     <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/>

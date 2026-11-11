@@ -544,3 +544,18 @@ a.palace:hover, a.palace:focus-visible { color: var(--text); border-color: var(-
   .tally li { align-items: baseline; }
   .tally .t-item { text-align: right; }
 }
+
+/* ---- Accessibility ---- */
+.sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+/* One visible focus ring for every control, keyboard only. */
+button:focus-visible, a:focus-visible, input:focus-visible, summary:focus-visible {
+  outline: 2px solid var(--accent) !important;
+  outline-offset: 3px;
+}
+#play .primary kbd { opacity: 1; border-color: rgba(23, 18, 12, 0.55); color: #17120c; }
+.choice .mark { font-family: var(--sans); font-size: 15px; margin-left: 6px; }
+.choice.right .mark { color: #b7d39f; }
+.choice.wrong .mark { color: #e0a593; }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-delay: 0ms !important; transition-duration: 0.01ms !important; }
+}
