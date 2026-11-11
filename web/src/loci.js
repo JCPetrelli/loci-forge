@@ -4,51 +4,80 @@
 import * as THREE from 'three';
 
 const SIZE = 0.42; // metres
-const BOB = 0.06; // metres of float up and down
+const BOB = 0.05; // metres of float up and down
 const FLASH = 2; // seconds a number shows when the tutorial flashes it
+const SERIF = '"Cormorant Garamond", Georgia, "Times New Roman", serif';
 
-// Every fifth locus gets a golden hand and every tenth a "Decimus", as the
-// Rhetorica ad Herennium (III.18) marks them, so the learner can count along.
+// Every fifth locus gets a pointing hand (the manuscript manicule) and every
+// tenth a "Decimus", as the Rhetorica ad Herennium (III.18) marks them, so the
+// learner can count along. Shape tells them apart too, not only colour.
 const STYLES = {
-  plain: { fill: 'rgba(20, 17, 14, 0.82)', ring: '#c9a36a', text: '#f3e6cf' },
-  hand: { fill: '#c9a36a', ring: '#f3e6cf', text: '#1a140e' },
-  decimus: { fill: '#4a1d4f', ring: '#c9a36a', text: '#f3e6cf', double: true },
+  plain: { fill: 'rgba(14, 12, 10, 0.62)', ring: '#d6b278', text: '#f3e9d8' },
+  hand: { fill: 'rgba(214, 178, 120, 0.94)', ring: '#f6ecd9', text: '#17120c' },
+  decimus: { fill: 'rgba(62, 24, 70, 0.9)', ring: '#d6b278', text: '#f3e9d8', double: true },
 };
 
 function badge(n) {
   const kind = n % 10 === 0 ? 'decimus' : n % 5 === 0 ? 'hand' : 'plain';
   const style = STYLES[kind];
-  const px = 128;
+  const px = 256;
+  const c = px / 2;
   const canvas = document.createElement('canvas');
   canvas.width = canvas.height = px;
   const g = canvas.getContext('2d');
   g.beginPath();
-  g.arc(px / 2, px / 2, px / 2 - 6, 0, Math.PI * 2);
+  g.arc(c, c, c - 10, 0, Math.PI * 2);
   g.fillStyle = style.fill;
   g.fill();
-  g.lineWidth = 6;
+  g.lineWidth = 5;
   g.strokeStyle = style.ring;
   g.stroke();
   if (style.double) {
     g.beginPath();
-    g.arc(px / 2, px / 2, px / 2 - 16, 0, Math.PI * 2);
-    g.lineWidth = 3;
+    g.arc(c, c, c - 24, 0, Math.PI * 2);
+    g.lineWidth = 2.5;
     g.stroke();
   }
   g.fillStyle = style.text;
   g.textAlign = 'center';
   g.textBaseline = 'middle';
-  let y = px / 2 + 4;
-  if (kind === 'hand') {
-    g.font = '30px "Apple Color Emoji", "Segoe UI Emoji", sans-serif';
-    g.fillText('\u270B', px / 2, 34);
-    y = px / 2 + 18;
+  let y = c + 6;
+  if (kind !== 'plain') {
+    // A small mark above the number: the manicule, or the Roman X.
+    g.font = kind === 'hand' ? `66px "Apple Symbols", "Segoe UI Symbol", ${SERIF}` : `500 40px ${SERIF}`;
+    g.fillText(kind === 'hand' ? '☞' : 'X'.repeat(n / 10), c, 64);
+    y = c + 26;
   }
-  g.font = `${kind === 'hand' ? 52 : n > 9 ? 56 : 66}px Georgia, "Times New Roman", serif`;
-  g.fillText(String(n), px / 2, y);
+  g.font = `500 ${kind !== 'plain' ? 100 : n > 9 ? 116 : 136}px ${SERIF}`;
+  g.fillText(String(n), c, y);
   const texture = new THREE.CanvasTexture(canvas);
   texture.colorSpace = THREE.SRGBColorSpace;
+  texture.anisotropy = 4;
   return texture;
+}
+
+// A soft round glow, shared by every marker (shown on the active one).
+let haloTexture = null;
+function halo() {
+  if (haloTexture) return haloTexture;
+  const px = 128;
+  const canvas = document.createElement('canvas');
+  canvas.width = canvas.height = px;
+  const g = canvas.getContext('2d');
+  const grad = g.createRadialGradient(px / 2, px / 2, 0, px / 2, px / 2, px / 2);
+  grad.addColorStop(0, 'rgba(255, 222, 160, 0.55)');
+  grad.addColorStop(0.45, 'rgba(214, 178, 120, 0.18)');
+  grad.addColorStop(1, 'rgba(214, 178, 120, 0)');
+  g.fillStyle = grad;
+  g.fillRect(0, 0, px, px);
+  haloTexture = new THREE.CanvasTexture(canvas);
+  haloTexture.colorSpace = THREE.SRGBColorSpace;
+  return haloTexture;
+}
+
+// Make sure the numerals' web font is in before drawing badges on canvas.
+export async function loadMarkerFont() {
+  try { await document.fonts.load(`500 100px ${SERIF}`); } catch { /* fallback serif */ }
 }
 
 // A palace's loci.json ({loci, portals}), or null for a palace without one.
@@ -78,11 +107,32 @@ export class LociHints {
         sprite.scale.setScalar(SIZE);
         marker.add(sprite);
       }
+      const glow = new THREE.Sprite(new THREE.SpriteMaterial({ map: halo(), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }));
+      glow.scale.setScalar(SIZE * 2.6);
+      glow.renderOrder = 1;
+      glow.visible = false;
+      marker.add(glow);
       marker.position.copy(fromBlender(locus.at));
-      marker.userData = { base: marker.position.y, label: locus.label, n: i + 1 };
+      marker.userData = { base: marker.position.y, label: locus.label, n: i + 1, glow, front };
       this.group.add(marker);
       return marker;
     });
+  }
+
+  // A fine thread of light from each number down to the thing it marks.
+  // `below(pos)` returns the height of the first surface under pos, or null.
+  addThreads(below) {
+    const mat = new THREE.LineBasicMaterial({ color: 0xd6b278, transparent: true, opacity: 0.32, depthWrite: false });
+    for (const m of this.markers) {
+      const top = m.position.clone();
+      const y = below(top);
+      if (y === null || top.y - y < SIZE) continue;
+      const geo = new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(0, -SIZE * 0.55, 0), new THREE.Vector3(0, y - top.y + 0.02, 0)]);
+      const line = new THREE.Line(geo, mat);
+      line.renderOrder = 1;
+      m.add(line);
+      m.userData.thread = line;
+    }
   }
 
   // `visible` is the hints' own state (key L, or the tutorial); a flashed
@@ -107,7 +157,15 @@ export class LociHints {
     if (!this.group.visible) return;
     for (const m of this.markers) {
       m.visible = this.shown || m.userData.n === this.focus || (flashing && m.userData.n === this.flashN);
-      m.position.y = m.userData.base + Math.sin(time * 1.6 + m.userData.n * 0.7) * BOB;
+      const active = m.userData.n === this.focus;
+      // The thread hangs from a fixed point, so only the active number bobs.
+      m.position.y = m.userData.base + (active ? Math.sin(time * 1.6) * BOB : 0);
+      m.userData.glow.visible = active;
+      if (active) {
+        const pulse = 1 + Math.sin(time * 2.2) * 0.08;
+        m.userData.glow.scale.setScalar(SIZE * 2.6 * pulse);
+      }
+      m.userData.front.scale.setScalar(SIZE * (active ? 1.18 : 1));
     }
   }
 }

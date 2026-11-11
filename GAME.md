@@ -31,7 +31,7 @@ The game provides practice items only. It never shows or suggests a mnemonic ima
 - [x] 6. Recall phase: glide the route again; at each locus pick the item from four choices; instant gentle feedback.
 - [x] 7. Results: per-locus row (right / wrong / missed), score, best, next rung of the ladder unlocked after a perfect run; saved in localStorage.
 - [x] 8. Post-processing: subtle bloom, vignette, film grain, colour grade per palace; off when reduced motion or low FPS.
-- [ ] 9. Locus markers: replace sprite badges with an elegant floor ring + number; the active locus glows; 5th gold hand, 10th Decimus kept.
+- [x] 9. Locus markers: replace sprite badges with an elegant floor ring + number; the active locus glows; 5th gold hand, 10th Decimus kept.
 - [ ] 10. Title-screen camera drift through the palace behind the menu.
 - [ ] 11. Recall variants: backwards, random order ("what was at 7?"), and typed answers for the hard mode.
 - [ ] 12. Sound: soft generated ambience and chimes (WebAudio, no files), mute toggle, off by default until first click.
@@ -58,3 +58,4 @@ Each round adds one line: time, task, result.
 - 01:42 · 6 · Recall: "I don't remember" (0/D) scored honestly as not recalled, current locus number stays lit (LociHints.focus), streak line from 3 in a row, gold pulse on right answers, response times stored per locus for stats. Results scrim stronger for the bright Garden.
 - 01:56 · 7 · game/progress.js: per-palace ladder (perfect 5 unlocks 10, perfect 10 unlocks 15), best per length, last 200 runs with per-locus right/ms. Setup shows locked chips + best badges; results show "N places unlocked" (with a Try N button), "New best" or the current best. Check tests/checks/progress.mjs.
 - 02:12 · 8 · post.js: EffectComposer with soft UnrealBloom, vignette, film grain, lift/gain/saturation grade per palace (warm Archive, clean Garden). Turns itself off after 2 s under ~30 fps; still grain under reduced motion; `?nopost` disables it. Tests force it on.
+- 02:27 · 9 · Markers redrawn at 256 px in Cormorant: thin gold ring on dark glass; every 5th gold with the manuscript manicule ☞; every 10th purple double ring with a Roman X (shape differs, not just colour). Fine gold thread from each number to the surface below; active locus enlarges, bobs and gets a pulsing additive halo; other numbers stay still. Kept the floating badge instead of a floor ring: rings would hide inside furniture.

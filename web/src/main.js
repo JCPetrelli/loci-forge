@@ -4,7 +4,7 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { DRACOLoader } from 'three/addons/loaders/DRACOLoader.js';
 import { Input } from './input.js';
-import { LociHints, loadLoci } from './loci.js';
+import { LociHints, loadLoci, loadMarkerFont } from './loci.js';
 import { computePoses, Glide } from './glide.js';
 import { Mannequin } from './mannequin.js';
 import { Menu } from './menu.js';
@@ -118,6 +118,7 @@ async function main() {
     loader.loadAsync(`${base}mannequin.glb${v}`),
     loadLoci(`${base}loci.json`),
     loadLoci(`${base}tutorial.json`),
+    loadMarkerFont(),
   ]);
   scene.add(palaceGltf.scene);
   const hints = lociData ? new LociHints(lociData.loci, fromBlender) : null;
@@ -149,8 +150,14 @@ async function main() {
 
   // Viewing poses for the guided glide (Play), computed once from the collision world.
   const lociAt = (lociData?.loci ?? []).map((l) => fromBlender(l.at));
-  const poses = computePoses(mover.bvh, buildWorld(drawn), lociAt, player.pos.clone().setY(player.pos.y + info.walker.eye_height));
+  const viewBvh = buildWorld(drawn);
+  const poses = computePoses(mover.bvh, viewBvh, lociAt, player.pos.clone().setY(player.pos.y + info.walker.eye_height));
   const glide = new Glide(camera);
+  const viewWorld = viewBvh;
+  hints?.addThreads((p) => {
+    const hit = viewWorld.raycastFirst(new THREE.Ray(p, new THREE.Vector3(0, -1, 0)), THREE.DoubleSide);
+    return hit ? hit.point.y : null;
+  });
 
   const input = new Input(renderer.domElement);
   window.loci = { player, input, mover, scene, camera, renderer, hints, portals, tutorial, poses, glide, mannequin }; // for the console and tests
