@@ -125,7 +125,7 @@ async function main() {
   // so a re-export is never hidden behind the browser's cache.
   const info = await (await fetch(`${base}palace.json`, { cache: 'no-cache' })).json();
   const v = `?v=${encodeURIComponent(info.exported)}`;
-  document.title = `${ui.overlay.querySelector('#title').textContent} · loci-forge`;
+  document.title = `${ui.overlay.querySelector('#title').textContent} · Loci, a memory palace game`;
   lens = getSettings().lens ?? info.walker.lens;
   new SettingsPanel({ button: document.getElementById('gear'), el: document.getElementById('settings'), palace, defaultLens: info.walker.lens });
   onSettings((st) => {

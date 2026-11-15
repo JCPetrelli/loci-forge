@@ -228,8 +228,7 @@ function examplesMenu(t) {
 
 // --- The steps -------------------------------------------------------------------
 
-const DAY = 86400000;
-const REVIEWS = [['tomorrow', 1], ['in a week', 7], ['in a month', 30], ['in three months', 91]];
+const REVIEWS = ['tomorrow', 'in a week', 'in a month', 'in three months'];
 
 export function buildSteps(t) {
   const count = t.loci.length;
@@ -361,9 +360,6 @@ export function buildSteps(t) {
     {
       title: 'Coming back',
       phases: () => {
-        t.store.finished ??= Date.now();
-        t.save();
-        const when = (days) => new Date(t.store.finished + days * DAY).toLocaleDateString(undefined, { day: 'numeric', month: 'long' });
         return [
           read(`<h3>Wiping the tablet</h3>
             <p>The places stay; the images can go. To reuse the route for a new list, walk it once and see every
@@ -372,7 +368,7 @@ export function buildSteps(t) {
             <h3>Making a list last</h3>
             <p>One session gives a modest gain. The big gains come from coming back: walk the route in your head and
             recall your list</p>
-            <ul class="tut-rules">${REVIEWS.map(([name, days]) => `<li>${name}: ${when(days)}</li>`).join('')}</ul>
+            <ul class="tut-rules">${REVIEWS.map((name) => `<li>${name}</li>`).join('')}</ul>
             <p>The method is strongest for things in order. It holds a list for you; it doesn't make you understand it.</p>`,
           'Enter: finish'),
           read(`<h3>The end of the tutorial</h3><p>Press [ to go back to any step, or T to close.</p>`, ''),
