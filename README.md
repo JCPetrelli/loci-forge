@@ -90,9 +90,9 @@ The player draws the baked atlases unlit, lights only the mannequin, and collide
 
 ## Stack
 
-- [Blender](https://www.blender.org/) 4.x
+- [Blender](https://www.blender.org/) 5.2 or later (the `.blend` files are saved in 5.2)
 - [blender-mcp](https://github.com/ahujasid/blender-mcp) (`uvx blender-mcp`)
-- [Claude Code](https://claude.com/claude-code) with Claude Opus 5.5
+- [Claude Code](https://claude.com/claude-code) with Claude Opus 5.6
 
 ## Layout
 
