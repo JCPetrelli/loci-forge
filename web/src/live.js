@@ -1,24 +1,25 @@
 // Everything that moves in a palace: sky, water, flames, dust, snow, petals,
-// koi, smoke and shafts of light. A palace asks for them in palace.json
+// koi, smoke, shafts of light and the animals in creatures.js. A palace asks for them in palace.json
 // (scene.live, written by its build script, Blender coordinates).
 // Under reduced motion they hold still.
 import * as THREE from 'three';
 import { boxOf, shared } from './materials.js';
 import { makeSky } from './sky.js';
 import { makeWater } from './water.js';
+import { birds, jellies, shoal } from './creatures.js';
 import { reducedMotion } from './settings.js';
 
-const OUT = `
+export const OUT = `
   #include <tonemapping_fragment>
   #include <colorspace_fragment>`;
 
 const rnd = (() => { let s = 7; return () => { s = (s * 16807) % 2147483647; return s / 2147483647; }; })();
 
 // Four random numbers for each of `count` copies.
-const seeds = (count) => Float32Array.from({ length: count * 4 }, rnd);
+export const seeds = (count) => Float32Array.from({ length: count * 4 }, rnd);
 
 // `shape` drawn once per four numbers in `data`, which the shader reads as `name`.
-function instanced(shape, name, data) {
+export function instanced(shape, name, data) {
   const g = new THREE.InstancedBufferGeometry();
   g.index = shape.index;
   g.attributes = { ...shape.attributes, [name]: new THREE.InstancedBufferAttribute(data, 4) };
@@ -344,8 +345,16 @@ export class Live {
     for (const p of live.particles ?? []) add(particles(some(p), fromBlender, this.px));
     for (const p of live.petals ?? []) add(petals(some(p), fromBlender));
     for (const s of live.smoke ?? []) add(smoke(s, fromBlender));
+    for (const b of live.birds ?? []) add(birds(b, fromBlender));
+    for (const s of live.shoals ?? []) add(shoal(some(s), fromBlender));
+    for (const j of live.jellies ?? []) add(jellies(j, fromBlender));
     if (live.bulbs) add(bulbs(live.bulbs, fromBlender, this.px));
     shared.uWind.value = live.wind ?? 1;
+    if (live.caustics) {
+      const { strength, scale, sun } = live.caustics;
+      const s = fromBlender(sun);
+      shared.uCaustic.value.set(strength, scale, s.x / s.y, s.z / s.y);
+    }
     scene.add(this.group);
     this.time = 40; // start mid-breeze, particles spread out
   }

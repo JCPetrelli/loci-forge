@@ -137,6 +137,106 @@ export class Sound {
     setTimeout(next, 4000);
   }
 
+  // Small waves against a wall: filtered noise that swells and draws back.
+  waves(room) {
+    const ctx = this.ctx;
+    for (const [frequency, level, rate] of [[520, 0.11, 0.13], [1500, 0.035, 0.21]]) {
+      const wash = this.noise(3);
+      const low = ctx.createBiquadFilter();
+      low.type = 'lowpass';
+      low.frequency.value = frequency;
+      const g = ctx.createGain();
+      g.gain.value = level;
+      wash.connect(low).connect(g).connect(room);
+      this.lfo(g.gain, rate, level * 0.85);
+      wash.start();
+    }
+  }
+
+  // Now and then a short sound: `play(context, time)` every `least` to `most` ms.
+  sometimes(least, most, play) {
+    const next = () => {
+      if (!this.ctx) return;
+      if (this.on) play(this.ctx, this.ctx.currentTime);
+      setTimeout(next, least + Math.random() * (most - least));
+    };
+    setTimeout(next, least);
+  }
+
+  // A gull or two, a long way off.
+  gulls() {
+    this.sometimes(7000, 21000, (ctx, start) => {
+      const pitch = 900 + Math.random() * 350;
+      const cries = 2 + Math.floor(Math.random() * 4);
+      for (let i = 0; i < cries; i++) {
+        const t = start + i * 0.34;
+        const o = ctx.createOscillator();
+        o.type = 'triangle';
+        o.frequency.setValueAtTime(pitch * 0.8, t);
+        o.frequency.exponentialRampToValueAtTime(pitch * 1.35, t + 0.07);
+        o.frequency.exponentialRampToValueAtTime(pitch * 0.75, t + 0.28);
+        const g = ctx.createGain();
+        g.gain.setValueAtTime(0, t);
+        g.gain.linearRampToValueAtTime(0.009, t + 0.05);
+        g.gain.exponentialRampToValueAtTime(0.0001, t + 0.3);
+        o.connect(g).connect(this.verb);
+        o.start(t);
+        o.stop(t + 0.35);
+      }
+    });
+  }
+
+  // Bubbles: quick rising blips in a run.
+  bubbles() {
+    this.sometimes(2500, 9000, (ctx, start) => {
+      let t = start;
+      for (let i = 3 + Math.floor(Math.random() * 7); i > 0; i--) {
+        const f = 260 + Math.random() * 520;
+        const o = ctx.createOscillator();
+        o.frequency.setValueAtTime(f, t);
+        o.frequency.exponentialRampToValueAtTime(f * 1.9, t + 0.07);
+        const g = ctx.createGain();
+        g.gain.setValueAtTime(0.012, t);
+        g.gain.exponentialRampToValueAtTime(0.0001, t + 0.09);
+        o.connect(g).connect(this.verb);
+        o.start(t);
+        o.stop(t + 0.1);
+        t += 0.05 + Math.random() * 0.13;
+      }
+    });
+  }
+
+  // The deep: two low notes sliding past each other, and a groan of timbers.
+  deep(room) {
+    const ctx = this.ctx;
+    for (const [f, level, rate] of [[49, 0.05, 0.05], [73.5, 0.026, 0.083]]) {
+      const o = ctx.createOscillator();
+      o.frequency.value = f;
+      const g = ctx.createGain();
+      g.gain.value = level;
+      o.connect(g).connect(room);
+      this.lfo(g.gain, rate, level * 0.6);
+      o.start();
+    }
+    this.sometimes(14000, 38000, (c, t) => {
+      const o = c.createOscillator();
+      o.type = 'sawtooth';
+      o.frequency.setValueAtTime(82, t);
+      o.frequency.linearRampToValueAtTime(64 + Math.random() * 30, t + 1.6);
+      const low = c.createBiquadFilter();
+      low.type = 'bandpass';
+      low.frequency.value = 260;
+      low.Q.value = 5;
+      const g = c.createGain();
+      g.gain.setValueAtTime(0, t);
+      g.gain.linearRampToValueAtTime(0.018, t + 0.5);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + 1.9);
+      o.connect(low).connect(g).connect(this.verb);
+      o.start(t);
+      o.stop(t + 2);
+    });
+  }
+
   // Steam sighing slowly out of a locomotive at rest.
   idlingEngine(room) {
     const ctx = this.ctx;

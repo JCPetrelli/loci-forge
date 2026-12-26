@@ -34,15 +34,19 @@ The walker collides with every visible mesh in the scene, climbs steps up to 35 
 
 To rebuild the base file from code: `just build`.
 
-## The three palaces
+## The five palaces
 
-The palaces form a ring: the Archive's green door leads to the Garden, the Garden's moon gate to the Station, and the Station's tunnel back to the Archive. Each has 15 loci, numbered from 1, and each is unlike the others in place, light and season, so images placed in one don't leak into another. Every one is built from nothing by `palaces/<name>/build.py`.
+The palaces form a ring: the Archive's green door leads to the Garden, the Garden's moon gate to the Station, the Station's tunnel to the Harbour, the Harbour's diving bell to the Sunken Ship, and the ship's glowing cave back to the Archive. Each has 15 loci, numbered from 1, and each is unlike the others in place, light and season, so images placed in one don't leak into another. Every one is built from nothing by `palaces/<name>/build.py`.
 
 **The Archive** (`archive.blend`): an abandoned reading hall, 18 × 15 m and 9 m high, with sun through tall windows and a hole in the roof. Entrance door, armillary sphere, bench, ivy-covered column, card catalogue, reading table, paintings, bookcase, display cases, piano, staircase, telescope, globe, armchair, green door.
 
 **The Garden** (`garden.blend`): a walled Japanese garden in afternoon sun, 24 × 20 m. Entry gate, bridge over the koi pond, sake barrels, stone lantern, bamboo water spout, cherry tree, taiko drum, tea house, rock garden, bonsai, carp streamers, porcelain urn, well, red umbrella, moon gate.
 
 **The Station** (`station.blend`): a mountain railway station in the snow at blue hour. The route is a U: along one platform, over the footbridge, back along the other. Iron gate, ticket window, station clock, luggage barrow, chestnut stove, telephone box, Christmas tree, footbridge, semaphore signal, water crane, snowman, station bell, sledge, steam locomotive, tunnel.
+
+**The Harbour** (`harbour.blend`): a small Mediterranean fishing port in the evening sun. The route is an L: along the quay, then out along the mole. Sea gate, fish stall, café table, lobster pots, lemon tree, drying nets, treadwheel crane, rowing boat, sundial, stone steps, lateen boat, coin telescope, lifebuoy post, lighthouse, diving bell.
+
+**The Sunken Ship** (`ship.blend`): a galleon asleep on the sea floor. The route goes along one side of the wreck, round the bow, in through the hull, up to the deck and down the far side. Giant anchor, giant clam, cannon, amphorae, crow's nest, golden seahorse, hole in the hull, hammock, treasure chest, ship's wheel, stern lantern, gangplank, octopus, diving suit, glowing cave.
 
 To rebuild one:
 
@@ -118,7 +122,7 @@ scripts/   reusable Blender Python helpers
 
 ## Status
 
-The walker, three palaces (the Archive, the Garden and the Station, joined by doors), the browser player with loci hints, the tutorial and the Play game work. See `GAME.md` for the game's design notes and build log.
+The walker, five palaces (the Archive, the Garden, the Station, the Harbour and the Sunken Ship, joined by doors), the browser player with loci hints, the tutorial and the Play game work. See `GAME.md` for the game's design notes and build log.
 
 ## Credits
 

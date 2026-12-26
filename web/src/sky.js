@@ -25,6 +25,7 @@ export function makeSky(spec, fromBlender) {
       hills: { value: spec.hills ?? 0 },
       hillNear: { value: V(spec.hillNear ?? [0.1, 0.1, 0.1]) },
       hillFar: { value: V(spec.hillFar ?? [0.3, 0.3, 0.3]) },
+      trees: { value: spec.trees ?? 1 }, // a tooth of tree tops on the near ridge
       snowLine: { value: spec.snowLine ?? 0 },
     },
     vertexShader: /* glsl */`
@@ -36,7 +37,7 @@ export function makeSky(spec, fromBlender) {
       }`,
     fragmentShader: /* glsl */`
       varying vec3 vDir;
-      uniform float uTime, diskSize, clouds, stars, hills, snowLine;
+      uniform float uTime, diskSize, clouds, stars, hills, trees, snowLine;
       uniform sampler2D uNoise;
       uniform vec3 zenith, horizon, glow, disk, sun, cloudColour, hillNear, hillFar;
       float n(vec2 p) { return texture2D(uNoise, p).r; }
@@ -74,11 +75,11 @@ export function makeSky(spec, fromBlender) {
           float far = 0.03 + hills * ridge(a, 0.13, 0.14);
           float tree = a * 46.0; // tree tops: a tooth of random height each
           float tooth = (1.0 - abs(fract(tree) * 2.0 - 1.0)) * (0.35 + 0.65 * n0(vec2(floor(tree) * 137.0 / 368.0, 0.71)));
-          float near = 0.01 + hills * 0.5 * ridge(a + 3.3, 0.57, 0.08) + 0.014 * tooth;
+          float near = 0.01 + hills * 0.5 * ridge(a + 3.3, 0.57, 0.08) + 0.014 * trees * tooth;
           float snow = n0(vec2(a * 2.25 + e * 2.1, e * 1.7)) * 0.6 + n0(vec2(a * 5.125 - e * 6.0, e * 3.0)) * 0.4;
           vec3 fc = mix(hillFar * 0.5, hillFar, smoothstep(0.38, 0.6, snow + snowLine * e * 2.0));
           col = mix(col, mix(fc, horizon, 0.35), smoothstep(far + 0.004, far - 0.004, e));
-          vec3 nc = mix(hillNear * 0.45, hillNear, smoothstep(0.25, 0.8, textureLod(uNoise, vec2(a * 17.0, e * 4.0), 1.5).r * 0.6 + n0(vec2(a * 3.0, e * 5.0)) * 0.4));
+          vec3 nc = mix(hillNear * 0.45, hillNear, smoothstep(0.25, 0.8, textureLod(uNoise, vec2(a * 17.0, e * 4.0), 1.5).r * 0.6 * trees + n0(vec2(a * 3.0, e * 5.0)) * (1.0 - 0.6 * trees)));
           col = mix(col, mix(nc, horizon, 0.12), smoothstep(near + 0.004, near - 0.004, e));
         }
         gl_FragColor = vec4(col, 1.0);

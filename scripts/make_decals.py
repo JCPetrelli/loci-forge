@@ -312,6 +312,51 @@ def poster(name, sky, far, near, title, sub, sun):
     save(Image.fromarray(a.clip(0, 255).astype(np.uint8)), name)
 
 
+def sundial():
+    """Roman hours on brass, noon at the top."""
+    n = 768
+    im = Image.new("RGB", (n, n), (176, 140, 78))
+    d = ImageDraw.Draw(im)
+    ink, c = (44, 34, 22), n / 2
+    for r, w in ((370, 7), (352, 3), (262, 4), (110, 4)):
+        d.ellipse((c - r, c - r, c + r, c + r), outline=ink, width=w)
+    hours = ["VI", "VII", "VIII", "IX", "X", "XI", "XII", "I", "II", "III", "IIII", "V", "VI"]
+    for i, h in enumerate(hours):
+        a = math.radians(180 - i * 15)
+        x, y = math.cos(a), -math.sin(a)
+        d.line([(c + x * 110, c + y * 110), (c + x * 262, c + y * 262)], fill=ink, width=4)
+        tile = Image.new("L", (150, 90), 0)
+        ImageDraw.Draw(tile).text((75, 45), h, font=font(SERIF, 56), fill=255, anchor="mm")
+        tile = tile.rotate(math.degrees(a) - 90, expand=True, resample=Image.BICUBIC)
+        im.paste(ink, (int(c + x * 307 - tile.width / 2), int(c + y * 307 - tile.height / 2)), tile)
+        for k in range(1, 4):
+            q = a - math.radians(k * 3.75)
+            if i < 12:
+                d.line([(c + math.cos(q) * 240, c - math.sin(q) * 240), (c + math.cos(q) * 262, c - math.sin(q) * 262)], fill=ink, width=2)
+    d.text((c, c + 190), "HORAS NON NUMERO", font=font(SERIF, 34), fill=ink, anchor="mm")
+    d.text((c, c + 234), "NISI SERENAS", font=font(SERIF, 34), fill=ink, anchor="mm")
+    a = np.asarray(im, dtype=np.float64) * (0.72 + 0.4 * noise(n, n, 6))[..., None]
+    green = (noise(n, n, 9) > 0.66)[..., None] * 0.45
+    a = a * (1 - green) + np.array((92, 142, 118)) * green
+    save(Image.fromarray(a.clip(0, 255).astype(np.uint8)), "sundial_diff")
+
+
+def cafe_board():
+    w, h = 512, 853
+    im = Image.new("RGB", (w, h), (30, 38, 36))
+    d = ImageDraw.Draw(im)
+    chalk = (232, 228, 214)
+    centred(d, (w / 2, 96), "Caffè del Porto", font(SCRIPT, 62), chalk)
+    d.line([(70, 158), (w - 70, 158)], fill=chalk, width=4)
+    for i, (a, b) in enumerate((("espresso", "1"), ("granita", "2"), ("limonata", "2"), ("sardine", "6"), ("polpo", "9"))):
+        y = 240 + i * 92
+        d.text((64, y), a, font=font(SCRIPT, 56), fill=chalk, anchor="lm")
+        d.text((w - 64, y), b, font=font(SCRIPT, 56), fill=(240, 196, 96), anchor="rm")
+    d.arc((w / 2 - 70, 700, w / 2 + 70, 800), 0, 180, fill=(150, 200, 214), width=5)
+    a = np.asarray(im, dtype=np.float64) + (18 * noise(w, h, 6))[..., None]
+    save(Image.fromarray(a.clip(0, 255).astype(np.uint8)), "sign_cafe_diff")
+
+
 def main():
     os.makedirs(OUT, exist_ok=True)
     clock("clock_archive_diff", (228, 214, 180), (26, 20, 18), True, "Horologium")
@@ -323,6 +368,10 @@ def main():
     globe()
     score()
     manuscript()
+    sundial()
+    cafe_board()
+    enamel("sign_fish_diff", 1280, 256, [("PESCE FRESCO", 0.5, 0.46, SANS, 14)], (22, 74, 112), (244, 238, 218))
+    enamel("sign_nautilus_diff", 768, 171, [("NAUTILUS", 0.52, 0.5, SERIF, 14)], (188, 146, 74), (44, 30, 18))
     enamel("sign_station_diff", 1536, 256, [("MNEMOSYNE", 0.44, 0.46, SANS, 26), ("1 5 0 0  M", 0.8, 0.14, SANS, 6)],
            (20, 44, 82), (240, 234, 214))
     enamel("sign_tickets_diff", 1024, 192, [("TICKETS", 0.5, 0.52, SANS, 24)], (120, 24, 20), (242, 232, 206))

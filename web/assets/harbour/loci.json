@@ -1,0 +1,24 @@
+{
+  "about": "Loci for the Harbour, the fourth palace, reached through the Station's tunnel: a small Mediterranean fishing port in low sun. The route is an L and never crosses itself: from the sea gate east along the quay, then north along the mole to the lighthouse and the diving bell, the way on. Every locus is a different kind of thing. `at` is where the number floats, in Blender coordinates (metres, Z up). `view` (optional) is where Play stands to look at it, x and y, and `aim` the height it looks at. `portals` link a locus to another palace; `arrive` is where you appear here when you come back through it (x, y, z, yaw).",
+  "loci": [
+    {"label": "Sea gate", "at": [-15.4, -3.3, 2.9], "view": [-10.6, -3.0], "aim": 2.3},
+    {"label": "Fish stall", "at": [-12.2, -4.2, 1.95], "view": [-12.9, -1.5], "aim": 1.3},
+    {"label": "Café table", "at": [-7.9, -2.2, 1.6], "view": [-5.4, -4.0], "aim": 1.25},
+    {"label": "Lobster pots", "at": [-5.6, -5.1, 1.85], "view": [-4.6, -2.4], "aim": 0.7},
+    {"label": "Lemon tree", "at": [-2.2, -2.1, 3.35], "view": [-4.6, -3.6], "aim": 1.6},
+    {"label": "Drying nets", "at": [1.6, -5.3, 2.65], "view": [0.4, -1.8], "aim": 1.2},
+    {"label": "Treadwheel crane", "at": [5.0, -3.0, 3.7], "view": [1.1, -5.0], "aim": 2.5},
+    {"label": "Rowing boat", "at": [8.3, -5.0, 2.0], "view": [9.4, -2.1], "aim": 1.05},
+    {"label": "Sundial", "at": [12.9, -3.4, 2.25], "view": [12.3, -5.6], "aim": 1.25},
+    {"label": "Stone steps", "at": [12.0, 6.4, 2.3], "view": [11.2, 1.6], "aim": 0.9},
+    {"label": "Lateen boat", "at": [8.5, 11.4, 2.5], "view": [10.3, 15.5], "aim": 0.9},
+    {"label": "Coin telescope", "at": [14.05, 12.6, 3.0], "view": [12.3, 11.2], "aim": 2.3},
+    {"label": "Lifebuoy post", "at": [9.95, 16.9, 3.95], "view": [11.9, 14.6], "aim": 2.5},
+    {"label": "Lighthouse", "at": [13.2, 19.8, 4.1], "view": [12.3, 13.9], "aim": 5.0},
+    {"label": "Diving bell", "at": [8.9, 21.6, 3.65], "view": [11.7, 19.6], "aim": 2.3}
+  ],
+  "portals": [
+    {"locus": 1, "to": "station", "arrive": [-14.6, -3.3, 0.0, -1.5708]},
+    {"locus": 15, "to": "ship", "arrive": [10.55, 20.28, 1.0, 2.5]}
+  ]
+}

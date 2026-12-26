@@ -30,7 +30,15 @@
   "quatrefoil_jacquard_fabric",
   "marble_01",
   "reed_roof_03",
-  "leather_white"
+  "leather_white",
+  "seaworn_stone_tiles",
+  "seaworn_sandstone_brick",
+  "clay_roof_tiles_02",
+  "distressed_painted_planks",
+  "coast_sand_01",
+  "coral_fort_wall_01",
+  "coral_ground_02",
+  "fabric_pattern_07"
  ],
  "models": [
   "marble_bust_01",
@@ -40,6 +48,15 @@
   "wooden_bucket_01",
   "brass_pot_01",
   "vintage_suitcase",
-  "painted_wooden_bench"
+  "painted_wooden_bench",
+  "lifebuoy",
+  "cannon_01",
+  "treasure_chest",
+  "lambis_shell",
+  "wicker_basket_01",
+  "dutch_ship_medium",
+  "lateral_sea_marker",
+  "planter_pot_clay",
+  "lemon"
  ]
 }

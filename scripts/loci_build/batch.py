@@ -17,6 +17,7 @@ from mathutils import Euler, Matrix, Vector, noise
 
 TILE_UV = "Tile"
 TINT = "Tint"  # stored halved, so parts can be up to twice as bright
+CHART = "Chart"  # face flag: the Tile map lays this part out flat, see _add
 
 
 def _rotation(rot):
@@ -35,6 +36,18 @@ def frame(location, yaw=0.0):
     return Matrix.Translation(location) @ Matrix.Rotation(yaw, 4, 'Z')
 
 
+def curve(points, steps=6):
+    """A smooth line through the points (Catmull-Rom), for hoses and ropes."""
+    p = [Vector(q) for q in points]
+    p = [p[0] * 2 - p[1], *p, p[-1] * 2 - p[-2]]
+    out = []
+    for a, b, c, d in zip(p, p[1:], p[2:], p[3:]):
+        for k in range(steps):
+            t = k / steps
+            out.append((b * 2 + (c - a) * t + (a * 2 - b * 5 + c * 4 - d) * t * t + (b * 3 - a - c * 3 + d) * t ** 3) / 2)
+    return out + [p[-2]]
+
+
 def _look(axis):
     return Vector(axis).to_track_quat('Z', 'Y').to_matrix().to_4x4()
 
@@ -43,13 +56,16 @@ class Batch:
     """Primitives merged into one mesh; each primitive's material gets a slot
     on first use."""
 
-    def __init__(self, name, seed=None):
+    def __init__(self, name, seed=None, courses=False):
         self.name = name
+        self.courses = courses  # masonry: rows stay level and run on from block to block
         self.materials = []
         self.bm = bmesh.new()
         self.uv = self.bm.loops.layers.uv.new(TILE_UV)
         self.tint = self.bm.loops.layers.float_color.new(TINT)
+        self.chart = self.bm.faces.layers.int.new(CHART)
         self.rng = random.Random(seed if seed is not None else name)
+        self.kept = []  # (face, normal): cards whose side must survive build()'s recalculation
 
     # -- shared plumbing --------------------------------------------------------
 
@@ -71,13 +87,16 @@ class Batch:
             for loop in f.loops:
                 loop[self.tint] = c
 
-    def _box_uv(self, faces, local):
+    def _box_uv(self, faces, local, up=None, m=None):
         """Project faces along their dominant local axis; u runs along the
         primitive's longest side. `local` maps vert -> local position."""
         pts = list(local.values())
         size = [max(p[i] for p in pts) - min(p[i] for p in pts) for i in range(3)]
         order = sorted(range(3), key=lambda i: -size[i])
         ou, ov = self.rng.uniform(0, 7), self.rng.uniform(0, 7)
+        if up is not None:
+            order = [i for i in order if i != up] + [up]
+            ou, ov = 0.0, m.translation.z
         for f in faces:
             p = [local[l.vert] for l in f.loops]
             n = Vector((0, 0, 0))
@@ -88,8 +107,10 @@ class Batch:
             for l, q in zip(f.loops, p):
                 l[self.uv].uv = (q[a] + ou, q[b] + ov)
 
-    def _add(self, points, faces, m, mat, smooth, uvs=None, tint=None):
-        """Raw mesh from local points; `uvs` per face corner, or box-projected."""
+    def _add(self, points, faces, m, mat, smooth, uvs=None, tint=None, chart=True):
+        """Raw mesh from local points; `uvs` per face corner, or box-projected.
+        chart: the given uvs lay the part out flat without overlaps, so the
+        exporter can use the same layout for the lightmap."""
         verts = [self.bm.verts.new(m @ Vector(p)) for p in points]
         made = []
         for i, idx in enumerate(faces):
@@ -99,10 +120,12 @@ class Batch:
                 continue
             made.append(f)
             if uvs:
+                f[self.chart] = int(chart)
                 for l, t in zip(f.loops, uvs[i]):
                     l[self.uv].uv = t
         if not uvs:
-            self._box_uv(made, {v: Vector(p) for v, p in zip(verts, points)})
+            up = max(range(3), key=lambda i: abs(m.col[i].z)) if self.courses else None
+            self._box_uv(made, {v: Vector(p) for v, p in zip(verts, points)}, up, m)
         self._finish(made, mat, smooth, tint)
         return made
 
@@ -245,7 +268,7 @@ class Batch:
             for base, flip in ((0, True), ((len(pts3) - 1) * segments, False)):
                 idx = [base + k for k in range(segments)]
                 faces.append(tuple(reversed(idx)) if flip else tuple(idx))
-                uvs.append([(0.01 * k, 0) for k in range(segments)])
+                uvs.append([(ou - 0.1 + rmax * math.cos(2 * math.pi * k / segments), ov + rmax * math.sin(2 * math.pi * k / segments)) for k in idx])
         self._add(pts, faces, m, mat, True, uvs, tint)
 
     def prism(self, outline, depth, mat, center=(0, 0, 0), rot=(0, 0, 0), frame=None, smooth=False, tint=None):
@@ -281,9 +304,15 @@ class Batch:
         tmp.free()
         self._add(pts, faces, self._matrix(center, rot, frame), mat, True, tint=tint)
 
-    def grid(self, fn, nu, nv, mat, smooth=True, tint=None, uv=None, frame=None):
+    def _keep(self, faces):
+        for f in faces:
+            f.normal_update()
+            self.kept.append((f, f.normal.copy()))
+
+    def grid(self, fn, nu, nv, mat, smooth=True, tint=None, uv=None, frame=None, keep=False):
         """Surface from fn(u, v) -> point, u and v in 0..1. UVs follow arc
-        length unless `uv(u, v)` gives them. Used for terrain, cloth, roofs."""
+        length unless `uv(u, v)` gives them. Used for terrain, cloth, roofs.
+        keep: it is seen from the side u x v points to; otherwise build() guesses."""
         m = frame if frame is not None else Matrix.Identity(4)
         pts = [Vector(fn(i / nu, j / nv)) for j in range(nv + 1) for i in range(nu + 1)]
         w = nu + 1
@@ -304,21 +333,40 @@ class Batch:
             for i in range(nu):
                 faces.append((j * w + i, j * w + i + 1, (j + 1) * w + i + 1, (j + 1) * w + i))
                 uvs.append((at(i, j), at(i + 1, j), at(i + 1, j + 1), at(i, j + 1)))
-        self._add(pts, faces, m, mat, smooth, uvs, tint)
+        made = self._add(pts, faces, m, mat, smooth, uvs, tint, chart=uv is None)
+        if keep:
+            self._keep(made)
+
+    def sheet(self, fn, nu, nv, mat, thick=0.012, frame=None, tint=(1, 1, 1)):
+        """Cloth from fn(u, v), seen from both sides: two skins, each facing away
+        from the other, so neither bakes black."""
+        p = [[Vector(fn(i / nu, j / nv)) for i in range(nu + 1)] for j in range(nv + 1)]
+
+        def skin(side):
+            def at(u, v):
+                i, j = round(u * nu), round(v * nv)
+                i = i if side > 0 else nu - i
+                du = p[j][min(nu, i + 1)] - p[j][max(0, i - 1)]
+                dv = p[min(nv, j + 1)][i] - p[max(0, j - 1)][i]
+                n = du.cross(dv)
+                return p[j][i] + (n.normalized() if n.length > 1e-9 else Vector()) * side * thick / 2
+            return at
+        for side in (1, -1):
+            self.grid(skin(side), nu, nv, mat, tint=tint, frame=frame, keep=True)
 
     def decal(self, center, size, mat, rot=(0, 0, 0), frame=None):
         """An image on a flat card: width along local x, height along local y,
         seen from local +Z."""
         x, y = size[0] / 2, size[1] / 2
-        self._add([(-x, -y, 0), (x, -y, 0), (x, y, 0), (-x, y, 0)], [(0, 1, 2, 3)], self._matrix(center, rot, frame),
-                  mat, False, [((0, 0), (1, 0), (1, 1), (0, 1))])
+        self._keep(self._add([(-x, -y, 0), (x, -y, 0), (x, y, 0), (-x, y, 0)], [(0, 1, 2, 3)], self._matrix(center, rot, frame),
+                             mat, False, [((0, 0), (1, 0), (1, 1), (0, 1))]))
 
     def disc(self, center, radius, mat, rot=(0, 0, 0)):
         """A round image seen from local +Z: a dial."""
         segments = 48
         ring = [(math.cos(2 * math.pi * i / segments), math.sin(2 * math.pi * i / segments)) for i in range(segments)]
-        self._add([(x * radius, y * radius, 0) for x, y in ring] + [(0, 0, 0)], [(segments, i, (i + 1) % segments) for i in range(segments)], self._matrix(center, rot, None), mat, False,
-                  [[(0.5, 0.5)] + [(0.5 + ring[k % segments][0] / 2, 0.5 + ring[k % segments][1] / 2) for k in (i, i + 1)] for i in range(segments)])
+        self._keep(self._add([(x * radius, y * radius, 0) for x, y in ring] + [(0, 0, 0)], [(segments, i, (i + 1) % segments) for i in range(segments)], self._matrix(center, rot, None), mat, False,
+                  [[(0.5, 0.5)] + [(0.5 + ring[k % segments][0] / 2, 0.5 + ring[k % segments][1] / 2) for k in (i, i + 1)] for i in range(segments)]))
 
     def pillow(self, center, size, mat, yaw=0.0, nu=10, nv=6, seed=0.0):
         """Snow lying on something: a soft-edged cushion size = (x, y, thickness)."""
@@ -337,6 +385,9 @@ class Batch:
     def build(self, collection, bevel=0.0, nocollide=False, recalc=True):
         if recalc:
             bmesh.ops.recalc_face_normals(self.bm, faces=self.bm.faces)
+            for f, normal in self.kept:
+                if f.normal.dot(normal) < 0:
+                    f.normal_flip()
         mesh = bpy.data.meshes.new(self.name)
         self.bm.to_mesh(mesh)
         self.bm.free()

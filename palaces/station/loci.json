@@ -19,6 +19,6 @@
   ],
   "portals": [
     {"locus": 1, "to": "garden", "arrive": [-13.9, -4.4, 0.0, -1.5708]},
-    {"locus": 15, "to": "archive", "arrive": [-14.0, 5.0, 0.0, -1.5708]}
+    {"locus": 15, "to": "harbour", "arrive": [-14.0, 5.0, 0.0, -1.5708]}
   ]
 }

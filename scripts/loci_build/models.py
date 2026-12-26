@@ -67,10 +67,10 @@ def _recipe(mat, tint, rough, metal):
     return mat
 
 
-def load(asset, tris=4000, tint=(1, 1, 1), rough=1.0, metal=None, pick=None):
+def load(asset, tris=4000, tint=(1, 1, 1), rough=1.0, metal=None, pick=None, skip=None):
     """Import a model once; returns its template meshes (name, mesh). `tris`:
-    decimation target for the whole model. `pick`: only the parts whose name contains it."""
-    cache_key = (asset, tris, tuple(tint), rough, metal, pick)
+    decimation target for the whole model. `pick`: only the parts whose name contains it. `skip`: leave those out."""
+    cache_key = (asset, tris, tuple(tint), rough, metal, pick, skip)
     if cache_key in _cache:
         return _cache[cache_key]
     before = set(bpy.data.objects)
@@ -81,7 +81,7 @@ def load(asset, tris=4000, tint=(1, 1, 1), rough=1.0, metal=None, pick=None):
     parts = []
     done = {}
     for obj in meshes:
-        if pick and pick not in obj.name:
+        if (pick and pick not in obj.name) or (skip and skip in obj.name):
             continue
         for slot in obj.material_slots:
             m = slot.material
@@ -98,7 +98,7 @@ def load(asset, tris=4000, tint=(1, 1, 1), rough=1.0, metal=None, pick=None):
         bpy.context.view_layer.update()
         mesh = bpy.data.meshes.new_from_object(obj.evaluated_get(bpy.context.evaluated_depsgraph_get()))
         mesh.transform(obj.matrix_world)
-        mesh.name = f"tpl_{asset}"
+        mesh.name = f"tpl_{obj.name}"
         if mesh.uv_layers:
             mesh.uv_layers[0].name = TILE_UV
             for layer in list(mesh.uv_layers)[1:]:

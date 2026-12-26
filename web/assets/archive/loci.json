@@ -1,5 +1,5 @@
 {
-  "about": "Loci hints for the Archive: the places to hang images on, in walking order. The ground floor comes first: the entrance door, the armillary sphere in the middle of the hall, then clockwise (seen from above) past the window wall and the back of the hall to the piano by the door. Then up the stairs and along the gallery to the arched door at its end, which leads to the Garden; the entrance door leads back to the Station, so the three palaces form a ring. Look-alike objects are one locus, never several (the three display cases, the two paintings), so images placed on them don't get mixed up; no two loci are the same kind of thing, and none stands directly under another. `at` is where the number floats, in Blender coordinates (metres, Z up). `portals` link a locus to another palace; `arrive` is where you appear here when you come back through it (x, y, z, yaw).",
+  "about": "Loci hints for the Archive: the places to hang images on, in walking order. The ground floor comes first: the entrance door, the armillary sphere in the middle of the hall, then clockwise (seen from above) past the window wall and the back of the hall to the piano by the door. Then up the stairs and along the gallery to the arched door at its end, which leads to the Garden; the entrance door leads back to the Sunken Ship, so the five palaces form a ring. Look-alike objects are one locus, never several (the three display cases, the two paintings), so images placed on them don't get mixed up; no two loci are the same kind of thing, and none stands directly under another. `at` is where the number floats, in Blender coordinates (metres, Z up). `portals` link a locus to another palace; `arrive` is where you appear here when you come back through it (x, y, z, yaw).",
   "loci": [
     {"label": "Entrance door", "at": [0.0, -8.4, 2.3]},
     {"label": "Armillary sphere", "at": [0.0, -3.9, 3.3]},
@@ -19,6 +19,6 @@
   ],
   "portals": [
     {"locus": 15, "to": "garden", "arrive": [8.0, 4.3, 3.6, 1.5708]},
-    {"locus": 1, "to": "station", "reach": 1.7, "arrive": [0.0, -6.9, 0.0, 0.0]}
+    {"locus": 1, "to": "ship", "reach": 1.7, "arrive": [0.0, -6.9, 0.0, 0.0]}
   ]
 }

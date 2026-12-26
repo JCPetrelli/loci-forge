@@ -11,7 +11,7 @@ import bmesh
 import bpy
 import numpy as np
 
-from loci_build.batch import TILE_UV, TINT
+from loci_build.batch import CHART, TILE_UV, TINT
 
 from .collect import select_only
 
@@ -94,7 +94,7 @@ def prepare(obj):
     layer = mesh.uv_layers.new(name=LIGHT_UV)
     mesh.uv_layers.active = layer
     for a in [a for a in mesh.attributes if not a.is_required and not a.is_internal
-              and a.name not in (TILE_UV, LIGHT_UV, TINT, "material_index", "sharp_face", "sharp_edge", "custom_normal")]:
+              and a.name not in (TILE_UV, LIGHT_UV, TINT, CHART, "material_index", "sharp_face", "sharp_edge", "custom_normal")]:
         try:
             mesh.attributes.remove(a)
         except RuntimeError:
@@ -166,14 +166,42 @@ def _pack(objects, margin):
     bpy.ops.object.mode_set(mode='OBJECT')
 
 
+def _use_charts(objects):
+    """Faces the toolkit already laid out flat keep that layout for the
+    lightmap; the others are left selected for smart projection, which would
+    cut small balls and tubes into slivers. Returns whether any are left."""
+    left = False
+    for obj in objects:
+        mesh = obj.data
+        n = len(mesh.polygons)
+        chart = np.zeros(n, dtype=np.int32)
+        flags = mesh.attributes.get(CHART)
+        if flags is not None and flags.domain == 'FACE':
+            flags.data.foreach_get("value", chart)
+            uv = np.empty(len(mesh.loops) * 2, dtype=np.float32)
+            mesh.uv_layers[TILE_UV].data.foreach_get("uv", uv)
+            mesh.uv_layers[LIGHT_UV].data.foreach_set("uv", uv)
+            mesh.attributes.remove(flags)
+        rest = chart == 0
+        left |= bool(rest.any())
+        mesh.vertices.foreach_set("select", np.zeros(len(mesh.vertices), dtype=bool))
+        mesh.edges.foreach_set("select", np.zeros(len(mesh.edges), dtype=bool))
+        mesh.polygons.foreach_set("select", rest)
+        mesh.uv_layers.active = mesh.uv_layers[LIGHT_UV]
+    return left
+
+
 def unwrap(objects, size, margin=0.0015):
-    """Smart-project all objects together into one 0..1 lightmap of `size` pixels."""
+    """Lay all objects out together in one 0..1 lightmap of `size` pixels."""
     select_only(objects)
+    bpy.context.scene.tool_settings.mesh_select_mode = (False, False, True)
+    left = _use_charts(objects)
     bpy.ops.object.mode_set(mode='EDIT')
-    bpy.ops.mesh.reveal()
+    if left:
+        bpy.ops.uv.smart_project(angle_limit=math.radians(66), island_margin=margin,
+                                 area_weight=0.0, correct_aspect=True, scale_to_bounds=False)
     bpy.ops.mesh.select_all(action='SELECT')
-    bpy.ops.uv.smart_project(angle_limit=math.radians(66), island_margin=margin,
-                             area_weight=0.0, correct_aspect=True, scale_to_bounds=False)
+    bpy.ops.uv.select_all(action='SELECT')
     bpy.ops.uv.average_islands_scale()
     bpy.ops.object.mode_set(mode='OBJECT')
     _pack(objects, margin)

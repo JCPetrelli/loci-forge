@@ -16,6 +16,9 @@ export const shared = {
   uProbe: { value: new THREE.Vector3() },
   uBoxMin: { value: new THREE.Vector3() },
   uBoxMax: { value: new THREE.Vector3() },
+  uHaze: { value: new THREE.Vector3() }, // the fog, for shaders that draw their own
+  uHazeRange: { value: new THREE.Vector2(1e5, 2e5) },
+  uCaustic: { value: new THREE.Vector4(0, 1, 0, 0) }, // strength, scale, sun slant x and z (under water)
   uLightRef: { value: 1 }, // light level at which reflections reach full strength
 };
 
@@ -68,6 +71,15 @@ const PARS = /* glsl */`
   varying vec2 vLociUv;
   uniform sampler2D uNoise;
   uniform float uMacro, uLightRef;
+  #ifdef LOCI_CAUSTIC
+    uniform vec4 uCaustic;
+    uniform float uTime;
+    float lociRipple(vec2 p, float t) { // bright lines where two sheets of noise cross their middle
+      float a = texture2D(uNoise, p * 0.13 + vec2(t * 0.011, t * 0.007)).g + 0.5 * texture2D(uNoise, p * 0.21 - t * 0.012).b;
+      float b = texture2D(uNoise, p.yx * 0.12 - vec2(t * 0.009, -t * 0.012)).g + 0.5 * texture2D(uNoise, p.yx * 0.23 + t * 0.01).b;
+      return pow(1.0 - min(1.0, abs(a - b) * 2.6), 5.0);
+    }
+  #endif
   uniform vec3 uProbe, uBoxMin, uBoxMax;
   #ifdef LOCI_DIR
     uniform sampler2D uDirMap;
@@ -149,6 +161,12 @@ const LIGHT = /* glsl */`
       vec3 lociD = texture2D(uDirMap, vLightMapUv).xyz * 2.0 - 1.0;
       vec3 lociBend = inverseTransformDirection(normal, viewMatrix) - inverseTransformDirection(nonPerturbedNormal, viewMatrix);
       lociLight *= clamp(1.0 + dot(lociD, lociBend) * 1.7, 0.2, 2.6);
+    #endif
+    #ifdef LOCI_CAUSTIC
+      float lociUp = smoothstep(-0.2, 0.7, inverseTransformDirection(normal, viewMatrix).y);
+      float lociSun = smoothstep(0.35, 1.3, dot(lociLight, vec3(0.3, 0.59, 0.11)));
+      vec2 lociAt = (vLociPos.xz - uCaustic.zw * vLociPos.y) * uCaustic.y;
+      lociLight *= 1.0 + uCaustic.x * lociUp * lociSun * (2.4 * lociRipple(lociAt, uTime * 2.2) - 0.45);
     #endif
     lociLight *= mix(1.0, lociAo, 0.85);
     irradiance += lociLight * PI;
@@ -328,7 +346,10 @@ export class Materials {
     return patch(mat, uniforms, defines);
   }
 
-  box() { return this.info.scene?.probe?.box ? { LOCI_BOX: 1 } : {}; }
+  box() {
+    const scene = this.info.scene ?? {};
+    return { ...(scene.probe?.box && { LOCI_BOX: 1 }), ...(scene.live?.caustics && { LOCI_CAUSTIC: 1 }) };
+  }
 
   // Leaves: light and colour are on the vertices; alpha says how far the wind moves them.
   foliage() {

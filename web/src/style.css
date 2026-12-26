@@ -604,6 +604,22 @@ body[data-palace="station"] {
   --line-strong: rgba(150, 178, 226, 0.5);
 }
 
+/* The Harbour: awning yellow over sea blue. */
+body[data-palace="harbour"] {
+  --accent: #f2c14e;
+  --accent-soft: rgba(242, 193, 78, 0.13);
+  --line: rgba(120, 196, 210, 0.26);
+  --line-strong: rgba(120, 196, 210, 0.52);
+}
+
+/* The Sunken Ship: treasure gold over deep teal. */
+body[data-palace="ship"] {
+  --accent: #6fe0cf;
+  --accent-soft: rgba(111, 224, 207, 0.12);
+  --line: rgba(236, 190, 92, 0.24);
+  --line-strong: rgba(236, 190, 92, 0.5);
+}
+
 /* Map round */
 #play[data-view="map"]::before { content: ""; position: absolute; inset: 0; background: rgba(8, 7, 6, 0.8); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
 #play .map-card { left: 50%; top: 50%; transform: translate(-50%, -50%); width: min(620px, calc(100vw - 24px)); max-height: calc(100vh - 24px); overflow-y: auto; text-align: center; }
@@ -682,3 +698,14 @@ body[data-palace="station"] {
 .set-actions { display: flex; gap: 8px; }
 .danger { padding: 8px 16px; border-radius: 999px; border: 1px solid #c98a7a; background: rgba(170, 90, 70, 0.25); color: #f0c9bd; }
 body.reduce-motion *, body.reduce-motion *::before, body.reduce-motion *::after { animation-duration: 0.01ms !important; animation-delay: 0ms !important; transition-duration: 0.01ms !important; }
+
+/* Short windows (small laptops): a tighter menu, so the palace list is on screen. */
+@media (max-height: 740px) {
+  .title { padding-top: 26px; padding-bottom: 20px; }
+  h1 { font-size: clamp(40px, 6vw, 52px); margin-bottom: 8px; }
+  .lede { font-size: 17px; margin-bottom: 16px; }
+  .modes { gap: 8px; margin-bottom: 16px; }
+  .mode { padding: 9px 16px 9px; }
+  .m-name { font-size: 21px; }
+  .palaces { margin-bottom: 10px; }
+}

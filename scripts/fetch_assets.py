@@ -52,7 +52,7 @@ def texture(name):
     files = json.loads(get(API.format(name)))
     total = 0
     for out, key in MAPS.items():
-        entry = files.get(key)
+        entry = files.get(key) or (files.get("col_1") if key == "Diffuse" else None)  # fabrics come in several colours
         if entry is None:
             print(f"  {name}: no {key} map")
             continue

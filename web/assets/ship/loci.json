@@ -1,0 +1,24 @@
+{
+  "about": "Loci for the Sunken Ship, the fifth palace, reached through the Harbour's diving bell: a galleon asleep on the sea floor. The route never crosses itself: west along the wreck's south side, round the bow, in through the hole in the hull, through the hold and up to the deck, down the gangplank on the north side and west again to a glowing cave, the way on. Every locus is a different kind of thing. `at` is where the number floats, in Blender coordinates (metres, Z up). `view` (optional) is where Play stands to look at it, x and y, and `aim` the height it looks at. `via` lists points a walker must pass on the way to a locus (used by tests/walk.mjs). `portals` link a locus to another palace; `arrive` is where you appear here when you come back through it (x, y, z, yaw).",
+  "loci": [
+    {"label": "Giant anchor", "at": [14.0, -6.6, 2.3], "view": [16.4, -9.0], "aim": 1.7},
+    {"label": "Giant clam", "at": [10.0, -8.5, 1.95], "view": [10.5, -10.7], "aim": 0.75},
+    {"label": "Cannon", "at": [5.0, -5.8, 1.85], "view": [6.6, -8.4], "aim": 0.7},
+    {"label": "Amphorae", "at": [0.0, -8.1, 2.0], "view": [2.4, -9.8], "aim": 0.7},
+    {"label": "Crow's nest", "at": [-5.0, -6.6, 2.5], "view": [-7.6, -8.6], "aim": 1.2},
+    {"label": "Golden seahorse", "at": [-12.9, 0.4, 2.0], "view": [-14.2, -2.0], "aim": 2.4},
+    {"label": "Hole in the hull", "at": [-6.0, 5.0, 2.0], "view": [-7.0, 8.4], "aim": 1.4, "via": [[-14.6, 0.5], [-12.5, 5.5]]},
+    {"label": "Hammock", "at": [-2.75, -0.5, 1.9], "view": [-3.5, 1.7], "aim": 1.15, "via": [[-6.0, 2.6]]},
+    {"label": "Treasure chest", "at": [0.3, 2.3, 1.75], "view": [1.0, 0.25], "aim": 0.55},
+    {"label": "Ship's wheel", "at": [8.6, 1.0, 6.3], "view": [7.0, 1.3], "aim": 5.2, "via": [[0.9, -0.6], [5.95, -0.6], [6.0, 1.0]]},
+    {"label": "Stern lantern", "at": [10.2, 2.7, 7.4], "view": [8.5, 2.5], "aim": 5.7, "via": [[8.2, 2.3]]},
+    {"label": "Gangplank", "at": [4.2, 7.2, 2.9], "view": [4.2, 2.6], "aim": 2.6, "via": [[8.1, 1.7], [6.0, 1.4], [4.2, 2.6]]},
+    {"label": "Octopus", "at": [0.9, 11.7, 2.35], "view": [2.6, 9.9], "aim": 1.0, "via": [[4.2, 11.6]]},
+    {"label": "Diving suit", "at": [-4.4, 12.7, 2.55], "view": [-3.5, 10.7], "aim": 1.3, "via": [[-1.6, 11.0]]},
+    {"label": "Glowing cave", "at": [-9.9, 14.2, 2.0], "view": [-6.3, 13.6], "aim": 1.4, "via": [[-6.0, 12.0]]}
+  ],
+  "portals": [
+    {"locus": 1, "to": "harbour", "arrive": [15.8, -5.4, 0.1, 1.82]},
+    {"locus": 15, "to": "archive", "arrive": [-8.4, 13.8, 0.0, -1.9]}
+  ]
+}

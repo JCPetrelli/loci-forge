@@ -11,7 +11,7 @@ import { computePoses, Glide } from './glide.js';
 import { Mannequin } from './mannequin.js';
 import { Live } from './live.js';
 import { Loader } from './loader.js';
-import { Materials } from './materials.js';
+import { Materials, shared } from './materials.js';
 import { Menu } from './menu.js';
 import { Post } from './post.js';
 import { pickQuality } from './quality.js';
@@ -131,6 +131,8 @@ async function main() {
   if (look.fog) {
     [scene.fog.near, scene.fog.far] = look.fog.range;
     scene.fog.color.setRGB(...look.fog.colour, THREE.LinearSRGBColorSpace);
+    shared.uHaze.value.set(...look.fog.colour);
+    shared.uHazeRange.value.set(...look.fog.range);
   }
 
   // Sizes are fallbacks for servers that send no Content-Length.

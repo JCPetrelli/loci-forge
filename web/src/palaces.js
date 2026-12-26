@@ -15,4 +15,12 @@ export const PALACES = [
     id: 'station', name: 'The Station', blurb: 'A mountain railway in the snow, at blue hour',
     sound: { cutoff: 620, level: 0.055, sweep: 380, layers: ['idlingEngine', 'farWhistle'] },
   },
+  {
+    id: 'harbour', name: 'The Harbour', blurb: 'A fishing port in the evening sun',
+    sound: { cutoff: 760, level: 0.06, sweep: 420, layers: ['waves', 'gulls'] },
+  },
+  {
+    id: 'ship', name: 'The Sunken Ship', blurb: 'A galleon asleep on the sea floor',
+    sound: { cutoff: 260, level: 0.1, sweep: 90, layers: ['deep', 'bubbles'] },
+  },
 ];
