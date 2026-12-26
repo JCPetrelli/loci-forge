@@ -131,7 +131,7 @@ async function main() {
   if (look.fog) {
     [scene.fog.near, scene.fog.far] = look.fog.range;
     scene.fog.color.setRGB(...look.fog.colour, THREE.LinearSRGBColorSpace);
-    shared.uHaze.value.set(...look.fog.colour);
+    shared.uHaze.value = scene.fog.color;
     shared.uHazeRange.value.set(...look.fog.range);
   }
 

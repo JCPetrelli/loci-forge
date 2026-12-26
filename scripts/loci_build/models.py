@@ -67,21 +67,23 @@ def _recipe(mat, tint, rough, metal):
     return mat
 
 
-def load(asset, tris=4000, tint=(1, 1, 1), rough=1.0, metal=None, pick=None, skip=None):
+def load(asset, tris=4000, tint=(1, 1, 1), rough=1.0, metal=None, pick=None):
     """Import a model once; returns its template meshes (name, mesh). `tris`:
-    decimation target for the whole model. `pick`: only the parts whose name contains it. `skip`: leave those out."""
-    cache_key = (asset, tris, tuple(tint), rough, metal, pick, skip)
+    decimation target for the whole model. `pick`: only the parts whose name contains it."""
+    cache_key = (asset, tris, tuple(tint), rough, metal, pick)
     if cache_key in _cache:
         return _cache[cache_key]
     before = set(bpy.data.objects)
     bpy.ops.import_scene.gltf(filepath=os.path.join(REPO, "models", asset, f"{asset}.gltf"))
     new = [o for o in bpy.data.objects if o not in before]
     meshes = [o for o in new if o.type == 'MESH']
+    extra = bpy.data.collections.get("glTF_not_exported")  # the importer's own ball for drawing bones
+    shapes = {o.name for o in extra.objects} if extra else set()
     total = sum(len(p.vertices) - 2 for o in meshes for p in o.data.polygons)
     parts = []
     done = {}
     for obj in meshes:
-        if (pick and pick not in obj.name) or (skip and skip in obj.name):
+        if (pick and pick not in obj.name) or obj.name in shapes:
             continue
         for slot in obj.material_slots:
             m = slot.material

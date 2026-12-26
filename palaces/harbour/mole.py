@@ -5,10 +5,10 @@ import math
 from mathutils import Matrix, Vector
 
 import boats
-from common import HEAD, MOLE_X0, MOLE_X1, PI, SEA, STEP_Y, STEPS, UPPER, rng
+from common import MOLE_X0, PI, SEA, STEP_RUN, STEP_Y, STEPS, UPPER, WALK_X0, WALK_X1
 from loci_build import Batch, models, point_light
 from loci_build.batch import frame
-from quay import rope_coil
+from quay import bollard, mooring, rope_coil
 
 
 def sundial(coll, m):
@@ -39,8 +39,8 @@ def sundial(coll, m):
 def steps(coll, m):
     """10: six broad steps up to the mole, with iron handrails."""
     b = Batch("Hbr_Steps")
-    rise, run = UPPER / STEPS, 0.32
-    x0, x1 = MOLE_X0 + 0.42, MOLE_X1 - 0.55
+    rise, run = UPPER / STEPS, STEP_RUN
+    x0, x1 = WALK_X0, WALK_X1
     for i in range(STEPS):
         n = 4
         for k in range(n):
@@ -64,26 +64,26 @@ def steps(coll, m):
     b.build(coll, bevel=0.01)
 
 
-def eye(b, f, m, s):
+def eye(b, f, m):
     b.cyl((0, 0, 0), 0.12, 0.12, 0.012, m["white"], frame=f, segments=22)
-    b.cyl((0.012 * s, 0, 0.008), 0.065, 0.065, 0.012, m["blue"], frame=f, segments=18)
-    b.cyl((0.012 * s, 0, 0.014), 0.034, 0.034, 0.012, m["black"], frame=f, segments=14)
+    b.cyl((0.012, 0, 0.008), 0.065, 0.065, 0.012, m["blue"], frame=f, segments=18)
+    b.cyl((0.012, 0, 0.014), 0.034, 0.034, 0.012, m["black"], frame=f, segments=14)
 
 
 def lateen(coll, m):
     """11: a small lateen-rigged boat tied up at the mole, sail drying."""
     x, y = 7.55, 11.6
     b = Batch("Hbr_Lateen")
-    f = Matrix.Translation((x, y, SEA - 0.32)) @ Matrix.Rotation(PI / 2, 4, 'Z')
+    f = frame((x, y, SEA - 0.32), PI / 2)
     stripes = [m["tar"], m["red"], m["red"], m["white"], m["blue"], m["blue"], m["yellow"], m["turquoise"]]
-    section = boats.hull(b, f, 6.2, 2.0, 1.05, stripes, m["wood"], m["oak"], m["oak"], strakes=9, seats=3)
+    section = boats.hull(b, f, 6.2, 2.0, 1.05, stripes, m["wood"], m["oak"], m["oak"], strakes=9)
     for s in (-1, 1):
         p = Vector(section(0.8, 0.82, 0.03))
         q = Vector(section(0.84, 0.82, 0.03))
         d = (q - p).normalized()
         side = Vector((-d.y, d.x, 0)).normalized()
         g = Matrix.Translation((p.x, s * p.y, p.z)) @ Matrix((( d.x, 0, side.x, 0), (s * d.y, 0, s * side.y, 0), (0, 1, 0, 0), (0, 0, 0, 1)))
-        eye(b, g, m, 1)
+        eye(b, g, m)
     b.box((-0.6, 0, 0.36), (3.6, 1.25, 0.04), m["wood"], frame=f)  # floor
     b.box((2.05, 0, 1.0), (1.5, 1.16, 0.05), m["wood"], frame=f)
     mast = Vector((0.75, 0, 0.3))
@@ -119,9 +119,8 @@ def lateen(coll, m):
         b.sphere((dx, -1.02, 0.82), (0.13, 0.12, 0.17), m["rope"], frame=f, segments=14)
         b.rod((dx, -1.0, 1.0), (dx, -0.95, 1.25), 0.01, m["rope"], frame=f, segments=5)
     for by in (8.9, 14.2):
-        b.lathe((MOLE_X0 + 0.55, by, UPPER), [(0.2, 0), (0.2, 0.05), (0.125, 0.09), (0.115, 0.32), (0.19, 0.4), (0.19, 0.46), (0.1, 0.52), (0.001, 0.53)], m["black"], segments=24)
-        for i in range(3):
-            b.torus((MOLE_X0 + 0.55, by, UPPER + 0.15 + i * 0.045), 0.145, 0.02, m["rope"], segments=22, ring=6)
+        bollard(b, m, MOLE_X0 + 0.55, by, UPPER)
+        mooring(b, m, MOLE_X0 + 0.55, by, UPPER)
         e = f @ Vector((2.85 if by > 11 else -2.9, -0.4, 1.16))
         b.tube([(MOLE_X0 + 0.42, by, UPPER + 0.2), (MOLE_X0 - 0.05, (by + e.y) / 2 + 0.1, 0.45), tuple(e)], 0.018, m["rope"], segments=6)
     b.build(coll)
@@ -133,7 +132,7 @@ def telescope(coll, m):
     b = Batch("Hbr_Telescope")
     b.lathe((x, y, UPPER), [(0.4, 0), (0.4, 0.12), (0.36, 0.15), (0.0, 0.15)], m["edge"], segments=32)
     b.lathe((x, y, UPPER + 0.15), [(0.2, 0), (0.2, 0.04), (0.11, 0.1), (0.075, 0.2), (0.065, 0.85), (0.1, 0.92), (0.1, 0.98), (0.06, 1.02), (0.06, 1.08)], m["blue"], segments=28)
-    f = Matrix.Translation((x, y, UPPER + 1.42)) @ Matrix.Rotation(0.5, 4, 'Z') @ Matrix.Rotation(0.05, 4, 'Y')  # looks along +x
+    f = frame((x, y, UPPER + 1.42), 0.5) @ Matrix.Rotation(0.05, 4, 'Y')  # looks along +x
     for s in (-1, 1):
         b.box((0, s * 0.15, -0.09), (0.09, 0.03, 0.26), m["blue"], frame=f)
         b.cyl((0, s * 0.175, 0), 0.05, 0.05, 0.035, m["brass"], rot=(PI / 2, 0, 0), frame=f, segments=18)
@@ -177,10 +176,9 @@ def lifebuoy(coll, m):
     b.rod((0, 0, 1.12), (0, -0.16, 1.13), 0.014, m["steel"], frame=f, segments=7)
     b.build(coll, bevel=0.004)
     parts = models.place(coll, "Hbr_Lifebuoy", "lifebuoy", (0, 0, 0), 0, tris=4200, metal=0.0)
-    from mathutils import Vector as V
     pts = [o.matrix_world @ v.co for o in parts for v in o.data.vertices]
-    lo = V([min(p[i] for p in pts) for i in range(3)])
-    hi = V([max(p[i] for p in pts) for i in range(3)])
+    lo = Vector([min(p[i] for p in pts) for i in range(3)])
+    hi = Vector([max(p[i] for p in pts) for i in range(3)])
     size, mid = hi - lo, (lo + hi) / 2
     thin = min(range(3), key=lambda i: size[i])
     turn = {0: Matrix.Rotation(PI / 2, 4, 'Z'), 1: Matrix.Identity(4), 2: Matrix.Rotation(PI / 2, 4, 'X')}[thin]
@@ -257,7 +255,6 @@ def lighthouse(coll, m):
     point_light(coll, "Hbr_BeaconLight", (x, y, deck + 1.12), 160, (1.0, 0.8, 0.5), radius=0.2)
     p = f @ Vector((0, 0.75, 2.75))
     point_light(coll, "Hbr_DoorLight", p, 22, (1.0, 0.66, 0.34), radius=0.1)
-    return (x, y, deck + 1.12)
 
 
 def diving_bell(coll, m):
@@ -298,7 +295,7 @@ def diving_bell(coll, m):
         b.sphere((x + math.cos(a) * 0.945, y + math.sin(a) * 0.945, lift + 1.66), (0.019, 0.019, 0.019), m["brass"], segments=8)
     for da in (1.25, PI, -1.25):  # portholes
         a = yaw + da
-        h = Matrix.Translation((x + math.cos(a) * 0.975, y + math.sin(a) * 0.975, lift + 0.98)) @ Matrix.Rotation(a, 4, 'Z') @ Matrix.Rotation(PI / 2, 4, 'Y')
+        h = frame((x + math.cos(a) * 0.975, y + math.sin(a) * 0.975, lift + 0.98), a) @ Matrix.Rotation(PI / 2, 4, 'Y')
         b.torus((0, 0, 0.03), 0.235, 0.042, m["brass"], frame=h, segments=36, ring=10)
         b.cyl((0, 0, 0.01), 0.21, 0.21, 0.02, m["pane"], frame=h, segments=30)
         for k in range(8):
@@ -343,7 +340,7 @@ def diving_bell(coll, m):
         b.rod((0, -0.33, 0.62), (math.cos(a) * 0.34, -0.33, 0.62 + math.sin(a) * 0.34), 0.014, m["red"], frame=p, segments=6)
     b.rod((0, -0.38, 0.62), (0, 0, 0.62), 0.03, m["steel"], frame=p, segments=10)
     # name plate over the door
-    h = Matrix.Translation((x + math.cos(yaw) * 0.99, y + math.sin(yaw) * 0.99, lift + 1.78)) @ Matrix.Rotation(yaw + PI / 2, 4, 'Z') @ Matrix.Rotation(-0.42, 4, 'X')
+    h = frame((x + math.cos(yaw) * 0.99, y + math.sin(yaw) * 0.99, lift + 1.78), yaw + PI / 2) @ Matrix.Rotation(-0.42, 4, 'X')
     b.box((0, 0, 0), (0.78, 0.03, 0.2), m["brass"], frame=h)
     b.decal((0, -0.0165, 0), (0.74, 0.165), m["bell_sign"], rot=(PI / 2, 0, 0), frame=h)
     b.build(coll, recalc=False)
@@ -353,7 +350,7 @@ def afloat(coll, m):
     """Dinghies in the basin, a buoy, and a ship at anchor in the bay."""
     b = Batch("Hbr_Dinghies")
     for x, y, yaw, colours in ((-10.8, 2.4, 0.15, ("blue", "white")), (0.2, 2.3, -0.2, ("yellow", "white")), (-5.6, 5.4, 2.6, ("turquoise", "red")), (3.0, 7.4, 1.3, ("red", "white")), (-13.5, 7.5, 0.7, ("white", "blue"))):
-        f = Matrix.Translation((x, y, SEA - 0.16)) @ Matrix.Rotation(yaw, 4, 'Z')
+        f = frame((x, y, SEA - 0.16), yaw)
         boats.hull(b, f, 3.4, 1.3, 0.55, [m[colours[0]]] * 4 + [m[colours[1]], m[colours[0]]], m["wood"], m["oak"], m["oak"])
         boats.oar(b, f @ Matrix.Translation((-1.1, 0.2, 0.46)), 2.1, m["oak"], m["white"])
         boats.oar(b, f @ Matrix.Translation((-1.1, -0.18, 0.46)), 2.1, m["oak"], m["white"])

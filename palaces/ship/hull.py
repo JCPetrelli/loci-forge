@@ -89,14 +89,17 @@ def board(b, mat, inner, t0, t1, z0, z1, side, gap=0.0, thick=0.085):
     b._add(pts, ends + caps, identity, inner, False, None, (tone * 0.9,) * 3)
 
 
+def past_gangway(end):
+    """A run from the bow to `end`, open where the gangplank comes aboard."""
+    return (0.01, (GANG_X - 0.9 - BOW) / LENGTH), ((GANG_X + 0.9 - BOW) / LENGTH, end)
+
+
 def planking(coll, m):
     b = Batch("Shp_Planking")
     z = -0.35
-    row = 0
     while z < 6.4:
         h = 0.27
         for side in (-1, 1):
-            t = 0.004
             runs = [(0.004, 1.0)]
             cut = breach(z + h / 2, side)
             if cut:
@@ -124,16 +127,14 @@ def planking(coll, m):
                             board(b, m[mat], m["inner"], t + 0.0007, t1 - 0.0007, z + 0.006, min(z + h - 0.006, top + 0.02), side, gap=rng.uniform(-0.012, 0.012))
                     t = t1
         z += h
-        row += 1
     b.build(coll, recalc=False)
 
     b = Batch("Shp_Wales")  # rubbing strakes and the rail
     for side in (-1, 1):
         for z0, th, mat in ((DECK - 0.55, 0.09, "frame"), (DECK + 0.42, 0.08, "frame")):
-            for a, c in (((0.01, 0.985),) if side < 0 or z0 < DECK else ((0.01, (GANG_X - 0.9 - BOW) / LENGTH), ((GANG_X + 0.9 - BOW) / LENGTH, 0.985))):
+            for a, c in ((0.01, 0.985),) if side < 0 or z0 < DECK else past_gangway(0.985):
                 b.tube([point(a + (c - a) * i / 44, z0 + 1.0 * max(0, 0.3 - (a + (c - a) * i / 44)), side, -0.03) for i in range(45)], th, m[mat], segments=6)
-        spans = ((0.01, 1.0),) if side < 0 else ((0.01, (GANG_X - 0.9 - BOW) / LENGTH), ((GANG_X + 0.9 - BOW) / LENGTH, 1.0))
-        for a, c in spans:
+        for a, c in ((0.01, 1.0),) if side < 0 else past_gangway(1.0):
             b.tube([point(a + (c - a) * i / 44, rail(a + (c - a) * i / 44) + 0.03, side, 0.03) for i in range(45)], 0.075, m["frame"], segments=7)
     stem = [point(0, z, 0) + Vector((-0.08, 0, 0)) for z in (-0.6, 0.3, 1.2, 2.2, 3.2, 4.2, 5.2, 5.7)]
     b.tube(stem, 0.19, m["frame"], segments=8)
@@ -244,7 +245,7 @@ def stairs(coll, m):
     d = Vector((x1 - x0, 0, DECK)).normalized()
     for s in (-1, 1):
         yy = y + s * (y1 - y0 - 0.12) / 2
-        b.box(((x0 + x1) / 2 + 0.05, yy, DECK / 2 - 0.08), ((x1 - x0) / d.x * 1.0, 0.07, 0.3), m["frame"], rot=(0, -math.atan2(DECK, x1 - x0), 0))
+        b.box(((x0 + x1) / 2 + 0.05, yy, DECK / 2 - 0.08), ((x1 - x0) / d.x, 0.07, 0.3), m["frame"], rot=(0, -math.atan2(DECK, x1 - x0), 0))
     for p in ((x0 + 0.2, 0.0), (x0 + 2.0, DECK * 2.0 / (x1 - x0))):
         b.lathe((p[0], y0 + 0.06, p[1]), [(0.04, 0), (0.04, 0.8), (0.06, 0.86), (0.02, 0.95)], m["frame"], segments=10)
     b.rod((x0 + 0.2, y0 + 0.06, 0.88), (x0 + 3.0, y0 + 0.06, 0.88 + DECK * 2.8 / (x1 - x0)), 0.03, m["rope"], segments=8)
@@ -252,13 +253,13 @@ def stairs(coll, m):
     posts = [(x0 - 0.1, y1 + 0.1), (x0 - 0.1, y0 - 0.1), ((x0 + x1) / 2, y1 + 0.1), ((x0 + x1) / 2, y0 - 0.1), (x1, y1 + 0.1), (x1, y0 - 0.1)]
     for px, py in posts:
         b.lathe((px, py, DECK), [(0.05, 0), (0.035, 0.1), (0.035, 0.8), (0.06, 0.86), (0.01, 0.94)], m["frame"], segments=10)
+    chain = [posts[i] for i in (4, 2, 0, 1, 3, 5)]
     for h in (0.45, 0.8):
-        for chain in ([posts[4], posts[2], posts[0], posts[1], posts[3], posts[5]],):
-            pts = []
-            for (ax, ay), (cx, cy) in zip(chain, chain[1:]):
-                pts += [(ax + (cx - ax) * k / 6, ay + (cy - ay) * k / 6, DECK + h - 0.09 * math.sin(PI * k / 6)) for k in range(6)]
-            pts.append((*chain[-1], DECK + h))
-            b.tube(pts, 0.018, m["rope"], segments=6)
+        pts = []
+        for (ax, ay), (cx, cy) in zip(chain, chain[1:]):
+            pts += [(ax + (cx - ax) * k / 6, ay + (cy - ay) * k / 6, DECK + h - 0.09 * math.sin(PI * k / 6)) for k in range(6)]
+        pts.append((*chain[-1], DECK + h))
+        b.tube(pts, 0.018, m["rope"], segments=6)
     b.build(coll)
 
 
@@ -356,7 +357,7 @@ def stern(coll, m):
     for s in (-1, 1):  # scrolls
         pts = [(x + 0.14, KEEL_Y + s * (1.35 + 0.42 * math.cos(q) * (1 - q / 9)), 4.72 + 0.42 * math.sin(q) * (1 - q / 9)) for q in [k * 0.45 for k in range(18)]]
         b.tube(pts, 0.045, m["gilt"], segments=7)
-    b.box((x + 0.12, KEEL_Y, 2.1 - 2.1), (0.2, 0.3, 2.6), m["frame"])  # rudder post
+    b.box((x + 0.12, KEEL_Y, 0), (0.2, 0.3, 2.6), m["frame"])  # rudder post
     b.build(coll)
     for i in (-1, 1):
         point_light(coll, f"Shp_SternGlow_{i}", (x + 0.9, KEEL_Y + i * 1.4, 1.9), 26, (1.0, 0.55, 0.22), radius=0.4)

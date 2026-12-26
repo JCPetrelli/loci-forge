@@ -1,8 +1,8 @@
 // Things that swim and fly: gulls, shoals of fish and jellyfish. Each kind is
 // one small shape drawn many times, moved by its vertex shader.
 import * as THREE from 'three';
-import { OUT, instanced, seeds } from './live.js';
-import { shared } from './materials.js';
+import { HAZE, OUT, instanced, seeds } from './instances.js';
+import { boxOf, shared } from './materials.js';
 
 function creatures(shape, count, uniforms, vertexShader, fragmentShader, options) {
   const mat = new THREE.ShaderMaterial({ side: THREE.DoubleSide, uniforms: { ...shared, ...uniforms }, vertexShader, fragmentShader, ...options });
@@ -60,11 +60,11 @@ export function shoal({ count, box, size = 0.16, speed = 0.16, spread = 0.8, col
   const shape = flat([
     [0.5, 0, 0], [0.15, 0.17, 0.05], [0.15, 0.17, -0.05], [0.15, -0.17, 0.03], [0.15, -0.17, -0.03], [-0.32, 0.03, 0], [-0.32, -0.03, 0], [-0.55, 0.17, 0], [-0.46, 0, 0], [-0.55, -0.17, 0],
   ], [[0, 1, 3], [1, 5, 3], [3, 5, 6], [0, 4, 2], [2, 4, 5], [4, 6, 5], [0, 2, 1], [1, 2, 5], [5, 7, 8], [6, 8, 9], [5, 8, 6]]);
-  const a = fromBlender(box.slice(0, 3)); const b = fromBlender(box.slice(3));
-  const mid = a.clone().add(b).multiplyScalar(0.5); const half = b.clone().sub(a).multiplyScalar(0.5);
-  half.set(Math.abs(half.x), Math.abs(half.y), Math.abs(half.z));
-  return creatures(shape, count, { mid: { value: mid }, half_: { value: half }, p: { value: new THREE.Vector4(size, speed, spread, 0) }, colour: colourOf(colour), belly: colourOf(belly ?? colour) }, /* glsl */`
-    attribute vec4 seed; uniform float uTime; uniform vec3 mid, half_; uniform vec4 p; varying float vUp, vSide; varying float vFar;
+  const { min, max } = boxOf(box, fromBlender);
+  const mid = min.clone().add(max).multiplyScalar(0.5);
+  const half = max.clone().sub(min).multiplyScalar(0.5);
+  return creatures(shape, count, { mid: { value: mid }, half_: { value: half }, p: { value: new THREE.Vector3(size, speed, spread) }, colour: colourOf(colour), belly: colourOf(belly ?? colour) }, /* glsl */`
+    attribute vec4 seed; uniform float uTime; uniform vec3 mid, half_, p; varying float vUp, vSide; varying float vFar;
     vec3 way(float t) { return mid + half_ * vec3(sin(t), sin(t * 1.7 + 1.0) * 0.8, sin(t * 2.0 + 0.6)); }
     void main() {
       float t = uTime * p.y - seed.w * 0.55;
@@ -79,10 +79,10 @@ export function shoal({ count, box, size = 0.16, speed = 0.16, spread = 0.8, col
       vUp = position.y; vSide = seed.x; vFar = distance(q, cameraPosition);
       gl_Position = projectionMatrix * viewMatrix * vec4(q, 1.0);
     }`, /* glsl */`
-    uniform vec3 colour, belly; varying float vUp, vSide, vFar; uniform vec3 uHaze; uniform vec2 uHazeRange;
+    uniform vec3 colour, belly; varying float vUp, vSide, vFar;${HAZE}
     void main() {
       vec3 c = mix(belly, colour, smoothstep(-0.08, 0.1, vUp)) * (0.75 + 0.5 * vSide);
-      gl_FragColor = vec4(mix(c, uHaze, smoothstep(uHazeRange.x, uHazeRange.y, vFar)), 1.0);${OUT}
+      gl_FragColor = vec4(mix(c, uHaze, haze(vFar)), 1.0);${OUT}
     }`);
 }
 
@@ -113,8 +113,8 @@ export function jellies({ count, box, size = 0.4, colour }, fromBlender) {
       if (i < parts) { const q = base + i * 2; triangles.push([q, q + 1, q + 2], [q + 1, q + 3, q + 2]); }
     }
   }
-  const a = fromBlender(box.slice(0, 3)); const b = fromBlender(box.slice(3));
-  const lo = a.clone().min(b); const span = a.clone().max(b).sub(lo);
+  const { min: lo, max } = boxOf(box, fromBlender);
+  const span = max.clone().sub(lo);
   const mesh = creatures(flat(points, triangles), count, { lo: { value: lo }, span: { value: span }, size: { value: size }, colour: colourOf(colour) }, /* glsl */`
     attribute vec4 seed; uniform float uTime, size; uniform vec3 lo, span; varying float vRim, vDown, vFar, vTone;
     void main() {
@@ -124,16 +124,16 @@ export function jellies({ count, box, size = 0.4, colour }, fromBlender) {
       float low = clamp(-q.y, 0.0, 4.0);
       if (q.y > -0.15) { q.xz *= 1.0 - 0.24 * beat * smoothstep(0.8, -0.15, q.y); q.y *= 1.0 + 0.14 * beat; }
       else { q.xz *= 1.0 - 0.2 * beat; q.x += sin(t * 0.7 - low * 1.6 + position.z * 3.0) * 0.16 * low; q.z += cos(t * 0.6 - low * 1.4 + position.x * 3.0) * 0.14 * low; }
-      vec3 c = lo + span * vec3(fract(seed.x + 0.02 * sin(uTime * 0.05 + seed.y * 9.0)), 0.5 + 0.42 * sin(uTime * 0.09 + seed.z * 20.0) , fract(seed.z + 0.02 * cos(uTime * 0.04 + seed.w * 9.0)));
+      vec3 c = lo + span * vec3(0.02 + 0.96 * seed.x + 0.02 * sin(uTime * 0.05 + seed.y * 9.0), 0.5 + 0.42 * sin(uTime * 0.09 + seed.z * 20.0), 0.02 + 0.96 * seed.z + 0.02 * cos(uTime * 0.04 + seed.w * 9.0));
       c.y += 0.1 * beat * s;
       q = c + q * s;
       vRim = smoothstep(0.55, -0.12, position.y); vDown = smoothstep(0.1, 3.4, low); vTone = seed.y; vFar = distance(q, cameraPosition);
       gl_Position = projectionMatrix * viewMatrix * vec4(q, 1.0);
     }`, /* glsl */`
-    uniform vec3 colour; varying float vRim, vDown, vFar, vTone; uniform vec2 uHazeRange;
+    uniform vec3 colour; varying float vRim, vDown, vFar, vTone;${HAZE}
     void main() {
       vec3 c = mix(colour, colour.brg, vTone * 0.45) * (0.45 + 1.1 * vRim);
-      gl_FragColor = vec4(c, (0.2 + 0.4 * vRim) * (1.0 - vDown) * (1.0 - smoothstep(uHazeRange.x, uHazeRange.y, vFar)));${OUT}
+      gl_FragColor = vec4(c, (0.2 + 0.4 * vRim) * (1.0 - vDown) * (1.0 - haze(vFar)));${OUT}
     }`, { transparent: true, depthWrite: false });
   mesh.renderOrder = 4;
   return mesh;

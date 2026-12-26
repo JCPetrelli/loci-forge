@@ -3,16 +3,16 @@ import math
 
 from mathutils import Vector
 
-PI = math.pi
+from common import PI
 
 
-def hull(b, f, length, beam, depth, planks, inside, rail, keel, strakes=7, seats=3, transom=True, rake=0.16):
+def hull(b, f, length, beam, depth, planks, inside, rail, keel, strakes=7, seats=3):
     """A hull along local x, bow at +x, keel at z = 0. `planks`: one material
     per strake from the keel up (the last repeats)."""
     n = 26
 
     def half(u):  # half the beam at the rail, 0..1 from stern to bow
-        back = 0.72 if transom else 0.02
+        back = 0.72  # as wide as this at the stern
         return beam / 2 * ((back + (1 - back) * math.sin(min(1, u / 0.5) * PI / 2)) if u < 0.5 else max(0.0, 1 - ((u - 0.5) / 0.5) ** 2.6))
 
     def sheer(u):
@@ -26,7 +26,7 @@ def hull(b, f, length, beam, depth, planks, inside, rail, keel, strakes=7, seats
         full = 0.62 - 0.32 * max(0, u - 0.6) / 0.4
         y = w * (math.sin(a) ** full)
         z = 0.02 + sheer(u) * (1 + over - max(0.0, math.cos(a)) ** (1.25 + 0.5 * max(0, u - 0.6))) - grow * (1 - v)
-        x = (u - 0.5) * length + rake * length * 0.5 * v * max(0, u - 0.7) / 0.3
+        x = (u - 0.5) * length + 0.16 * length * 0.5 * v * max(0, u - 0.7) / 0.3
         return x, y, z
 
     for s in (-1, 1):
@@ -49,12 +49,11 @@ def hull(b, f, length, beam, depth, planks, inside, rail, keel, strakes=7, seats
             b.tube([Vector((section(u, v / 6, -0.035)[0], s * max(0.0, section(u, v / 6, -0.035)[1]), section(u, v / 6, -0.035)[2] + 0.02)) for v in range(7)], 0.014, rail, frame=f, segments=5)
     b.tube([(section(u, 0)[0], 0, 0.0) for u in (0, 0.3, 0.6, 0.9, 1)] + [(section(1, v)[0] + 0.012, 0, section(1, v)[2]) for v in (0.3, 0.6, 0.85, 1.0)] + [(section(1, 1)[0] + 0.02, 0, section(1, 1)[2] + 0.12)],
            0.038, keel, frame=f, segments=8)
-    if transom:
-        pts = [(section(0, v / 10)[1], section(0, v / 10)[2]) for v in range(11)]
-        x = section(0, 1)[0]
-        outline = [(-y, z) for y, z in reversed(pts)] + [(y, z) for y, z in pts[1:]]
-        for dx, way in ((-0.012, 1), (0.03, -1)):
-            b._keep(b._add([(x + dx, y, z) for y, z in outline], [tuple(range(len(outline)))[::-way]], f, planks[-1] if way > 0 else inside, False))
+    pts = [(section(0, v / 10)[1], section(0, v / 10)[2]) for v in range(11)]  # transom
+    x = section(0, 1)[0]
+    outline = [(-y, z) for y, z in reversed(pts)] + [(y, z) for y, z in pts[1:]]
+    for dx, way in ((-0.012, 1), (0.03, -1)):
+        b._add([(x + dx, y, z) for y, z in outline], [tuple(range(len(outline)))[::-way]], f, planks[-1] if way > 0 else inside, False, keep=True)
     for k in range(seats):
         u = 0.16 + k * 0.56 / max(1, seats - 1)
         x, y, z = section(u, 0.72, -0.02)

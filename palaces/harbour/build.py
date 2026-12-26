@@ -31,7 +31,7 @@ import mole  # noqa: E402
 import quay  # noqa: E402
 import town  # noqa: E402
 from common import SEA, SKY, SKY_STRENGTH, SUN, SUN_AZIMUTH, SUN_COLOUR, SUN_ELEVATION, materials  # noqa: E402
-from loci_build import Light, blendfile, occluders  # noqa: E402
+from loci_build import Light, blendfile, solids  # noqa: E402
 from loci_walker import geometry  # noqa: E402
 
 OUTPUT = os.path.join(REPO, "harbour.blend")
@@ -45,7 +45,7 @@ def web_scene(sun):
         "background": [0.7, 0.65, 0.6],
         "fog": {"range": [50, 420], "colour": [0.95, 0.62, 0.36]},
         "foliageRange": RANGE,
-        "sky": {"zenith": [0.025, 0.2, 0.78], "horizon": [1.15, 0.66, 0.3], "glow": [2.6, 1.1, 0.25], "sun": list(sun), "disk": [14, 11, 7], "diskSize": 0.9994,
+        "sky": {"zenith": [0.025, 0.2, 0.78], "horizon": [1.15, 0.66, 0.3], "glow": [2.6, 1.1, 0.25], "sun": list(sun), "disk": [14, 11, 7], "diskSize": 2.0,
                 "clouds": 0.3, "cloudColour": [2.1, 1.2, 0.8], "stars": 0, "hills": 0.12, "trees": 0, "hillNear": [0.2, 0.24, 0.36], "hillFar": [0.5, 0.42, 0.5], "snowLine": 0},
         "probe": {"at": [-1.0, -2.6, 2.0], "ref": 1.0, "strength": 1.0},
         "grade": {"bloom": 0.2, "threshold": 2.2, "radius": 0.7, "vignette": 0.26, "lift": [0.004, 0.004, 0.008], "gain": [1.02, 1.0, 0.97], "sat": 1.36, "contrast": 1.14},
@@ -75,7 +75,7 @@ def main():
 
     sun = blendfile.sun_vector(SUN_ELEVATION, SUN_AZIMUTH)
     light = Light(sun, [v * SUN for v in SUN_COLOUR], [v * SKY_STRENGTH for v in SKY], (0.42, 0.36, 0.28))
-    solid = occluders([o for o in coll.all_objects if not o.get("loci_collider") and not o.get("loci_foliage")])
+    solid = solids(coll)
     town.plant(coll, m, light, solid, houses_at, RANGE)
     quay.lemon_tree(coll, m, light, solid, RANGE)
     quay.pot_plants(coll, light, solid, RANGE)

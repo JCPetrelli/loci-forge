@@ -5,8 +5,10 @@ from mathutils import Matrix, Vector
 
 from common import BREACH_X, DECK, KEEL_Y, PI, QUARTER, rng
 from loci_build import Batch, models, point_light
-from loci_build.batch import frame
+from loci_build.batch import frame, look
 from seabed import starfish, staghorn, tubes
+
+COIN = [(0.0, -0.006), (0.048, -0.006), (0.05, 0), (0.048, 0.006), (0.036, 0.006), (0.034, 0.003), (0, 0.003)]
 
 
 def breach(coll, m):
@@ -28,9 +30,8 @@ def breach(coll, m):
 
 
 def barrel(b, m, f, r=0.33, h=0.9):
-    n = 16
     profile = [(r * 0.82, 0), (r * 0.94, h * 0.2), (r, h * 0.5), (r * 0.94, h * 0.8), (r * 0.82, h)]
-    b.lathe((0, 0, 0), profile + [(r * 0.74, h), (r * 0.74, h - 0.05), (0, h - 0.05)], m["hull"], frame=f, segments=n * 2)
+    b.lathe((0, 0, 0), profile + [(r * 0.74, h), (r * 0.74, h - 0.05), (0, h - 0.05)], m["hull"], frame=f, segments=32)
     for z, k in ((0.06, 0.86), (0.27, 0.975), (0.73, 0.975), (0.94, 0.86)):
         b.torus((0, 0, z * h), r * k, 0.017, m["rust"], frame=f, segments=32, ring=5)
 
@@ -74,7 +75,7 @@ def hammock(coll, m):
     for x, y, r, h in ((-8.0, 2.1, 0.33, 0.95), (-8.3, 1.35, 0.33, 0.95), (-7.55, 0.2, 0.3, 0.85), (5.6, 3.0, 0.34, 0.95), (4.9, 3.25, 0.34, 0.95), (6.1, 2.2, 0.3, 0.85)):
         barrel(b, m, frame((x, y, 0), rng.uniform(0, 6)), r, h)
     barrel(b, m, Matrix.Translation((5.2, 3.0, 1.28)) @ Matrix.Rotation(PI / 2, 4, 'Y') @ Matrix.Translation((0, 0, -0.45)), 0.32, 0.9)
-    barrel(b, m, Matrix.Translation((-7.2, -1.1, 0.3)) @ Matrix.Rotation(0.6, 4, 'Z') @ Matrix.Rotation(PI / 2, 4, 'Y') @ Matrix.Translation((0, 0, -0.45)), 0.32, 0.9)
+    barrel(b, m, frame((-7.2, -1.1, 0.3), 0.6) @ Matrix.Rotation(PI / 2, 4, 'Y') @ Matrix.Translation((0, 0, -0.45)), 0.32, 0.9)
     for x, y, s, yaw in ((3.1, 3.4, 0.7, 0.1), (2.35, 3.5, 0.6, -0.15), (3.0, 3.45, 0.5, 0.5)):  # crates
         z = 0.7 if s == 0.5 else 0
         f = frame((x, y, z), yaw)
@@ -107,7 +108,7 @@ def treasure(coll, m):
     b.grid(full, 16, 10, m["gold"], tint=(0.8, 0.8, 0.8), keep=True)
     for i in range(110):
         u, v = rng.uniform(0.04, 0.96), rng.uniform(0.06, 0.94)
-        b.lathe(full(u, v) + Vector((0, 0, 0.012)), [(0.0, -0.006), (0.048, -0.006), (0.05, 0), (0.048, 0.006), (0.036, 0.006), (0.034, 0.003), (0, 0.003)], m["silver" if i % 11 == 0 else "gold"], rot=(rng.gauss(0, 0.5), rng.gauss(0, 0.5), 0), segments=12)
+        b.lathe(full(u, v) + Vector((0, 0, 0.012)), COIN, m["silver" if i % 11 == 0 else "gold"], rot=(rng.gauss(0, 0.5), rng.gauss(0, 0.5), 0), segments=12)
 
     def heap(u, v):
         a, r = 2 * PI * u, 1.25 * (1 - v)
@@ -120,9 +121,9 @@ def treasure(coll, m):
         if (py - KEEL_Y) > 2.9:
             continue
         z = max(0.015, 0.24 * (1 - min(1, r / 1.25) ** 1.6)) + 0.012
-        b.lathe((px, py, z), [(0.0, -0.006), (0.048, -0.006), (0.05, 0), (0.048, 0.006), (0.036, 0.006), (0.034, 0.003), (0, 0.003)], m["silver" if i % 9 == 0 else "gold"], rot=(rng.gauss(0, 0.45), rng.gauss(0, 0.45), 0), segments=12)
+        b.lathe((px, py, z), COIN, m["silver" if i % 9 == 0 else "gold"], rot=(rng.gauss(0, 0.45), rng.gauss(0, 0.45), 0), segments=12)
     b.lathe((x - 1.0, y - 0.75, 0.05), [(0.11, 0), (0.1, 0.02), (0.025, 0.05), (0.022, 0.15), (0.045, 0.17), (0.022, 0.19), (0.1, 0.27), (0.115, 0.4), (0.1, 0.4), (0.085, 0.28), (0, 0.22)], m["gold"], rot=(0.25, -0.15, 0), segments=28)  # goblet
-    f = Matrix.Translation((x + 0.95, y - 0.8, 0.13)) @ Matrix.Rotation(0.5, 4, 'Z') @ Matrix.Rotation(0.3, 4, 'X')  # crown
+    f = frame((x + 0.95, y - 0.8, 0.13), 0.5) @ Matrix.Rotation(0.3, 4, 'X')  # crown
     b.torus((0, 0, 0), 0.15, 0.018, m["gold"], frame=f, segments=36, ring=7)
     for i in range(8):
         a = i * PI / 4
@@ -155,7 +156,7 @@ def wheel(coll, m):
     for i in range(8):
         a = i * PI / 4
         d = Vector((math.cos(a), math.sin(a), 0))
-        g = f @ d.to_track_quat('Z', 'Y').to_matrix().to_4x4()
+        g = f @ look(d)
         b.lathe((0, 0, 0), [(0.03, 0.12), (0.045, 0.2), (0.026, 0.27), (0.04, 0.36), (0.026, 0.45), (0.042, 0.53), (0.036, 0.64), (0.022, 0.67), (0.034, 0.74), (0.036, 0.84), (0.02, 0.9), (0, 0.91)], m["frame"], frame=g, segments=12)
     b.build(coll)
     b = Batch("Shp_DeckLitter")
@@ -183,13 +184,15 @@ def lantern(coll, m):
     b.lathe((x, y, z), [(0.3, 0), (0.3, 0.1), (0.22, 0.14), (0.2, 0.7), (0.28, 0.76), (0.28, 0.84), (0.1, 0.9), (0.08, 1.02), (0.16, 1.1)], m["frame"], segments=8, smooth=False)
     base = z + 1.1
     b.lathe((x, y, base), [(0.1, 0), (0.3, 0.05), (0.33, 0.1), (0.28, 0.14), (0, 0.14)], m["gilt"], segments=6, smooth=False)
+
+    def post(a):  # its foot and its top
+        return Vector((x + math.cos(a) * 0.27, y + math.sin(a) * 0.27, base + 0.12)), Vector((x + math.cos(a) * 0.38, y + math.sin(a) * 0.38, base + 0.88))
     for i in range(6):
         a = i * PI / 3
-        lo, hi = Vector((x + math.cos(a) * 0.27, y + math.sin(a) * 0.27, base + 0.12)), Vector((x + math.cos(a) * 0.38, y + math.sin(a) * 0.38, base + 0.88))
+        lo, hi = post(a)
         b.rod(lo, hi, 0.024, m["gilt"], segments=8)
         b.sphere(hi + Vector((0, 0, 0.12)), (0.04, 0.04, 0.07), m["gilt"], segments=10)
-        a2 = a + PI / 3
-        lo2, hi2 = Vector((x + math.cos(a2) * 0.27, y + math.sin(a2) * 0.27, base + 0.12)), Vector((x + math.cos(a2) * 0.38, y + math.sin(a2) * 0.38, base + 0.88))
+        lo2, hi2 = post(a + PI / 3)
         b.rod(lo.lerp(hi, 0.5), lo2.lerp(hi2, 0.5), 0.012, m["gilt"], segments=6)
     b.lathe((x, y, base + 0.88), [(0.42, 0), (0.44, 0.05), (0.36, 0.1), (0.28, 0.24), (0.12, 0.34), (0.1, 0.42), (0.15, 0.47), (0.05, 0.56), (0.03, 0.72), (0, 0.76)], m["gilt"], segments=6, smooth=False)
     b.lathe((x, y, base + 0.14), [(0.1, 0), (0.12, 0.1), (0.13, 0.3), (0.08, 0.45), (0.0, 0.55)], m["lamp"], segments=18)

@@ -3,9 +3,9 @@ import math
 
 from mathutils import Matrix, Vector, noise
 
-from common import FACADE, PI, QUAY_X0, SEA, rng
+from common import FACADE, PI, QUAY_X0, rng
 from loci_build import Batch, Foliage, collider, point_light
-from loci_build.batch import smooth
+from loci_build.batch import frame, smooth
 
 GREEN, OLIVE, CYPRESS = (0.09, 0.16, 0.035), (0.17, 0.21, 0.1), (0.03, 0.07, 0.025)
 MAGENTA, VINE = (0.62, 0.035, 0.2), (0.07, 0.17, 0.03)
@@ -28,10 +28,10 @@ def terrain(coll, m):
         x, y = x0 + (x1 - x0) * u, y0 + (y1 - y0) * v
         return x, y, height(x, y)
     b.grid(surface, 92, 56, m["hill"], uv=lambda u, v: (x0 + (x1 - x0) * u, y0 + (y1 - y0) * v), tint=(1, 1, 1))
-    b.build(coll, nocollide=True, recalc=False)
+    b.build(coll, nocollide=True, recalc=False, far=True)
 
 
-def window(b, m, x, y, z, w, h, shutter, balcony=False, arched=False):
+def window(b, m, x, y, z, w, h, shutter, balcony=False):
     """A window in a wall facing +y, shutters folded back."""
     b.box((x, y + 0.012, z), (w + 0.24, 0.05, h + 0.24), m["edge"])
     b.box((x, y + 0.03, z), (w, 0.05, h), m["pane"])
@@ -66,7 +66,7 @@ def window(b, m, x, y, z, w, h, shutter, balcony=False, arched=False):
                 b.rod((x + s * half, y + i * 0.15, zb + 0.05), (x + s * half, y + i * 0.15, zb + 0.92), 0.008, m["black"], segments=5)
 
 
-def door(b, m, x, y, z, w, h, mat, step=True):
+def door(b, m, x, y, z, w, h, mat):
     for s in (-1, 1):
         b.box((x + s * (w / 2 + 0.12), y + 0.04, z + h / 2), (0.24, 0.16, h), m["edge"])
     b.box((x, y + 0.05, z + h + 0.13), (w + 0.62, 0.2, 0.26), m["edge"])
@@ -76,11 +76,10 @@ def door(b, m, x, y, z, w, h, mat, step=True):
             b.box((x + s * w / 4, y + 0.055, z + h * zz), (w / 2 - 0.16, 0.03, h * hh), m[mat])
         b.sphere((x + s * 0.08, y + 0.09, z + h * 0.47), (0.03, 0.03, 0.03), m["brass"], segments=10)
     b.box((x, y + 0.055, z + h / 2), (0.03, 0.03, h), m["dark"])
-    if step:
-        b.box((x, y + 0.24, z + 0.06), (w + 0.5, 0.5, 0.12), m["edge"])
+    b.box((x, y + 0.24, z + 0.06), (w + 0.5, 0.5, 0.12), m["edge"])
 
 
-def roof(b, m, x0, x1, y0, y1, z, rise, near):
+def roof(b, m, x0, x1, y0, y1, z, rise):
     """A gable with its ridge along x, tiles and a row of tile ends at the eaves."""
     mid, over = (y0 + y1) / 2, 0.42
     for s, edge in ((1, y1 + over), (-1, y0 - over)):
@@ -93,12 +92,10 @@ def roof(b, m, x0, x1, y0, y1, z, rise, near):
     slant = math.atan2(rise, y1 - mid)
     eave = z - rise * over / (y1 - mid)
     b.box(((x0 + x1) / 2, y1 + over / 2, eave + 0.02), (x1 - x0 + 0.26, over + 0.1, 0.07), m["timber"], rot=(-slant, 0, 0))
-    if near:
-        n = int((x1 - x0 + 0.3) / 0.2)
-        for i in range(n):  # tile ends
-            xx = x0 - 0.05 + i * 0.2
-            b.cyl((xx, y1 + over - 0.05, eave + 0.07), 0.085, 0.075, 0.4, m["tile"], rot=(PI / 2 - slant, 0, 0), segments=10)
-            b.cyl((xx, mid, z + rise + 0.03), 0.1, 0.1, 0.24, m["tile"], rot=(0, PI / 2, 0), segments=10)
+    for i in range(int((x1 - x0 + 0.3) / 0.2)):  # tile ends
+        xx = x0 - 0.05 + i * 0.2
+        b.cyl((xx, y1 + over - 0.05, eave + 0.07), 0.085, 0.075, 0.4, m["tile"], rot=(PI / 2 - slant, 0, 0), segments=10)
+        b.cyl((xx, mid, z + rise + 0.03), 0.1, 0.1, 0.24, m["tile"], rot=(0, PI / 2, 0), segments=10)
     for x in (x0 + 0.01, x1 - 0.01):  # gable walls
         out = -1 if x < (x0 + x1) / 2 else 1
         tri = [(x, y0, z - 0.02), (x, y1, z - 0.02), (x, mid, z + rise - 0.03)]
@@ -124,6 +121,21 @@ ROW = [
 ]
 
 
+def window_xs(x0, x1):
+    count = 3 if x1 - x0 > 5.4 else 2
+    return [x0 + (x1 - x0) * (k + 0.5) / count for k in range(count)]
+
+
+def balcony_x(x0, x1):
+    """The middle window of three, the first of two."""
+    return window_xs(x0, x1)[-2]
+
+
+def balconies():
+    """Where the row's balconies are, for what stands on them."""
+    return [balcony_x(x0, x1) for x0, x1, *_, balcony in ROW if balcony]
+
+
 def houses(coll, m):
     for i, (x0, x1, h, wall, shutter, d, dx, balcony) in enumerate(ROW):
         b = Batch(f"Hbr_House_{i}")
@@ -136,17 +148,15 @@ def houses(coll, m):
                 b.box((x + (0.05 if k % 2 else 0) * (1 if x < mid else -1), y1 + 0.02, 0.86 + k * 0.42), (0.3 + 0.1 * (k % 2), 0.1, 0.38), m["edge"])
         b.box((mid, y1 + 0.05, h - 0.12), (w, 0.16, 0.18), m["edge"])
         b.box((mid, y1 + 0.03, 3.1), (w, 0.09, 0.12), m["edge"])
-        count = 3 if w > 5.4 else 2
-        for k in range(count):
-            x = x0 + w * (k + 0.5) / count
-            window(b, m, x, y1, 4.35, 0.9, 1.5 if h > 6 else 1.3, shutter, balcony=balcony and k == (1 if count == 3 else 0))
+        for x in window_xs(x0, x1):
+            window(b, m, x, y1, 4.35, 0.9, 1.5 if h > 6 else 1.3, shutter, balcony=balcony and x == balcony_x(x0, x1))
             if h > 7.3:
                 window(b, m, x, y1, 6.3, 0.75, 0.95, shutter)
             if d and abs(x - dx) > 1.5 and i != 3:
                 window(b, m, x, y1, 1.75, 0.85, 1.25, shutter)
         if d:
             door(b, m, dx, y1, 0, 1.15, 2.2, d)
-        roof(b, m, x0, x1, y0, y1, h, 1.5, True)
+        roof(b, m, x0, x1, y0, y1, h, 1.5)
         chimney(b, m, x0 + w * 0.3, y0 + 2.2, h + 0.7)
         b.build(coll)
 
@@ -186,7 +196,7 @@ def gate(coll, m):
         faces += [(k, k + 1, k + 2, k + 3), (k + 7, k + 6, k + 5, k + 4), (k, k + 3, k + 7, k + 4)]
         am = (a0 + a1) / 2
         b.box((x + thick / 2 + 0.04, cy + math.cos(am) * (r + 0.2), spring + math.sin(am) * (r + 0.2)), (0.14, PI * (r + 0.2) / n - 0.012, 0.44), m["edge"], rot=(am - PI / 2, 0, 0))
-    walls._keep(walls._add(pts, faces, f, m["wall"], False, tint=(1, 1, 1)))
+    walls._add(pts, faces, f, m["wall"], False, tint=(1, 1, 1), keep=True)
     for a, c in ((y0, cy - r), (cy + r, y1)):
         walls.box((x, (a + c) / 2, spring / 2 - 1.0), (thick, c - a, spring + 2.0), m["wall"], tint=(1, 1, 1))
     for a, c in ((y0, cy - 2.2), (cy + 2.2, y1)):
@@ -230,7 +240,7 @@ def gate(coll, m):
 def far_house(b, m, x, y, yaw, w, d, h, wall, shutter):
     z = min(height(x + dx, y + dy) for dx in (-w / 2, w / 2) for dy in (-d / 2, d / 2)) - 0.4
     top = max(height(x, y), z + 0.4) + h
-    f = Matrix.Translation((x, y, 0)) @ Matrix.Rotation(yaw, 4, 'Z')
+    f = frame((x, y, 0), yaw)
     b.box((0, 0, (z + top) / 2), (w, d, top - z), m[wall], frame=f, tint=(1, 1, 1))
     for row in range(max(1, int(h / 2.7))):
         for k in range(max(1, int(w / 2.0))):
@@ -248,7 +258,6 @@ def far_house(b, m, x, y, yaw, w, d, h, wall, shutter):
     for s in (-1, 1):
         tri = [(s * w / 2, -d / 2, top - 0.05), (s * w / 2, d / 2, top - 0.05), (s * w / 2, 0, top + rise - 0.05)]
         b._add(tri, [(0, 1, 2) if s > 0 else (2, 1, 0)], f, m[wall], False)
-    return top
 
 
 def hill_town(coll, m):
@@ -280,7 +289,7 @@ def hill_town(coll, m):
     for sx, sy in ((0, 1), (1, 0), (-1, 0)):
         b.box((tx + sx * 1.24, ty + sy * 1.24, z + 9.9), (0.9 if sy else 0.06, 0.9 if sx else 0.06, 1.9), m["dark"])
     b.lathe((tx, ty, z + 11.6), [(1.75, 0), (0.02, 2.4)], m["roof"], rot=(0, 0, PI / 4), segments=4, smooth=False)
-    b.disc((tx, ty + 1.27, z + 6.4), 0.62, m["white"], rot=(-PI / 2, 0, PI))
+    b.disc((tx, ty + 1.27, z + 6.4), 0.62, m["white"], rot=(PI / 2, 0, PI))
     b.build(coll, nocollide=True)
     return placed
 
@@ -341,6 +350,3 @@ def build(coll, m):
     washing(coll, m)
     gate(coll, m)
     return hill_town(coll, m)
-
-
-__all__ = ["SEA", "build", "plant"]

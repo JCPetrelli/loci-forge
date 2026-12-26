@@ -2,7 +2,7 @@
 // leads to another palace, and where you arrive here when you come back
 // through it (and optionally "reach": how close you must stand, in metres). The page is reloaded as ?palace=<to>&from=<here>.
 
-const REACH = 2.4; // metres, across the floor, from the locus
+export const REACH = 2.4; // metres, across the floor, from the locus
 const ABOVE = 3.6; // how far the number may float above your feet
 
 export class Portals {

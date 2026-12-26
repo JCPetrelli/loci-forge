@@ -299,7 +299,7 @@ export class Materials {
       const mat = patch(new THREE.MeshStandardMaterial({
         color: tint, roughness: spec.rough ?? 0.05, metalness: 0, transparent: true, opacity: spec.opacity ?? 0.15,
         depthWrite: false, side: THREE.DoubleSide,
-      }), { uMacro: { value: 0 } }, { LOCI_GLASS: 1, ...this.box() });
+      }), { uMacro: { value: 0 } }, { LOCI_GLASS: 1, ...this.sceneDefines() });
       this.all.push(mat);
       return mat;
     }
@@ -319,7 +319,7 @@ export class Materials {
       mat.emissive.setRGB(...spec.emission, THREE.LinearSRGBColorSpace);
       mat.emissiveIntensity = spec.strength ?? 1;
     }
-    const defines = { ...this.box() };
+    const defines = { ...this.sceneDefines() };
     const uniforms = { uMacro: { value: spec.macro ?? 0.15 } };
     if (spec.roughOnly) defines.LOCI_ROUGH_ONLY = 1;
     else if (spec.asset && spec.metal === undefined && spec.maps?.includes('r')) defines.LOCI_METALMAP = 1;
@@ -346,7 +346,8 @@ export class Materials {
     return patch(mat, uniforms, defines);
   }
 
-  box() {
+  // Shader switches that hold for the whole palace.
+  sceneDefines() {
     const scene = this.info.scene ?? {};
     return { ...(scene.probe?.box && { LOCI_BOX: 1 }), ...(scene.live?.caustics && { LOCI_CAUSTIC: 1 }) };
   }

@@ -612,7 +612,7 @@ body[data-palace="harbour"] {
   --line-strong: rgba(120, 196, 210, 0.52);
 }
 
-/* The Sunken Ship: treasure gold over deep teal. */
+/* The Sunken Ship: sea-green light, treasure gold lines. */
 body[data-palace="ship"] {
   --accent: #6fe0cf;
   --accent-soft: rgba(111, 224, 207, 0.12);
@@ -700,7 +700,7 @@ body[data-palace="ship"] {
 body.reduce-motion *, body.reduce-motion *::before, body.reduce-motion *::after { animation-duration: 0.01ms !important; animation-delay: 0ms !important; transition-duration: 0.01ms !important; }
 
 /* Short windows (small laptops): a tighter menu, so the palace list is on screen. */
-@media (max-height: 740px) {
+@media (max-height: 740px) and (min-width: 641px) {
   .title { padding-top: 26px; padding-bottom: 20px; }
   h1 { font-size: clamp(40px, 6vw, 52px); margin-bottom: 8px; }
   .lede { font-size: 17px; margin-bottom: 16px; }

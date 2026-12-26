@@ -5,9 +5,14 @@ import math
 from mathutils import Matrix, Vector
 
 import boats
-from common import FACADE, HEAD, HEAD_R, MOLE_X0, MOLE_X1, MOLE_Y1, PI, QUAY_X0, QUAY_X1, QUAY_Y0, SEA, STEPS, STEP_Y, UPPER, rng
+from common import FACADE, HEAD, HEAD_R, MOLE_X0, MOLE_X1, MOLE_Y1, PI, QUAY_X0, QUAY_X1, SEA, STEP_RUN, STEP_Y, STEPS, UPPER, WALK_X0, WALK_X1, rng
 from loci_build import Batch, Foliage, collider, models, point_light
 from loci_build.batch import frame
+from town import balconies
+
+
+CORK = [(0.02, -0.045), (0.042, -0.03), (0.042, 0.03), (0.02, 0.045)]
+POTS = [(-3.55, -6.3, 0.42), (-9.9, -6.35, 0.36), (4.0, -6.3, 0.4), (11.0, -6.3, 0.46), (0.45, -6.35, 0.38)]  # x, y, height
 
 
 def ground(coll, m):
@@ -15,10 +20,10 @@ def ground(coll, m):
     y1 = -0.42
     b.grid(lambda u, v: (QUAY_X0 + (MOLE_X0 - QUAY_X0) * u, FACADE + (y1 - FACADE) * v, 0), 1, 1, m["paving"], uv=lambda u, v: (u * 26, v * 6.3), tint=(1, 1, 1))
     y2 = STEP_Y
-    x0, x1 = MOLE_X0 + 0.42, MOLE_X1 - 0.55
+    x0, x1 = WALK_X0, WALK_X1
     b.grid(lambda u, v: (MOLE_X0 + (x1 - MOLE_X0) * u, FACADE + (y1 - FACADE) * v, 0), 1, 1, m["paving"], uv=lambda u, v: (26 + u * 5.45, v * 6.3), tint=(1, 1, 1))
     b.grid(lambda u, v: (x0 + (x1 - x0) * u, y1 + (y2 - y1) * v, 0), 1, 1, m["paving"], uv=lambda u, v: (26.42 + u * 5.03, 6.3 + v * 6.0), tint=(1, 1, 1))
-    top = STEP_Y + STEPS * 0.32
+    top = STEP_Y + STEPS * STEP_RUN
     b.grid(lambda u, v: (x0 + (x1 - x0) * u, top + (MOLE_Y1 - top) * v, UPPER), 1, 1, m["paving"], uv=lambda u, v: (u * 5.03, v * 9), tint=(1, 1, 1))
     n = 40  # the round head
     ring = [(HEAD[0] + math.cos(2 * PI * i / n) * (HEAD_R - 0.4), HEAD[1] + math.sin(2 * PI * i / n) * (HEAD_R - 0.4), UPPER + 0.004) for i in range(n)]
@@ -76,7 +81,7 @@ def ground(coll, m):
     b.build(coll, nocollide=True)
     b = Batch("Hbr_Seabed")
     b.grid(lambda u, v: (-32 + 62 * u, -9 + 52 * v, -3.3 - 0.9 * v + 0.2 * math.sin(u * 17 + v * 9)), 16, 14, m["seabed"], uv=lambda u, v: (u * 62, v * 52), tint=(1, 1, 1))
-    b.build(coll, nocollide=True, recalc=False)
+    b.build(coll, nocollide=True, recalc=False, far=True)
 
 
 def edges(coll):
@@ -94,7 +99,7 @@ def edges(coll):
         collider(coll, "Hbr_RailHead", (HEAD[0] + math.cos(a) * (HEAD_R - 0.05), HEAD[1] + math.sin(a) * (HEAD_R - 0.05), 2.4), (0.55, 0.55, 3.6))
 
 
-def fish(b, f, length, mat, belly):
+def fish(b, f, length, mat, eye):
     """A fish along local x, head at +x, lying on its side."""
     s = f @ Matrix.Diagonal((length, length, length * 0.42, 1))
 
@@ -107,7 +112,7 @@ def fish(b, f, length, mat, belly):
         b._add([(-0.47, 0, 0), (-0.66, y * 0.15, 0.03), (-0.58, 0, 0)], [(0, 1, 2)], s, mat, False)
         b._add([(-0.47, 0, 0.01), (-0.58, 0, 0.01), (-0.66, y * 0.15, 0.04)], [(0, 1, 2)], s, mat, False)
     b.prism([(0.1, 0.1), (-0.05, 0.24), (-0.2, 0.11)], 0.02, mat, frame=s)
-    b.sphere((0.36, 0.03, 0.12), (0.022, 0.022, 0.03), belly, frame=s, segments=8)
+    b.sphere((0.36, 0.03, 0.12), (0.022, 0.022, 0.03), eye, frame=s, segments=8)
 
 
 def lobster(b, f, m, s=1.0):
@@ -284,7 +289,7 @@ def pot(b, m, f, net):
         for way in (-1, 1):
             pts = []
             for k in range(11):
-                t = i / 9 - 0.2 + way * 0.32 * k / 10 + (0.0 if way > 0 else 0.0)
+                t = i / 9 - 0.2 + way * 0.32 * k / 10
                 if 0 <= t <= 1:
                     pts.append(skin(t, PI * k / 10))
             if len(pts) > 2:
@@ -336,7 +341,7 @@ def lemon_tree(coll, m, light, solid, scale):
     f = Foliage("Hbr_LemonLeaves", seed=12)
     c = Vector((x, y, 2.25))
     leaf = (0.07, 0.2, 0.035)
-    f.add("blob", c - Vector((0, 0, 0.0)), (0, 0, 1), 1.05, (0.025, 0.05, 0.012), sway=0, vary=0)
+    f.add("blob", c, (0, 0, 1), 1.05, (0.025, 0.05, 0.012), sway=0, vary=0)
     fruit = []
     for i in range(9):
         a, e = i * 2.4, rng.uniform(-0.2, 1.0)
@@ -392,7 +397,7 @@ def net_rack(coll, m):
             n.tube([drape(i / 30, v, side, w0, w1, drop) for i in range(31)], 0.011, m["rope"], segments=5)
         for i in range(int((w1 - w0) / 0.2)):
             p = drape((i + 0.5) * 0.2 / (w1 - w0), 1.0, side, w0, w1, drop)
-            n.lathe(p, [(0.02, -0.045), (0.042, -0.03), (0.042, 0.03), (0.02, 0.045)], m["cork"], rot=(0, PI / 2, rng.uniform(-0.3, 0.3)), segments=12)
+            n.lathe(p, CORK, m["cork"], rot=(0, PI / 2, rng.uniform(-0.3, 0.3)), segments=12)
 
     def heap(u, v):  # the rest in a pile
         a = 2 * PI * u
@@ -402,7 +407,7 @@ def net_rack(coll, m):
     for i in range(11):
         a, r = rng.uniform(0, 6.28), rng.uniform(0.1, 0.5)
         p = heap(a / (2 * PI), r / 0.55)
-        n.lathe((p[0], p[1], p[2] + 0.03), [(0.02, -0.045), (0.042, -0.03), (0.042, 0.03), (0.02, 0.045)], m["cork"], rot=(PI / 2, rng.uniform(-0.4, 0.4), a), segments=12)
+        n.lathe((p[0], p[1], p[2] + 0.03), CORK, m["cork"], rot=(PI / 2, rng.uniform(-0.4, 0.4), a), segments=12)
     for i in range(7):
         a = i * 0.9
         n.tube([(x + 0.95 + math.cos(a + k * 0.5) * (0.62 - 0.05 * i) * 1.2, y + 0.95 + math.sin(a + k * 0.5) * (0.5 - 0.04 * i), heap(((a + k * 0.5) / (2 * PI)) % 1, min(1, (0.62 - 0.05 * i) / 0.62))[2] + 0.02) for k in range(9)], 0.012, m["rope"], segments=5)
@@ -454,7 +459,7 @@ def crane(coll, m):
     b.rod((x, y, 5.0), tip - d * 0.3, 0.018, m["rope"], segments=6)
     b.lathe((x, y, 5.0), [(0.26, 0), (0.24, 0.05), (0.02, 0.3)], m["roof"], rot=(0, 0, PI / 4), segments=4, smooth=False)
     b.cyl(tip, 0.16, 0.16, 0.07, m["iron"], rot=(0, PI / 2, 0), segments=22)
-    b.rod((c.x + 0.0, y + 0.3, c.z + 0.14), tip + Vector((0, -0.1, 0.13)), 0.014, m["rope"], segments=6)
+    b.rod((c.x, y + 0.3, c.z + 0.14), tip + Vector((0, -0.1, 0.13)), 0.014, m["rope"], segments=6)
     hook = Vector((tip.x, tip.y + 0.16, 2.35))
     b.rod((tip.x, tip.y + 0.16, tip.z), hook, 0.014, m["rope"], segments=6)
     b.sphere(hook, (0.07, 0.05, 0.1), m["iron"], segments=12)
@@ -474,7 +479,7 @@ def rowing_boat(coll, m):
     """8: a rowing boat upside down on trestles, half painted."""
     x, y = 8.3, -5.15
     b = Batch("Hbr_RowingBoat")
-    f = Matrix.Translation((x, y, 1.42)) @ Matrix.Rotation(PI + 0.06, 4, 'Z') @ Matrix.Rotation(PI, 4, 'X')
+    f = frame((x, y, 1.42), PI + 0.06) @ Matrix.Rotation(PI, 4, 'X')
     boats.hull(b, f, 3.5, 1.35, 0.52, [m["red"], m["red"], m["red"], m["white"], m["white"], m["turquoise"]], m["wood"], m["oak"], m["oak"])
     for dx in (-0.95, 0.9):
         b.box((x + dx, y, 0.84), (0.1, 1.5, 0.09), m["wood"])
@@ -491,13 +496,22 @@ def rowing_boat(coll, m):
     b.build(coll)
 
 
+def bollard(b, m, x, y, z):
+    b.lathe((x, y, z), [(0.2, 0), (0.2, 0.05), (0.125, 0.09), (0.115, 0.32), (0.19, 0.4), (0.19, 0.46), (0.1, 0.52), (0.001, 0.53)], m["black"], segments=24)
+
+
+def mooring(b, m, x, y, z):
+    """Three turns of rope round a bollard."""
+    for i in range(3):
+        b.torus((x, y, z + 0.15 + i * 0.045), 0.145, 0.02, m["rope"], segments=22, ring=6)
+
+
 def dressing(coll, m):
     b = Batch("Hbr_QuayDressing")
     for x in (-14.2, -10.4, -5.0, 0.4, 3.0, 7.6):  # bollards
-        b.lathe((x, -0.48, 0), [(0.2, 0), (0.2, 0.05), (0.125, 0.09), (0.115, 0.32), (0.19, 0.4), (0.19, 0.46), (0.1, 0.52), (0.001, 0.53)], m["black"], segments=24)
+        bollard(b, m, x, -0.48, 0)
     for x, target in ((-10.4, (-10.6, 1.9)), (0.4, (0.2, 1.6))):  # mooring lines
-        for i in range(3):
-            b.torus((x, -0.48, 0.15 + i * 0.045), 0.145, 0.02, m["rope"], segments=22, ring=6)
+        mooring(b, m, x, -0.48, 0)
         b.tube([(x, -0.33, 0.2), (x, 0.05, 0.06), ((x + target[0]) / 2, (target[1]) / 2 + 0.2, -0.62), (*target, -0.38)], 0.016, m["rope"], segments=6)
     for i in range(4):
         for x in (-15.0, 6.6):
@@ -514,14 +528,14 @@ def dressing(coll, m):
             b.rod(p + Vector((math.cos(a) * 0.092, math.sin(a) * 0.092, 0.02)), p + Vector((math.cos(a) * 0.136, math.sin(a) * 0.136, 0.35)), 0.009, m["black"], segments=5)
         point_light(coll, f"Hbr_WallLamp_{x}", (x, FACADE + 0.75, z), 26, (1.0, 0.66, 0.34), radius=0.12)
     b.build(coll)
-    for i, (x, y, h) in enumerate(((-3.55, -6.3, 0.42), (-9.9, -6.35, 0.36), (4.0, -6.3, 0.4), (11.0, -6.3, 0.46), (-0.3 + 0.75, -6.35, 0.38))):
+    for i, (x, y, h) in enumerate(POTS):
         models.place(coll, f"Hbr_ClayPot_{i}", "planter_pot_clay", (x, y, 0), i * 1.3, height=h, tris=900)
 
 
 def pot_plants(coll, light, solid, scale):
     f = Foliage("Hbr_Geraniums", seed=3)
-    spots = [(-3.55, -6.3, 0.42), (-9.9, -6.35, 0.36), (4.0, -6.3, 0.4), (11.0, -6.3, 0.46), (0.45, -6.35, 0.38)]
-    for x in (-12.45, -2.1 - 1.05, 8.4):  # boxes on the balconies
+    spots = list(POTS)
+    for x in balconies():
         spots += [(x + dx, FACADE + 0.75, 3.55) for dx in (-0.6, 0, 0.6)]
     for x, y, z in spots:
         for _ in range(120):

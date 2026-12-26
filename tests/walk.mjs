@@ -3,6 +3,7 @@
 // door with E, checking that the next palace opens at the right spot.
 //   node tests/walk.mjs [palace ...]
 import { chosen, ready, withBrowser } from './lib.mjs';
+import { REACH } from '../web/src/portals.js';
 
 let failed = 0;
 const fail = (m) => { failed++; console.log(`  FAIL ${m}`); };
@@ -58,6 +59,10 @@ for (const palace of await chosen(process.argv.slice(2))) await withBrowser(8795
   else console.log(`  ok   ${palace}: walked all ${info.loci.length} loci`);
 
   for (const p of info.portals) {
+    // Whoever comes through a door should be able to turn round and go back.
+    const door = info.loci[p.locus - 1].at;
+    const off = Math.hypot(door[0] - p.arrive[0], door[1] - p.arrive[1]);
+    if (off >= (p.reach ?? REACH)) { fail(`${palace} -> ${p.to}: you arrive ${off.toFixed(1)} m from the door, out of its reach`); continue; }
     await page.goto(`${url}?palace=${palace}`);
     await ready(page);
     await page.locator('[data-mode="walk"]').click();

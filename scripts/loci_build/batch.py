@@ -48,7 +48,8 @@ def curve(points, steps=6):
     return out + [p[-2]]
 
 
-def _look(axis):
+def look(axis):
+    """Rotation that turns local Z towards `axis`."""
     return Vector(axis).to_track_quat('Z', 'Y').to_matrix().to_4x4()
 
 
@@ -65,7 +66,7 @@ class Batch:
         self.tint = self.bm.loops.layers.float_color.new(TINT)
         self.chart = self.bm.faces.layers.int.new(CHART)
         self.rng = random.Random(seed if seed is not None else name)
-        self.kept = []  # (face, normal): cards whose side must survive build()'s recalculation
+        self.kept = set()  # faces that already look the right way: build() leaves them alone
 
     # -- shared plumbing --------------------------------------------------------
 
@@ -107,10 +108,11 @@ class Batch:
             for l, q in zip(f.loops, p):
                 l[self.uv].uv = (q[a] + ou, q[b] + ov)
 
-    def _add(self, points, faces, m, mat, smooth, uvs=None, tint=None, chart=True):
+    def _add(self, points, faces, m, mat, smooth, uvs=None, tint=None, chart=True, keep=False):
         """Raw mesh from local points; `uvs` per face corner, or box-projected.
         chart: the given uvs lay the part out flat without overlaps, so the
-        exporter can use the same layout for the lightmap."""
+        exporter can use the same layout for the lightmap. keep: the winding is
+        right as given, build() must not guess it."""
         verts = [self.bm.verts.new(m @ Vector(p)) for p in points]
         made = []
         for i, idx in enumerate(faces):
@@ -127,6 +129,8 @@ class Batch:
             up = max(range(3), key=lambda i: abs(m.col[i].z)) if self.courses else None
             self._box_uv(made, {v: Vector(p) for v, p in zip(verts, points)}, up, m)
         self._finish(made, mat, smooth, tint)
+        if keep:
+            self.kept.update(made)
         return made
 
     # -- primitives ---------------------------------------------------------------
@@ -229,7 +233,7 @@ class Batch:
         """Cylinder from `start` to `end` (radius `top` at the end)."""
         start, end = Vector(start), Vector(end)
         axis = end - start
-        self.cyl((start + end) / 2, radius, radius if top is None else top, axis.length, mat, rot=_look(axis),
+        self.cyl((start + end) / 2, radius, radius if top is None else top, axis.length, mat, rot=look(axis),
                  frame=frame, segments=segments, tint=tint)
 
     def tube(self, points, radii, mat, frame=None, segments=10, tint=None, cap=True):
@@ -304,11 +308,6 @@ class Batch:
         tmp.free()
         self._add(pts, faces, self._matrix(center, rot, frame), mat, True, tint=tint)
 
-    def _keep(self, faces):
-        for f in faces:
-            f.normal_update()
-            self.kept.append((f, f.normal.copy()))
-
     def grid(self, fn, nu, nv, mat, smooth=True, tint=None, uv=None, frame=None, keep=False):
         """Surface from fn(u, v) -> point, u and v in 0..1. UVs follow arc
         length unless `uv(u, v)` gives them. Used for terrain, cloth, roofs.
@@ -333,9 +332,7 @@ class Batch:
             for i in range(nu):
                 faces.append((j * w + i, j * w + i + 1, (j + 1) * w + i + 1, (j + 1) * w + i))
                 uvs.append((at(i, j), at(i + 1, j), at(i + 1, j + 1), at(i, j + 1)))
-        made = self._add(pts, faces, m, mat, smooth, uvs, tint, chart=uv is None)
-        if keep:
-            self._keep(made)
+        self._add(pts, faces, m, mat, smooth, uvs, tint, chart=uv is None, keep=keep)
 
     def sheet(self, fn, nu, nv, mat, thick=0.012, frame=None, tint=(1, 1, 1)):
         """Cloth from fn(u, v), seen from both sides: two skins, each facing away
@@ -358,15 +355,15 @@ class Batch:
         """An image on a flat card: width along local x, height along local y,
         seen from local +Z."""
         x, y = size[0] / 2, size[1] / 2
-        self._keep(self._add([(-x, -y, 0), (x, -y, 0), (x, y, 0), (-x, y, 0)], [(0, 1, 2, 3)], self._matrix(center, rot, frame),
-                             mat, False, [((0, 0), (1, 0), (1, 1), (0, 1))]))
+        self._add([(-x, -y, 0), (x, -y, 0), (x, y, 0), (-x, y, 0)], [(0, 1, 2, 3)], self._matrix(center, rot, frame),
+                  mat, False, [((0, 0), (1, 0), (1, 1), (0, 1))], keep=True)
 
     def disc(self, center, radius, mat, rot=(0, 0, 0)):
         """A round image seen from local +Z: a dial."""
         segments = 48
         ring = [(math.cos(2 * math.pi * i / segments), math.sin(2 * math.pi * i / segments)) for i in range(segments)]
-        self._keep(self._add([(x * radius, y * radius, 0) for x, y in ring] + [(0, 0, 0)], [(segments, i, (i + 1) % segments) for i in range(segments)], self._matrix(center, rot, None), mat, False,
-                  [[(0.5, 0.5)] + [(0.5 + ring[k % segments][0] / 2, 0.5 + ring[k % segments][1] / 2) for k in (i, i + 1)] for i in range(segments)]))
+        self._add([(x * radius, y * radius, 0) for x, y in ring] + [(0, 0, 0)], [(segments, i, (i + 1) % segments) for i in range(segments)], self._matrix(center, rot, None), mat, False,
+                  [[(0.5, 0.5)] + [(0.5 + ring[k % segments][0] / 2, 0.5 + ring[k % segments][1] / 2) for k in (i, i + 1)] for i in range(segments)], keep=True)
 
     def pillow(self, center, size, mat, yaw=0.0, nu=10, nv=6, seed=0.0):
         """Snow lying on something: a soft-edged cushion size = (x, y, thickness)."""
@@ -382,12 +379,11 @@ class Batch:
 
     # -- output ---------------------------------------------------------------------
 
-    def build(self, collection, bevel=0.0, nocollide=False, recalc=True):
+    def build(self, collection, bevel=0.0, nocollide=False, recalc=True, far=False):
+        """Make the object. far: scenery nobody gets near, which gets by with a
+        quarter of the lightmap resolution."""
         if recalc:
-            bmesh.ops.recalc_face_normals(self.bm, faces=self.bm.faces)
-            for f, normal in self.kept:
-                if f.normal.dot(normal) < 0:
-                    f.normal_flip()
+            bmesh.ops.recalc_face_normals(self.bm, faces=[f for f in self.bm.faces if f not in self.kept])
         mesh = bpy.data.meshes.new(self.name)
         self.bm.to_mesh(mesh)
         self.bm.free()
@@ -403,4 +399,6 @@ class Batch:
             mod.harden_normals = True
         if nocollide:
             obj["loci_nocollide"] = True
+        if far:
+            obj["loci_far"] = True
         return obj

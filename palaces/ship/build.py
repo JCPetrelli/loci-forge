@@ -33,7 +33,7 @@ import north  # noqa: E402
 import seabed  # noqa: E402
 import south  # noqa: E402
 from common import SKY, SKY_STRENGTH, SUN, SUN_AZIMUTH, SUN_COLOUR, SUN_ELEVATION, materials  # noqa: E402
-from loci_build import Light, blendfile, occluders  # noqa: E402
+from loci_build import Light, blendfile, solids  # noqa: E402
 from loci_walker import geometry  # noqa: E402
 
 OUTPUT = os.path.join(REPO, "ship.blend")
@@ -48,7 +48,7 @@ def web_scene(sun):
         "background": haze,
         "fog": {"range": [2, 40], "colour": haze},
         "foliageRange": RANGE,
-        "sky": {"zenith": [0.12, 0.62, 0.66], "horizon": haze, "glow": [0.25, 0.75, 0.7], "sun": list(sun), "disk": [1.2, 2.6, 2.4], "diskSize": 0.985,
+        "sky": {"zenith": [0.12, 0.62, 0.66], "horizon": haze, "glow": [0.25, 0.75, 0.7], "sun": list(sun), "disk": [1.2, 2.6, 2.4], "diskSize": 5.0,
                 "clouds": 0, "cloudColour": [0, 0, 0], "stars": 0, "hills": 0, "hillNear": haze, "hillFar": haze, "snowLine": 0},
         "probe": {"at": [3.0, -7.0, 1.7], "ref": 1.0, "strength": 1.0},
         "grade": {"bloom": 0.42, "threshold": 1.3, "radius": 0.85, "vignette": 0.36, "lift": [0.0, 0.008, 0.012], "gain": [0.98, 1.02, 1.02], "sat": 1.24, "contrast": 1.13},
@@ -92,7 +92,7 @@ def main():
 
     sun = blendfile.sun_vector(SUN_ELEVATION, SUN_AZIMUTH)
     light = Light(sun, [v * SUN for v in SUN_COLOUR], [v * SKY_STRENGTH for v in SKY], (0.06, 0.2, 0.18))
-    solid = occluders([o for o in coll.all_objects if not o.get("loci_collider") and not o.get("loci_foliage")])
+    solid = solids(coll)
     seabed.kelp(coll, m, light, solid, RANGE)
 
     scene["loci_export"] = {"density": 58, "samples": 48}

@@ -50,6 +50,7 @@ import loci_walker  # noqa: E402
 WEB_SETTINGS = ("walk_speed", "run_multiplier", "jump_speed", "gravity", "mouse_sensitivity",
                 "eye_height", "third_person_distance", "third_person", "lens")
 PALACE_DEFAULTS = {"interior": None, "size": 4096, "density": 60, "samples": 48}
+FAR = 4  # how much coarser the lightmaps of loci_far scenery are
 
 
 def parse_args():
@@ -240,14 +241,16 @@ def main():
     print(f"[export] dropped {gone} hidden faces in {time.time() - t0:.0f}s")
     solids = [o for o in solids if o.data.polygons]
     areas = {o: collect.world_area(o) for o in solids}
-    atlases = atlas.group(areas, palace["size"], palace["density"])
+    # (objects, size): scenery flagged loci_far gets lightmaps of its own, a quarter as fine
+    atlases = [(objs, palace["size"] // k) for k, far in ((1, False), (FAR, True))
+               for objs in atlas.group({o: a for o, a in areas.items() if bool(o.get("loci_far")) == far}, palace["size"] // k, palace["density"] / k)]
     tris = sum(len(p.vertices) - 2 for o in solids for p in o.data.polygons)
     print(f"[export] {len(solids)} objects, {tris} triangles, {sum(areas.values()):.0f} m2, {len(glasses)} glass, "
-          f"{len(materials)} materials, {len(atlases)} lightmaps of {palace['size']}px at {palace['density']:g} px/m")
-    for objs in atlases:
-        total, wide = atlas.unwrap(objs, palace["size"])
+          f"{len(materials)} materials, {len(atlases)} lightmaps of up to {palace['size']}px at {palace['density']:g} px/m")
+    for objs, size in atlases:
+        total, wide = atlas.unwrap(objs, size)
         print(f"[export] atlas: {total} islands, {wide} widened")
-    joined = [gltf.join(objs, f"light{i}") for i, objs in enumerate(atlases)]
+    joined = [gltf.join(objs, f"light{i}") for i, (objs, _) in enumerate(atlases)]
     for obj in joined:
         select = [obj]
         collect.select_only(select)
@@ -257,7 +260,7 @@ def main():
     bpy.context.preferences.edit.use_global_undo = False  # undo steps would keep every bake in memory
     bake.setup_cycles(scene, palace["samples"], use_gpu=not args.cpu)
     bake.prepare_materials(collect.materials_of(joined))
-    lights = [bake_light(obj, i, palace["size"], palace["samples"], out_dir, args.quick) for i, obj in enumerate(joined)]
+    lights = [bake_light(obj, i, size, palace["samples"], out_dir, args.quick) for i, (obj, (_, size)) in enumerate(zip(joined, atlases))]
 
     exported = []
     for i, obj in enumerate(joined):

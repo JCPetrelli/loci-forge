@@ -20,7 +20,7 @@ export class Sound {
 
   // Create the audio graph on the first user gesture.
   wake() {
-    if (this.ctx) { if (this.ctx.state === 'suspended') this.ctx.resume(); return; }
+    if (this.ctx) { if (this.on && this.ctx.state === 'suspended') this.ctx.resume(); return; }
     const AC = window.AudioContext || window.webkitAudioContext;
     if (!AC) return;
     const ctx = this.ctx = new AC();
@@ -47,6 +47,10 @@ export class Sound {
     const t = this.ctx.currentTime;
     this.master.gain.cancelScheduledValues(t);
     this.master.gain.setTargetAtTime(on ? 1.1 * this.volume : 0, t, on ? 1.2 : 0.15);
+    // Muted, the whole graph would go on computing silence: stop it after the fade.
+    clearTimeout(this.rest);
+    if (on) this.ctx.resume();
+    else this.rest = setTimeout(() => this.ctx.suspend(), 1000);
   }
 
   setVolume(v) {
@@ -129,12 +133,8 @@ export class Sound {
   }
 
   windChimes() {
-    const next = () => {
-      if (!this.ctx) return;
-      if (this.on) this.bell(hz(PENTA[Math.floor(Math.random() * 5)] + 12 * Math.floor(Math.random() * 2), 880), 0.025, 3.5);
-      setTimeout(next, 2500 + Math.random() * 7000);
-    };
-    setTimeout(next, 4000);
+    const play = () => this.bell(hz(PENTA[Math.floor(Math.random() * 5)] + 12 * Math.floor(Math.random() * 2), 880), 0.025, 3.5);
+    this.sometimes(2500, 9500, play, 4000);
   }
 
   // Small waves against a wall: filtered noise that swells and draws back.
@@ -153,14 +153,15 @@ export class Sound {
     }
   }
 
-  // Now and then a short sound: `play(context, time)` every `least` to `most` ms.
-  sometimes(least, most, play) {
+  // Now and then a short sound: `play(context, time)` every `least` to `most`
+  // ms, the first after `first`.
+  sometimes(least, most, play, first = least) {
     const next = () => {
       if (!this.ctx) return;
       if (this.on) play(this.ctx, this.ctx.currentTime);
       setTimeout(next, least + Math.random() * (most - least));
     };
-    setTimeout(next, least);
+    setTimeout(next, first);
   }
 
   // A gull or two, a long way off.
@@ -254,28 +255,21 @@ export class Sound {
 
   // Now and then, a train somewhere down the valley.
   farWhistle() {
-    const next = () => {
-      if (!this.ctx) return;
-      if (this.on) {
-        const ctx = this.ctx;
-        const t = ctx.currentTime;
-        for (const f of [392, 466, 587]) {
-          const o = ctx.createOscillator();
-          o.frequency.setValueAtTime(f * 0.97, t);
-          o.frequency.linearRampToValueAtTime(f, t + 0.25);
-          const g = ctx.createGain();
-          g.gain.setValueAtTime(0, t);
-          g.gain.linearRampToValueAtTime(0.006, t + 0.3);
-          g.gain.setValueAtTime(0.006, t + 1.4);
-          g.gain.exponentialRampToValueAtTime(0.0001, t + 2.6);
-          o.connect(g).connect(this.verb);
-          o.start(t);
-          o.stop(t + 2.7);
-        }
+    this.sometimes(45000, 105000, (ctx, t) => {
+      for (const f of [392, 466, 587]) {
+        const o = ctx.createOscillator();
+        o.frequency.setValueAtTime(f * 0.97, t);
+        o.frequency.linearRampToValueAtTime(f, t + 0.25);
+        const g = ctx.createGain();
+        g.gain.setValueAtTime(0, t);
+        g.gain.linearRampToValueAtTime(0.006, t + 0.3);
+        g.gain.setValueAtTime(0.006, t + 1.4);
+        g.gain.exponentialRampToValueAtTime(0.0001, t + 2.6);
+        o.connect(g).connect(this.verb);
+        o.start(t);
+        o.stop(t + 2.7);
       }
-      setTimeout(next, 45000 + Math.random() * 60000);
-    };
-    setTimeout(next, 14000);
+    }, 14000);
   }
 
   // A soft bell: a sine with an inharmonic partial and an exponential tail.

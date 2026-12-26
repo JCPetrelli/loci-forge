@@ -6,8 +6,8 @@ from mathutils import Matrix, Vector
 from common import BOW, KEEL_Y, PI, rng
 from hull import jagged, rag
 from loci_build import Batch, models, point_light
-from loci_build.batch import frame
-from seabed import ground, starfish, staghorn
+from loci_build.batch import frame, look
+from seabed import starfish, staghorn
 
 
 def chain(b, mat, points, size=0.17, thick=0.032):
@@ -21,8 +21,8 @@ def chain(b, mat, points, size=0.17, thick=0.032):
         s = carry
         while s < n:
             c = p + d * (s / n)
-            look = d.to_track_quat('X', 'Z').to_matrix().to_4x4()
-            f = Matrix.Translation(c) @ look @ Matrix.Rotation(PI / 2 * (k % 2) + 0.25, 4, 'X') @ Matrix.Diagonal((1.35, 0.85, 1, 1))
+            along = d.to_track_quat('X', 'Z').to_matrix().to_4x4()
+            f = Matrix.Translation(c) @ along @ Matrix.Rotation(PI / 2 * (k % 2) + 0.25, 4, 'X') @ Matrix.Diagonal((1.35, 0.85, 1, 1))
             b.torus((0, 0, 0), size * 0.62, thick, mat, frame=f, segments=14, ring=6)
             s += size * 1.18
             k += 1
@@ -33,7 +33,7 @@ def anchor(coll, m):
     """1: the ship's great anchor, one arm deep in the sand."""
     x, y = 14.0, -6.0
     b = Batch("Shp_Anchor")
-    f = Matrix.Translation((x, y, 0.35)) @ Matrix.Rotation(0.5, 4, 'Z') @ Matrix.Rotation(0.3, 4, 'Y') @ Matrix.Rotation(0.14, 4, 'X')
+    f = frame((x, y, 0.35), 0.5) @ Matrix.Rotation(0.3, 4, 'Y') @ Matrix.Rotation(0.14, 4, 'X')
     b.tube([f @ Vector((0, 0, z)) for z in (0.0, 1.2, 2.4, 3.3)], [0.17, 0.14, 0.12, 0.12], m["rust"], segments=12)
     arc = [f @ Vector((math.sin(a) * 1.35, 0, 1.25 - math.cos(a) * 1.35)) for a in [(-1.25 + 2.5 * i / 20) for i in range(21)]]
     b.tube(arc, [0.08 + 0.09 * math.sin(PI * i / 20) for i in range(21)], m["rust"], segments=12)
@@ -64,7 +64,7 @@ def clam(coll, m):
         return 1.0 + 0.13 * math.cos(u * folds * 2 * PI), 0.17 * math.cos(u * folds * 2 * PI)
 
     def shell(tilt, inside, sign):
-        f = Matrix.Translation((x, y, 0.42)) @ Matrix.Rotation(PI - 0.25, 4, 'Z') @ Matrix.Rotation(tilt, 4, 'X')
+        f = frame((x, y, 0.42), PI - 0.25) @ Matrix.Rotation(tilt, 4, 'X')
 
         def fn(u, v):
             a = PI * (0.03 + 0.94 * u)
@@ -76,18 +76,16 @@ def clam(coll, m):
         down = (sign < 0) != inside
         b.grid(fn if down else (lambda u, v: fn(1 - u, v)), 90, 16, m["nacre" if inside else "shell"], tint=(1, 1, 1), keep=True)
 
-        def rim(u, v):
-            p, q = Vector(fn(u, 1.0)), None
+        def rim(u):
             a = PI * (0.03 + 0.94 * u)
             d = f.to_3x3() @ Vector((math.cos(a), math.sin(a), 0))
-            q = p - d * 0.07 * v
-            return q + (f.to_3x3() @ Vector((0, 0, 0.012 * math.sin(PI * v))))
-        b.tube([rim(i / 90, 0.5) for i in range(91)], 0.045, m["nacre"], segments=7)
-        return f, fn
-    f, low = shell(-0.12, False, -1)
+            return Vector(fn(u, 1.0)) - d * 0.07 * 0.5 + (f.to_3x3() @ Vector((0, 0, 0.012)))
+        b.tube([rim(i / 90) for i in range(91)], 0.045, m["nacre"], segments=7)
+        return fn
+    low = shell(-0.12, False, -1)
     shell(-0.12, True, -1)
     shell(0.92, False, 1)
-    g, high = shell(0.92, True, 1)
+    shell(0.92, True, 1)
 
     def mantle(u, v):  # the blue flesh, a frilled band inside each lip
         p = Vector(low(u, 0.72 + 0.24 * v))
@@ -102,7 +100,7 @@ def clam(coll, m):
 def cannon(coll, m):
     """3: a cannon thrown clear, with its shot."""
     x, y = 5.0, -5.6
-    models.place(coll, "Shp_Cannon", "cannon_01", (x, y, -0.05), yaw=-0.55, height=1.15, tris=12000, skip="Icosphere")
+    models.place(coll, "Shp_Cannon", "cannon_01", (x, y, -0.05), yaw=-0.55, height=1.15, tris=12000)
     b = Batch("Shp_Shot")
     r = 0.115
     c = (x + 1.45, y - 1.15)
@@ -139,7 +137,7 @@ def amphorae(coll, m):
     # dx, dy, z, yaw, tilt, height, broken
     for dx, dy, z, yaw, tilt, h, broken in ((-0.1, 0.45, -0.12, 0.3, 0.1, 1.5, False), (0.65, 0.25, -0.15, 1.0, 0.22, 1.35, False), (-0.85, 0.2, -0.1, 2.4, 0.16, 1.4, False),
                                             (0.15, -0.35, 0.18, 0.5, 1.45, 1.3, False), (-0.75, -0.65, 0.16, 2.6, 1.5, 1.2, False), (1.35, -0.35, -0.2, 4.0, 0.35, 1.3, True), (0.95, 1.0, -0.3, 5.0, -0.3, 1.35, False)):
-        f = Matrix.Translation((x + dx, y + dy, z)) @ Matrix.Rotation(yaw, 4, 'Z') @ Matrix.Rotation(tilt, 4, 'Y')
+        f = frame((x + dx, y + dy, z), yaw) @ Matrix.Rotation(tilt, 4, 'Y')
         amphora(b, m, f, h, broken)
     for i in range(9):  # sherds
         a = i * 2.4
@@ -154,7 +152,7 @@ def crows_nest(coll, m):
     x, y = -5.0, -6.2
     b = Batch("Shp_CrowsNest")
     d = Vector((1, -0.32, 0.34)).normalized()
-    f = Matrix.Translation((x, y, 0.95)) @ d.to_track_quat('Z', 'Y').to_matrix().to_4x4()
+    f = Matrix.Translation((x, y, 0.95)) @ look(d)
     b.tube([f @ Vector((0, 0, z)) for z in (-2.9, 0, 2.6)], [0.2, 0.17, 0.12], m["spar"], segments=14)
     jagged(b, m, f @ Vector((0, 0, 2.6)), 0.12, 2)
     n = 18

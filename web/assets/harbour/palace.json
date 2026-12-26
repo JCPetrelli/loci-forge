@@ -66,7 +66,7 @@
     11,
     7
    ],
-   "diskSize": 0.9994,
+   "diskSize": 2.0,
    "clouds": 0.3,
    "cloudColour": [
     2.1,
@@ -206,20 +206,8 @@
  },
  "lights": [
   {
-   "range": 2.5302,
-   "mean": 0.2106,
-   "small": true,
-   "dir": true
-  },
-  {
-   "range": 2.8564,
-   "mean": 1.1405,
-   "small": true,
-   "dir": true
-  },
-  {
-   "range": 1.6545,
-   "mean": 1.2144,
+   "range": 2.5399,
+   "mean": 0.2105,
    "small": true,
    "dir": true
   },
@@ -236,131 +224,26 @@
    "dir": true
   },
   {
-   "range": 2.8659,
-   "mean": 0.1971,
+   "range": 2.8666,
+   "mean": 0.1972,
+   "small": true,
+   "dir": true
+  },
+  {
+   "range": 2.8552,
+   "mean": 1.0143,
+   "small": true,
+   "dir": true
+  },
+  {
+   "range": 1.6638,
+   "mean": 1.2116,
    "small": true,
    "dir": true
   }
  ],
  "foliage": true,
  "materials": {
-  "Hbr_ShutterGreen": {
-   "scale": 1.0,
-   "tint": [
-    0.045,
-    0.16,
-    0.1
-   ],
-   "rough": 0.55,
-   "metal": 0.0,
-   "normal": 1.0,
-   "macro": 0.18,
-   "strength": 0.0
-  },
-  "Hbr_Iron": {
-   "asset": "rusty_metal_04",
-   "scale": 1.0,
-   "tint": [
-    0.7,
-    0.6,
-    0.55
-   ],
-   "rough": 0.8,
-   "metal": 0.4,
-   "normal": 1.0,
-   "macro": 0.18,
-   "strength": 0.0,
-   "maps": [
-    "d",
-    "n",
-    "r"
-   ],
-   "v": "96d36060"
-  },
-  "dutch_ship_medium_dutch_ship_medium_hull": {
-   "scale": 1.0,
-   "tint": [
-    1,
-    1,
-    1
-   ],
-   "rough": 1.0,
-   "normal": 1.0,
-   "macro": 0.0,
-   "clamp": true,
-   "asset": "m_dutch_ship_medium_hull",
-   "maps": [
-    "d",
-    "n",
-    "r"
-   ],
-   "v": "21a47028"
-  },
-  "Hbr_Plaster_terra": {
-   "asset": "white_plaster_02",
-   "scale": 2.6,
-   "tint": [
-    1.7,
-    0.72,
-    0.42
-   ],
-   "rough": 1.0,
-   "metal": 0.0,
-   "normal": 1.0,
-   "blend": {
-    "asset": "damaged_plaster",
-    "scale": 2.6,
-    "tint": [
-     1.4,
-     1.2,
-     1.0
-    ],
-    "amount": 0.27,
-    "sharp": 0.12,
-    "noise": 0.55,
-    "rough": 0.95,
-    "maps": [
-     "d",
-     "n",
-     "r"
-    ],
-    "v": "71cf9068"
-   },
-   "macro": 0.16,
-   "strength": 0.0,
-   "maps": [
-    "d",
-    "n",
-    "r"
-   ],
-   "v": "93d5b27e"
-  },
-  "Hbr_Wicker": {
-   "scale": 1.0,
-   "tint": [
-    0.5,
-    0.31,
-    0.13
-   ],
-   "rough": 0.85,
-   "metal": 0.0,
-   "normal": 1.0,
-   "macro": 0.18,
-   "strength": 0.0
-  },
-  "Hbr_Cork": {
-   "scale": 1.0,
-   "tint": [
-    0.78,
-    0.38,
-    0.1
-   ],
-   "rough": 0.8,
-   "metal": 0.0,
-   "normal": 1.0,
-   "macro": 0.18,
-   "strength": 0.0
-  },
   "Hbr_Pane": {
    "scale": 1.0,
    "tint": [
@@ -438,56 +321,6 @@
     "d"
    ],
    "v": "1474728d"
-  },
-  "Hbr_Lamp": {
-   "scale": 1.0,
-   "tint": [
-    1,
-    0.85,
-    0.6
-   ],
-   "rough": 0.3,
-   "metal": 0.0,
-   "normal": 1.0,
-   "macro": 0.18,
-   "emission": [
-    1.0,
-    0.68,
-    0.34
-   ],
-   "strength": 7
-  },
-  "Hbr_SilverFish": {
-   "scale": 1.0,
-   "tint": [
-    0.5,
-    0.58,
-    0.64
-   ],
-   "rough": 0.18,
-   "metal": 0.75,
-   "normal": 1.0,
-   "macro": 0.4,
-   "strength": 0.0
-  },
-  "dutch_ship_medium_dutch_ship_medium_rigging": {
-   "scale": 1.0,
-   "tint": [
-    1,
-    1,
-    1
-   ],
-   "rough": 1.0,
-   "normal": 1.0,
-   "macro": 0.0,
-   "clamp": true,
-   "asset": "m_dutch_ship_medium_rigging",
-   "maps": [
-    "d",
-    "n",
-    "r"
-   ],
-   "v": "64eae556"
   },
   "Hbr_Plaster_white": {
    "asset": "white_plaster_02",
@@ -567,6 +400,48 @@
     "r"
    ],
    "v": "193eb13f"
+  },
+  "Hbr_Steel": {
+   "scale": 1.0,
+   "tint": [
+    0.6,
+    0.62,
+    0.64
+   ],
+   "rough": 0.28,
+   "metal": 1.0,
+   "normal": 1.0,
+   "macro": 0.3,
+   "strength": 0.0
+  },
+  "dutch_ship_medium_dutch_ship_medium_sails": {
+   "scale": 1.0,
+   "tint": [
+    1,
+    1,
+    1
+   ],
+   "rough": 1.0,
+   "normal": 1.0,
+   "macro": 0.0,
+   "clamp": true,
+   "asset": "m_dutch_ship_medium_sails",
+   "maps": [
+    "d",
+    "n",
+    "r"
+   ],
+   "v": "7b0fdb5e"
+  },
+  "Hbr_Lens": {
+   "glass": true,
+   "tint": [
+    0.95,
+    0.95,
+    0.8
+   ],
+   "opacity": 0.3,
+   "rough": 0.03
   },
   "Hbr_BlueCloth": {
    "asset": "dirty_carpet",
@@ -661,47 +536,18 @@
    ],
    "v": "ce490451"
   },
-  "Hbr_Steel": {
+  "Hbr_SilverFish": {
    "scale": 1.0,
    "tint": [
-    0.6,
-    0.62,
+    0.5,
+    0.58,
     0.64
    ],
-   "rough": 0.28,
-   "metal": 1.0,
+   "rough": 0.18,
+   "metal": 0.75,
    "normal": 1.0,
-   "macro": 0.3,
+   "macro": 0.4,
    "strength": 0.0
-  },
-  "dutch_ship_medium_dutch_ship_medium_sails": {
-   "scale": 1.0,
-   "tint": [
-    1,
-    1,
-    1
-   ],
-   "rough": 1.0,
-   "normal": 1.0,
-   "macro": 0.0,
-   "clamp": true,
-   "asset": "m_dutch_ship_medium_sails",
-   "maps": [
-    "d",
-    "n",
-    "r"
-   ],
-   "v": "7b0fdb5e"
-  },
-  "Hbr_Lens": {
-   "glass": true,
-   "tint": [
-    0.95,
-    0.95,
-    0.8
-   ],
-   "opacity": 0.3,
-   "rough": 0.03
   },
   "Hbr_Dark": {
    "scale": 1.0,
@@ -741,6 +587,58 @@
    "normal": 1.0,
    "macro": 0.16,
    "strength": 0.0
+  },
+  "Hbr_Lobster": {
+   "scale": 1.0,
+   "tint": [
+    0.62,
+    0.07,
+    0.03
+   ],
+   "rough": 0.3,
+   "metal": 0.0,
+   "normal": 1.0,
+   "macro": 0.18,
+   "strength": 0.0
+  },
+  "Hbr_SundialFace": {
+   "scale": 1.0,
+   "tint": [
+    1,
+    1,
+    1
+   ],
+   "rough": 0.6,
+   "metal": 0.0,
+   "normal": 1.0,
+   "macro": 0.08,
+   "clamp": true,
+   "strength": 0.0,
+   "asset": "m_sundial",
+   "maps": [
+    "d"
+   ],
+   "v": "38c31a1b"
+  },
+  "Hbr_Bark": {
+   "asset": "sakura_bark",
+   "scale": 0.6,
+   "tint": [
+    0.9,
+    0.85,
+    0.75
+   ],
+   "rough": 1.0,
+   "metal": 0.0,
+   "normal": 1.0,
+   "macro": 0.18,
+   "strength": 0.0,
+   "maps": [
+    "d",
+    "n",
+    "r"
+   ],
+   "v": "f5bcb2c9"
   },
   "Hbr_Plaster_blue": {
    "asset": "white_plaster_02",
@@ -863,58 +761,6 @@
    "opacity": 0.14,
    "rough": 0.04
   },
-  "Hbr_Bark": {
-   "asset": "sakura_bark",
-   "scale": 0.6,
-   "tint": [
-    0.9,
-    0.85,
-    0.75
-   ],
-   "rough": 1.0,
-   "metal": 0.0,
-   "normal": 1.0,
-   "macro": 0.18,
-   "strength": 0.0,
-   "maps": [
-    "d",
-    "n",
-    "r"
-   ],
-   "v": "f5bcb2c9"
-  },
-  "Hbr_SundialFace": {
-   "scale": 1.0,
-   "tint": [
-    1,
-    1,
-    1
-   ],
-   "rough": 0.6,
-   "metal": 0.0,
-   "normal": 1.0,
-   "macro": 0.08,
-   "clamp": true,
-   "strength": 0.0,
-   "asset": "m_sundial",
-   "maps": [
-    "d"
-   ],
-   "v": "38c31a1b"
-  },
-  "Hbr_Lobster": {
-   "scale": 1.0,
-   "tint": [
-    0.62,
-    0.07,
-    0.03
-   ],
-   "rough": 0.3,
-   "metal": 0.0,
-   "normal": 1.0,
-   "macro": 0.18,
-   "strength": 0.0
-  },
   "Hbr_DoorBlue": {
    "asset": "distressed_painted_planks",
    "scale": 1.4,
@@ -974,170 +820,6 @@
    ],
    "v": "154e46c0"
   },
-  "Hbr_Wall": {
-   "asset": "seaworn_sandstone_brick",
-   "scale": 2.4,
-   "tint": [
-    1.55,
-    1.45,
-    1.28
-   ],
-   "rough": 1.0,
-   "metal": 0.0,
-   "normal": 1.0,
-   "macro": 0.28,
-   "strength": 0.0,
-   "maps": [
-    "d",
-    "n",
-    "r"
-   ],
-   "v": "b0f5e4a5"
-  },
-  "Hbr_Brass": {
-   "scale": 1.0,
-   "tint": [
-    0.82,
-    0.56,
-    0.22
-   ],
-   "rough": 0.24,
-   "metal": 1.0,
-   "normal": 1.0,
-   "macro": 0.3,
-   "strength": 0.0
-  },
-  "Hbr_Plaster_lemon": {
-   "asset": "white_plaster_02",
-   "scale": 2.6,
-   "tint": [
-    2.1,
-    1.75,
-    0.95
-   ],
-   "rough": 1.0,
-   "metal": 0.0,
-   "normal": 1.0,
-   "blend": {
-    "asset": "damaged_plaster",
-    "scale": 2.6,
-    "tint": [
-     1.4,
-     1.2,
-     1.0
-    ],
-    "amount": 0.27,
-    "sharp": 0.12,
-    "noise": 0.55,
-    "rough": 0.95,
-    "maps": [
-     "d",
-     "n",
-     "r"
-    ],
-    "v": "71cf9068"
-   },
-   "macro": 0.16,
-   "strength": 0.0,
-   "maps": [
-    "d",
-    "n",
-    "r"
-   ],
-   "v": "93d5b27e"
-  },
-  "Hbr_ShutterBlue": {
-   "scale": 1.0,
-   "tint": [
-    0.05,
-    0.2,
-    0.36
-   ],
-   "rough": 0.55,
-   "metal": 0.0,
-   "normal": 1.0,
-   "macro": 0.18,
-   "strength": 0.0
-  },
-  "Hbr_Hill": {
-   "asset": "rock_face_03",
-   "scale": 5.0,
-   "tint": [
-    1.0,
-    1.0,
-    0.72
-   ],
-   "rough": 1.0,
-   "metal": 0.0,
-   "normal": 1.0,
-   "blend": {
-    "asset": "leafy_grass",
-    "scale": 3.0,
-    "tint": [
-     1.0,
-     1.0,
-     0.7
-    ],
-    "amount": 0.62,
-    "up": 0.3,
-    "sharp": 0.15,
-    "noise": 0.5,
-    "rough": 0.95,
-    "maps": [
-     "d",
-     "n",
-     "r"
-    ],
-    "v": "4f984031"
-   },
-   "macro": 0.3,
-   "strength": 0.0,
-   "maps": [
-    "d",
-    "n",
-    "r"
-   ],
-   "v": "57f2eb5e"
-  },
-  "wicker_basket_01_wicker_basket_01": {
-   "scale": 1.0,
-   "tint": [
-    1,
-    1,
-    1
-   ],
-   "rough": 1.0,
-   "normal": 1.0,
-   "macro": 0.0,
-   "clamp": true,
-   "asset": "m_wicker_basket_01",
-   "maps": [
-    "d",
-    "n",
-    "r"
-   ],
-   "v": "bfb1e153"
-  },
-  "Hbr_Edge": {
-   "asset": "marble_01",
-   "scale": 2.2,
-   "tint": [
-    1.0,
-    0.95,
-    0.86
-   ],
-   "rough": 1.3,
-   "metal": 0.0,
-   "normal": 1.0,
-   "macro": 0.25,
-   "strength": 0.0,
-   "maps": [
-    "d",
-    "n",
-    "r"
-   ],
-   "v": "4077a3f3"
-  },
   "Hbr_Tar": {
    "scale": 1.0,
    "tint": [
@@ -1181,6 +863,150 @@
     0.5
    ],
    "strength": 10
+  },
+  "Hbr_Plaster_lemon": {
+   "asset": "white_plaster_02",
+   "scale": 2.6,
+   "tint": [
+    2.1,
+    1.75,
+    0.95
+   ],
+   "rough": 1.0,
+   "metal": 0.0,
+   "normal": 1.0,
+   "blend": {
+    "asset": "damaged_plaster",
+    "scale": 2.6,
+    "tint": [
+     1.4,
+     1.2,
+     1.0
+    ],
+    "amount": 0.27,
+    "sharp": 0.12,
+    "noise": 0.55,
+    "rough": 0.95,
+    "maps": [
+     "d",
+     "n",
+     "r"
+    ],
+    "v": "71cf9068"
+   },
+   "macro": 0.16,
+   "strength": 0.0,
+   "maps": [
+    "d",
+    "n",
+    "r"
+   ],
+   "v": "93d5b27e"
+  },
+  "Hbr_Wall": {
+   "asset": "seaworn_sandstone_brick",
+   "scale": 2.4,
+   "tint": [
+    1.55,
+    1.45,
+    1.28
+   ],
+   "rough": 1.0,
+   "metal": 0.0,
+   "normal": 1.0,
+   "macro": 0.28,
+   "strength": 0.0,
+   "maps": [
+    "d",
+    "n",
+    "r"
+   ],
+   "v": "b0f5e4a5"
+  },
+  "Hbr_Brass": {
+   "scale": 1.0,
+   "tint": [
+    0.82,
+    0.56,
+    0.22
+   ],
+   "rough": 0.24,
+   "metal": 1.0,
+   "normal": 1.0,
+   "macro": 0.3,
+   "strength": 0.0
+  },
+  "Hbr_Hill": {
+   "asset": "rock_face_03",
+   "scale": 5.0,
+   "tint": [
+    1.0,
+    1.0,
+    0.72
+   ],
+   "rough": 1.0,
+   "metal": 0.0,
+   "normal": 1.0,
+   "blend": {
+    "asset": "leafy_grass",
+    "scale": 3.0,
+    "tint": [
+     1.0,
+     1.0,
+     0.7
+    ],
+    "amount": 0.62,
+    "up": 0.3,
+    "sharp": 0.15,
+    "noise": 0.5,
+    "rough": 0.95,
+    "maps": [
+     "d",
+     "n",
+     "r"
+    ],
+    "v": "4f984031"
+   },
+   "macro": 0.3,
+   "strength": 0.0,
+   "maps": [
+    "d",
+    "n",
+    "r"
+   ],
+   "v": "57f2eb5e"
+  },
+  "Hbr_ShutterBlue": {
+   "scale": 1.0,
+   "tint": [
+    0.05,
+    0.2,
+    0.36
+   ],
+   "rough": 0.55,
+   "metal": 0.0,
+   "normal": 1.0,
+   "macro": 0.18,
+   "strength": 0.0
+  },
+  "wicker_basket_01_wicker_basket_01": {
+   "scale": 1.0,
+   "tint": [
+    1,
+    1,
+    1
+   ],
+   "rough": 1.0,
+   "normal": 1.0,
+   "macro": 0.0,
+   "clamp": true,
+   "asset": "m_wicker_basket_01",
+   "maps": [
+    "d",
+    "n",
+    "r"
+   ],
+   "v": "bfb1e153"
   },
   "Hbr_DoorGreen": {
    "asset": "distressed_painted_planks",
@@ -1234,6 +1060,51 @@
     "r"
    ],
    "v": "d84a4f04"
+  },
+  "Hbr_NetRed": {
+   "scale": 1.0,
+   "tint": [
+    0.52,
+    0.12,
+    0.06
+   ],
+   "rough": 0.9,
+   "metal": 0.0,
+   "normal": 1.0,
+   "macro": 0.18,
+   "strength": 0.0
+  },
+  "Hbr_Terracotta": {
+   "scale": 1.0,
+   "tint": [
+    0.55,
+    0.22,
+    0.12
+   ],
+   "rough": 0.8,
+   "metal": 0.0,
+   "normal": 1.0,
+   "macro": 0.3,
+   "strength": 0.0
+  },
+  "Hbr_BellSign": {
+   "scale": 1.0,
+   "tint": [
+    1,
+    1,
+    1
+   ],
+   "rough": 0.3,
+   "metal": 0.5,
+   "normal": 1.0,
+   "macro": 0.08,
+   "clamp": true,
+   "strength": 0.0,
+   "asset": "m_sign_nautilus",
+   "maps": [
+    "d"
+   ],
+   "v": "ac809ad4"
   },
   "Hbr_Plaster_ochre": {
    "asset": "white_plaster_02",
@@ -1346,51 +1217,6 @@
    ],
    "v": "2a6be879"
   },
-  "Hbr_NetRed": {
-   "scale": 1.0,
-   "tint": [
-    0.52,
-    0.12,
-    0.06
-   ],
-   "rough": 0.9,
-   "metal": 0.0,
-   "normal": 1.0,
-   "macro": 0.18,
-   "strength": 0.0
-  },
-  "Hbr_Terracotta": {
-   "scale": 1.0,
-   "tint": [
-    0.55,
-    0.22,
-    0.12
-   ],
-   "rough": 0.8,
-   "metal": 0.0,
-   "normal": 1.0,
-   "macro": 0.3,
-   "strength": 0.0
-  },
-  "Hbr_BellSign": {
-   "scale": 1.0,
-   "tint": [
-    1,
-    1,
-    1
-   ],
-   "rough": 0.3,
-   "metal": 0.5,
-   "normal": 1.0,
-   "macro": 0.08,
-   "clamp": true,
-   "strength": 0.0,
-   "asset": "m_sign_nautilus",
-   "maps": [
-    "d"
-   ],
-   "v": "ac809ad4"
-  },
   "Hbr_Rock": {
    "asset": "rock_face_03",
    "scale": 2.6,
@@ -1430,6 +1256,52 @@
     "r"
    ],
    "v": "c560cb9f"
+  },
+  "Hbr_Black": {
+   "scale": 1.0,
+   "tint": [
+    0.02,
+    0.022,
+    0.025
+   ],
+   "rough": 0.4,
+   "metal": 0.4,
+   "normal": 1.0,
+   "macro": 0.3,
+   "strength": 0.0
+  },
+  "Hbr_Tile": {
+   "scale": 1.0,
+   "tint": [
+    0.52,
+    0.2,
+    0.1
+   ],
+   "rough": 0.8,
+   "metal": 0.0,
+   "normal": 1.0,
+   "macro": 0.3,
+   "strength": 0.0
+  },
+  "Hbr_Oak": {
+   "asset": "hinoki_planks",
+   "scale": 1.0,
+   "tint": [
+    1.0,
+    0.72,
+    0.44
+   ],
+   "rough": 1.0,
+   "metal": 0.0,
+   "normal": 1.0,
+   "macro": 0.18,
+   "strength": 0.0,
+   "maps": [
+    "d",
+    "n",
+    "r"
+   ],
+   "v": "3bb473b6"
   },
   "Hbr_White": {
    "scale": 1.0,
@@ -1496,42 +1368,29 @@
    "macro": 0.45,
    "strength": 0.0
   },
-  "Hbr_Black": {
+  "Hbr_ShutterGreen": {
    "scale": 1.0,
    "tint": [
-    0.02,
-    0.022,
-    0.025
-   ],
-   "rough": 0.4,
-   "metal": 0.4,
-   "normal": 1.0,
-   "macro": 0.3,
-   "strength": 0.0
-  },
-  "Hbr_Tile": {
-   "scale": 1.0,
-   "tint": [
-    0.52,
-    0.2,
+    0.045,
+    0.16,
     0.1
    ],
-   "rough": 0.8,
+   "rough": 0.55,
    "metal": 0.0,
    "normal": 1.0,
-   "macro": 0.3,
+   "macro": 0.18,
    "strength": 0.0
   },
-  "Hbr_Oak": {
-   "asset": "hinoki_planks",
+  "Hbr_Iron": {
+   "asset": "rusty_metal_04",
    "scale": 1.0,
    "tint": [
-    1.0,
-    0.72,
-    0.44
+    0.7,
+    0.6,
+    0.55
    ],
-   "rough": 1.0,
-   "metal": 0.0,
+   "rough": 0.8,
+   "metal": 0.4,
    "normal": 1.0,
    "macro": 0.18,
    "strength": 0.0,
@@ -1540,7 +1399,65 @@
     "n",
     "r"
    ],
-   "v": "3bb473b6"
+   "v": "96d36060"
+  },
+  "dutch_ship_medium_dutch_ship_medium_hull": {
+   "scale": 1.0,
+   "tint": [
+    1,
+    1,
+    1
+   ],
+   "rough": 1.0,
+   "normal": 1.0,
+   "macro": 0.0,
+   "clamp": true,
+   "asset": "m_dutch_ship_medium_hull",
+   "maps": [
+    "d",
+    "n",
+    "r"
+   ],
+   "v": "21a47028"
+  },
+  "dutch_ship_medium_dutch_ship_medium_rigging": {
+   "scale": 1.0,
+   "tint": [
+    1,
+    1,
+    1
+   ],
+   "rough": 1.0,
+   "normal": 1.0,
+   "macro": 0.0,
+   "clamp": true,
+   "asset": "m_dutch_ship_medium_rigging",
+   "maps": [
+    "d",
+    "n",
+    "r"
+   ],
+   "v": "64eae556"
+  },
+  "Hbr_Edge": {
+   "asset": "marble_01",
+   "scale": 2.2,
+   "tint": [
+    1.0,
+    0.95,
+    0.86
+   ],
+   "rough": 1.3,
+   "metal": 0.0,
+   "normal": 1.0,
+   "macro": 0.25,
+   "strength": 0.0,
+   "maps": [
+    "d",
+    "n",
+    "r"
+   ],
+   "v": "4077a3f3"
   },
   "Hbr_Roof": {
    "asset": "clay_roof_tiles_02",
@@ -1561,7 +1478,90 @@
     "r"
    ],
    "v": "83681c36"
+  },
+  "Hbr_Plaster_terra": {
+   "asset": "white_plaster_02",
+   "scale": 2.6,
+   "tint": [
+    1.7,
+    0.72,
+    0.42
+   ],
+   "rough": 1.0,
+   "metal": 0.0,
+   "normal": 1.0,
+   "blend": {
+    "asset": "damaged_plaster",
+    "scale": 2.6,
+    "tint": [
+     1.4,
+     1.2,
+     1.0
+    ],
+    "amount": 0.27,
+    "sharp": 0.12,
+    "noise": 0.55,
+    "rough": 0.95,
+    "maps": [
+     "d",
+     "n",
+     "r"
+    ],
+    "v": "71cf9068"
+   },
+   "macro": 0.16,
+   "strength": 0.0,
+   "maps": [
+    "d",
+    "n",
+    "r"
+   ],
+   "v": "93d5b27e"
+  },
+  "Hbr_Wicker": {
+   "scale": 1.0,
+   "tint": [
+    0.5,
+    0.31,
+    0.13
+   ],
+   "rough": 0.85,
+   "metal": 0.0,
+   "normal": 1.0,
+   "macro": 0.18,
+   "strength": 0.0
+  },
+  "Hbr_Cork": {
+   "scale": 1.0,
+   "tint": [
+    0.78,
+    0.38,
+    0.1
+   ],
+   "rough": 0.8,
+   "metal": 0.0,
+   "normal": 1.0,
+   "macro": 0.18,
+   "strength": 0.0
+  },
+  "Hbr_Lamp": {
+   "scale": 1.0,
+   "tint": [
+    1,
+    0.85,
+    0.6
+   ],
+   "rough": 0.3,
+   "metal": 0.0,
+   "normal": 1.0,
+   "macro": 0.18,
+   "emission": [
+    1.0,
+    0.68,
+    0.34
+   ],
+   "strength": 7
   }
  },
- "exported": "2026-12-26 04:09:46"
+ "exported": "2026-12-26 12:14:29"
 }

@@ -1,11 +1,11 @@
 """The sea floor, the reef round it, corals, kelp, and what edges the walk."""
 import math
 
-from mathutils import Matrix, Vector, noise
+from mathutils import Vector, noise
 
 from common import PI, rng
 from loci_build import Batch, collider, models
-from loci_build.batch import smooth
+from loci_build.batch import frame, smooth
 from loci_build.foliage import Foliage
 
 X0, X1, Y0, Y1 = -17.0, 18.5, -11.5, 17.5  # as far as a walker gets
@@ -35,7 +35,7 @@ def sand(coll, m):
         x, y = cx + c * r, cy + s * r
         return x, y, ground(x, y) - (0.03 if v == 0 else 0)
     b.grid(lambda u, v: ring(1 - u, v), 120, 18, m["sand"], tint=(1, 1, 1), keep=True)
-    b.build(coll, nocollide=True)
+    b.build(coll, nocollide=True, far=True)
     for name, at, size in (("W", (X0, cy), (0.3, h)), ("E", (X1, cy), (0.3, h)), ("S", (cx, Y0), (w, 0.3)), ("N", (cx, Y1), (w, 0.3))):
         collider(coll, f"Shp_Bound{name}", (*at, 3), (*size, 8))
 
@@ -71,7 +71,7 @@ def tubes(b, mat, inside, at, size=0.5, count=6):
 
 def fan(b, mat, at, size, yaw):
     """A sea fan: ribs spreading in one plane."""
-    f = Matrix.Translation(at) @ Matrix.Rotation(yaw, 4, 'Z')
+    f = frame(at, yaw)
 
     def rib(p, a, length, r, depth):
         q = p + Vector((math.sin(a), 0, math.cos(a))) * length
@@ -168,7 +168,7 @@ def kelp(coll, m, light, solid, scale):
             for way in (1, -1) if i % 2 else (1,):
                 f.add("bamboo", pts[i], Vector((d.x * way, d.y * way, d.z)), rng.uniform(0.6, 1.05), colour, sway=2.2 * t + 0.6, width=1.6)
     grass = Foliage("Shp_SeaGrass", seed=9)
-    beds = [(x, y, s) for x, y, s in REEF] + [(14.6, 1.0, 0.9), (13.4, 4.0, 0.8), (-13.8, -1.8, 0.7), (6.0, 13.0, 0.7), (-0.5, -9.0, 0.5), (9.0, -4.0, 0.6), (-6.0, -4.0, 0.5), (12.0, 11.0, 0.9)]
+    beds = REEF + [(14.6, 1.0, 0.9), (13.4, 4.0, 0.8), (-13.8, -1.8, 0.7), (6.0, 13.0, 0.7), (-0.5, -9.0, 0.5), (9.0, -4.0, 0.6), (-6.0, -4.0, 0.5), (12.0, 11.0, 0.9)]
     for x, y, s in beds:
         for _ in range(int(120 * s)):
             a, r = rng.uniform(0, 6.3), s * 1.9 * math.sqrt(rng.random())

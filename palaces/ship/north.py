@@ -5,9 +5,8 @@ from mathutils import Matrix, Vector, noise
 
 from common import PI, rng
 from loci_build import Batch, collider, point_light
-from loci_build.batch import curve, frame, smooth
+from loci_build.batch import curve, frame, look, smooth
 from seabed import staghorn, starfish, tubes
-from south import chain
 
 
 def octopus(coll, m):
@@ -23,7 +22,7 @@ def octopus(coll, m):
     def mantle(u, v):
         a, t = 2 * PI * u, PI * v
         r = math.sin(t) ** 0.85 * (0.42 + 0.14 * smooth((0.55 - v) / 0.5))
-        h = 0.62 - math.cos(t) * -0.62 * 1.0
+        h = 0.62 + math.cos(t) * 0.62
         w = 1 + 0.03 * noise.noise(Vector((math.cos(a) * 3, math.sin(a) * 3, v * 7)))
         return ball @ Vector((math.cos(a) * r * w, math.sin(a) * r * 0.92 * w, h + 0.1))
     b.grid(lambda u, v: mantle(1 - u, v), 44, 26, m["octopus"], tint=(1, 1, 1), keep=True)
@@ -68,7 +67,7 @@ def octopus(coll, m):
     b.build(coll)
     b = Batch("Shp_OctopusHoard")  # bottles and shells it has collected
     for dx, dy, yaw in ((1.5, -0.5, 0.4), (1.25, -0.95, 1.5), (-1.55, -0.4, 2.2)):
-        g = Matrix.Translation((x + dx, y + dy, 0.07)) @ Matrix.Rotation(yaw, 4, 'Z') @ Matrix.Rotation(PI / 2 - 0.06, 4, 'Y')
+        g = frame((x + dx, y + dy, 0.07), yaw) @ Matrix.Rotation(PI / 2 - 0.06, 4, 'Y')
         b.lathe((0, 0, 0), [(0, 0.01), (0.07, 0), (0.075, 0.02), (0.075, 0.24), (0.03, 0.32), (0.028, 0.42), (0.035, 0.43), (0.03, 0.44), (0, 0.44)], m["bottle"], frame=g, segments=18)
     b.build(coll, nocollide=True)
 
@@ -105,7 +104,7 @@ def diving_suit(coll, m):
     b.sphere((0, 0, 1.86), (0.26, 0.26, 0.27), m["copper"], frame=f, segments=40)
     for a, tilt, r in ((PI / 2, 0, 0.115), (0.12, 0, 0.09), (PI - 0.12, 0, 0.09), (PI / 2, 0.95, 0.075)):  # windows
         d = Vector((math.cos(a) * math.cos(tilt), math.sin(a) * math.cos(tilt), math.sin(tilt)))
-        g = f @ Matrix.Translation(Vector((0, 0, 1.86)) + d * 0.235) @ d.to_track_quat('Z', 'Y').to_matrix().to_4x4()
+        g = f @ Matrix.Translation(Vector((0, 0, 1.86)) + d * 0.235) @ look(d)
         b.lathe((0, 0, 0), [(r, 0), (r + 0.025, 0.02), (r + 0.02, 0.055), (r - 0.01, 0.055), (r - 0.012, 0.035)], m["brass"], frame=g, segments=28, cap=False)
         b.lathe((0, 0, 0.03), [(0, 0.012), (r * 0.7, 0.008), (r, 0)], m["window"] if tilt == 0 and r > 0.1 else m["dark"], frame=g, segments=24, cap=False)
         for k in range(3):
@@ -131,7 +130,7 @@ def cave(coll, m):
         p = Vector((x - depth * v, y + math.cos(a) * r, math.sin(a) * r * 1.42))
         k = 0.2 * noise.fractal(p * 0.9, 0.9, 2.0, 4)
         return p + Vector((0, math.cos(a) * k, math.sin(a) * k))
-    b.grid(lambda u, v: tunnel(u, v), 48, 40, m["rock"], tint=(1, 1, 1), keep=True)
+    b.grid(tunnel, 48, 40, m["rock"], tint=(1, 1, 1), keep=True)
     for j in range(5):  # boulders round the tunnel
         for i in range(9):
             a = PI * i / 8

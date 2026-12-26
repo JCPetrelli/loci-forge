@@ -207,6 +207,11 @@ class Light:
         return [v / math.pi for v in e]
 
 
+def solids(coll):
+    """What casts shade on leaves: all of a palace but its leaves and invisible walls."""
+    return occluders([o for o in coll.all_objects if not o.get("loci_collider") and not o.get("loci_foliage")])
+
+
 def occluders(objects):
     """BVH of objects (modifiers ignored) in world space."""
     verts, polys = [], []

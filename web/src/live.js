@@ -1,31 +1,15 @@
 // Everything that moves in a palace: sky, water, flames, dust, snow, petals,
-// koi, smoke, shafts of light and the animals in creatures.js. A palace asks for them in palace.json
-// (scene.live, written by its build script, Blender coordinates).
+// koi, smoke, shafts of light and the animals in creatures.js. A palace asks
+// for them in palace.json (scene.live, written by its build script, Blender
+// coordinates).
 // Under reduced motion they hold still.
 import * as THREE from 'three';
 import { boxOf, shared } from './materials.js';
 import { makeSky } from './sky.js';
 import { makeWater } from './water.js';
 import { birds, jellies, shoal } from './creatures.js';
+import { OUT, instanced, rnd, seeds } from './instances.js';
 import { reducedMotion } from './settings.js';
-
-export const OUT = `
-  #include <tonemapping_fragment>
-  #include <colorspace_fragment>`;
-
-const rnd = (() => { let s = 7; return () => { s = (s * 16807) % 2147483647; return s / 2147483647; }; })();
-
-// Four random numbers for each of `count` copies.
-export const seeds = (count) => Float32Array.from({ length: count * 4 }, rnd);
-
-// `shape` drawn once per four numbers in `data`, which the shader reads as `name`.
-export function instanced(shape, name, data) {
-  const g = new THREE.InstancedBufferGeometry();
-  g.index = shape.index;
-  g.attributes = { ...shape.attributes, [name]: new THREE.InstancedBufferAttribute(data, 4) };
-  g.instanceCount = data.length / 4;
-  return g;
-}
 
 // Specks in a box, wrapped round the camera when `follow` is set (snow).
 function particles({ count, box, colour, size, fall = 0, drift = 0.2, follow = false, opacity = 1, twinkle = 0, dry = [] }, fromBlender, px) {

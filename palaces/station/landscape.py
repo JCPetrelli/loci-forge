@@ -4,7 +4,7 @@ import math
 from mathutils import Matrix, Vector, noise
 
 from common import (A0, A1, B0, B1, BED_Z, EAST, LAMP, MOON, MOON_AZIMUTH, MOON_COLOUR, MOON_ELEVATION, PI, PORTAL_X, RAIL_Z, SKY, SKY_STRENGTH, TRACKS, WEST, rng)
-from loci_build import Batch, Foliage, Light, blendfile, collider, occluders
+from loci_build import Batch, Foliage, Light, blendfile, collider, solids
 from loci_build.batch import smooth
 
 RANGE = 0.9
@@ -198,7 +198,7 @@ def build(coll, m):
 
 def plant(coll, m):
     forest(coll, m)
-    return light(), occluders([o for o in coll.all_objects if not o.get("loci_collider") and not o.get("loci_foliage")])
+    return light(), solids(coll)
 
 
 __all__ = ["RANGE", "build", "plant"]
