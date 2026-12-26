@@ -98,7 +98,7 @@ The player puts these together: baked light × texture, bump detail lit from the
 
 ## Stack
 
-- [Blender](https://www.blender.org/) 5.x
+- [Blender](https://www.blender.org/) 5.2 or later (the `.blend` files are saved in 5.2)
 - [blender-mcp](https://github.com/ahujasid/blender-mcp) (`uvx blender-mcp`)
 - [Claude Code](https://claude.com/claude-code) with Claude Opus 5.6
 
