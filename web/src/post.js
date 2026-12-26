@@ -1,86 +1,147 @@
-// Post-processing: a soft bloom on bright spots (lamps, windows), a vignette,
-// fine film grain and a light colour grade per palace. It switches itself off
-// if frames get slow, and keeps the grain still under reduced motion.
+// Post-processing: the scene is drawn in HDR with real anti-aliasing, bright
+// spots bloom, AgX maps the result to the screen, then a light grade, vignette
+// and fine grain per palace. It lowers its resolution, then switches itself
+// off, if frames get slow, and keeps the grain still under reduced motion.
 import * as THREE from 'three';
 import { reducedMotion } from './settings.js';
-import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
-import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
-import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
-import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
-import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+// A palace's own values come from palace.json (scene.grade), set by its build script.
+const GRADE = { bloom: 0.25, threshold: 1.1, radius: 0.6, vignette: 0.35, lift: [0, 0, 0], gain: [1, 1, 1], sat: 1.12, contrast: 1.08 };
 
-// Per palace: bloom strength, vignette, warmth of shadows (r, g, b lift), saturation.
-const GRADES = {
-  archive: { bloom: 0.38, vignette: 0.42, lift: [0.018, 0.010, 0.0], gain: [1.03, 1.0, 0.95], sat: 0.95 },
-  garden: { bloom: 0.18, vignette: 0.28, lift: [0.006, 0.006, 0.012], gain: [1.02, 1.01, 0.98], sat: 1.05 },
-  default: { bloom: 0.3, vignette: 0.35, lift: [0.01, 0.008, 0.004], gain: [1, 1, 1], sat: 1 },
-};
+const VERT = 'varying vec2 vUv; void main() { vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }';
 
-const FinishShader = {
-  uniforms: {
-    tDiffuse: { value: null },
-    time: { value: 0 },
-    vignette: { value: 0.35 },
-    grain: { value: 0.02 },
-    lift: { value: new THREE.Vector3() },
-    gain: { value: new THREE.Vector3(1, 1, 1) },
-    sat: { value: 1 },
-    aspect: { value: 1 },
-  },
-  vertexShader: /* glsl */`
-    varying vec2 vUv;
-    void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
-  fragmentShader: /* glsl */`
-    uniform sampler2D tDiffuse;
-    uniform float time, vignette, grain, sat, aspect;
-    uniform vec3 lift, gain;
-    varying vec2 vUv;
-    float hash(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
-    void main() {
-      vec4 c = texture2D(tDiffuse, vUv);
-      vec3 col = c.rgb * gain + lift * (1.0 - c.rgb);
-      float l = dot(col, vec3(0.2126, 0.7152, 0.0722));
-      col = mix(vec3(l), col, sat);
-      vec2 d = (vUv - 0.5) * vec2(aspect, 1.0);
-      col *= 1.0 - vignette * smoothstep(0.35, 1.05, length(d));
-      col += (hash(vUv * 1024.0 + fract(time) * 37.0) - 0.5) * grain;
-      gl_FragColor = vec4(col, c.a);
-    }`,
-};
+const pass = (uniforms, fragmentShader, extra = {}) => new THREE.ShaderMaterial({
+  uniforms, vertexShader: VERT, fragmentShader, depthTest: false, depthWrite: false, toneMapped: false, ...extra,
+});
+
+// Halve an image with a soft 13-tap filter; the first step keeps only bright light.
+const downMaterial = () => pass({ map: { value: null }, texel: { value: new THREE.Vector2() }, threshold: { value: -1 } }, /* glsl */`
+  uniform sampler2D map; uniform vec2 texel; uniform float threshold; varying vec2 vUv;
+  vec3 at(float x, float y) { vec3 c = texture2D(map, vUv + texel * vec2(x, y)).rgb; return c.r >= 0.0 && c.g >= 0.0 && c.b >= 0.0 ? min(c, vec3(40.0)) : vec3(0.0); }
+  void main() {
+    vec3 c = at(0., 0.) * 0.125 + (at(-2., -2.) + at(2., -2.) + at(-2., 2.) + at(2., 2.)) * 0.03125
+      + (at(0., -2.) + at(-2., 0.) + at(2., 0.) + at(0., 2.)) * 0.0625 + (at(-1., -1.) + at(1., -1.) + at(-1., 1.) + at(1., 1.)) * 0.125;
+    if (threshold > 0.0) { float l = max(c.r, max(c.g, c.b)); c *= smoothstep(threshold * 0.7, threshold * 1.6, l); }
+    gl_FragColor = vec4(c, 1.0);
+  }`);
+
+// Grow the smaller image back over the larger one.
+const upMaterial = () => pass({ map: { value: null }, texel: { value: new THREE.Vector2() }, amount: { value: 1 } }, /* glsl */`
+  uniform sampler2D map; uniform vec2 texel; uniform float amount; varying vec2 vUv;
+  vec3 at(float x, float y) { return texture2D(map, vUv + texel * vec2(x, y)).rgb; }
+  void main() {
+    vec3 c = at(0., 0.) * 4.0 + (at(-1., 0.) + at(1., 0.) + at(0., -1.) + at(0., 1.)) * 2.0 + at(-1., -1.) + at(1., -1.) + at(-1., 1.) + at(1., 1.);
+    gl_FragColor = vec4(c / 16.0 * amount, 1.0);
+  }`, { blending: THREE.AdditiveBlending, transparent: true });
+
+// Bloom, tone mapping, grade, vignette and grain in one go, straight to the screen.
+const finishMaterial = (g) => pass({
+  map: { value: null },
+  glow: { value: null },
+  bloom: { value: g.bloom },
+  time: { value: 0 },
+  vignette: { value: g.vignette },
+  grain: { value: 0.02 },
+  lift: { value: new THREE.Vector3(...g.lift) },
+  gain: { value: new THREE.Vector3(...g.gain) },
+  sat: { value: g.sat },
+  contrast: { value: g.contrast },
+  aspect: { value: 1 },
+}, /* glsl */`
+  uniform sampler2D map, glow;
+  uniform float bloom, time, vignette, grain, sat, contrast, aspect;
+  uniform vec3 lift, gain;
+  varying vec2 vUv;
+  float hash(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
+  void main() {
+    gl_FragColor = vec4(texture2D(map, vUv).rgb + texture2D(glow, vUv).rgb * bloom, 1.0);
+    #include <tonemapping_fragment>
+    #include <colorspace_fragment>
+    vec3 c = clamp(gl_FragColor.rgb, 0.0, 1.0);
+    vec3 col = c * gain + lift * (1.0 - c);
+    col = mix(col, col * col * (3.0 - 2.0 * col), (contrast - 1.0) * 2.0);
+    float l = dot(col, vec3(0.2126, 0.7152, 0.0722));
+    col = mix(vec3(l), col, sat);
+    vec2 d = (vUv - 0.5) * vec2(aspect, 1.0);
+    col *= 1.0 - vignette * smoothstep(0.35, 1.05, length(d));
+    col += (hash(vUv * 1024.0 + fract(time) * 37.0) - 0.5) * grain;
+    gl_FragColor = vec4(col, 1.0);
+  }`, { toneMapped: true });
+
+const LEVELS = 6;
 
 export class Post {
-  constructor(renderer, scene, camera, palace) {
+  constructor(renderer, scene, camera, grade = {}, quality = {}) {
     this.renderer = renderer;
+    this.scene = scene;
+    this.camera = camera;
     this.enabled = true;
-
-    const g = GRADES[palace] ?? GRADES.default;
-    const size = renderer.getSize(new THREE.Vector2());
-    this.composer = new EffectComposer(renderer);
-    this.composer.addPass(new RenderPass(scene, camera));
-    this.bloom = new UnrealBloomPass(size, g.bloom, 0.55, 0.8);
-    this.composer.addPass(this.bloom);
-    this.finish = new ShaderPass(FinishShader);
-    const u = this.finish.uniforms;
-    u.vignette.value = g.vignette;
-    u.lift.value.set(...g.lift);
-    u.gain.value.set(...g.gain);
-    u.sat.value = g.sat;
-    this.composer.addPass(this.finish);
-    this.composer.addPass(new OutputPass());
+    this.grade = { ...GRADE, ...grade };
+    this.target = new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, samples: quality.samples ?? 4 });
+    this.levels = Array.from({ length: LEVELS }, () => new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, depthBuffer: false }));
+    this.down = downMaterial();
+    this.up = upMaterial();
+    this.finish = finishMaterial(this.grade);
+    this.quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2));
+    this.quad.frustumCulled = false;
+    this.flat = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
     this.slow = 0;
     this.last = 0;
     this.fullRate = true; // set by the loops: false while frames are paced
-    this.scene = scene;
-    this.camera = camera;
     this.setSize();
     addEventListener('resize', () => this.setSize());
   }
 
-  // The effects are soft, so they don't need retina resolution: cap at 1.5.
+  // Retina adds little over 4x MSAA and film grain: cap at 1.5.
   setSize() {
-    this.composer.setPixelRatio(Math.min(this.renderer.getPixelRatio(), this.lowRes ? 1 : 1.5));
-    this.composer.setSize(innerWidth, innerHeight);
+    if (!this.enabled) return;
+    const ratio = Math.min(this.renderer.getPixelRatio(), this.lowRes ? 1 : 1.5);
+    let w = Math.max(2, Math.floor(innerWidth * ratio));
+    let h = Math.max(2, Math.floor(innerHeight * ratio));
+    this.target.setSize(w, h);
+    for (const t of this.levels) { w = Math.max(1, w >> 1); h = Math.max(1, h >> 1); t.setSize(w, h); }
     this.finish.uniforms.aspect.value = innerWidth / innerHeight;
+  }
+
+  // Height in pixels of what the scene is drawn into.
+  get height() { return this.enabled ? this.target.height : this.renderer.domElement.height; }
+
+  // For good: a machine this slow needs the memory back.
+  turnOff() {
+    this.enabled = false;
+    for (const t of [this.target, ...this.levels]) t.dispose();
+  }
+
+  draw(material, target) {
+    this.quad.material = material;
+    this.renderer.setRenderTarget(target);
+    this.renderer.render(this.quad, this.flat);
+  }
+
+  compose() {
+    const { renderer, levels, down, up } = this;
+    const reset = renderer.autoClear;
+    renderer.setRenderTarget(this.target);
+    renderer.autoClear = true;
+    renderer.render(this.scene, this.camera);
+    renderer.autoClear = false;
+    let from = this.target;
+    for (const [i, level] of levels.entries()) {
+      down.uniforms.map.value = from.texture;
+      down.uniforms.texel.value.set(1 / from.width, 1 / from.height);
+      down.uniforms.threshold.value = i ? -1 : this.grade.threshold;
+      this.draw(down, level);
+      from = level;
+    }
+    for (let i = levels.length - 1; i > 0; i--) {
+      up.uniforms.map.value = levels[i].texture;
+      up.uniforms.texel.value.set(1 / levels[i].width, 1 / levels[i].height);
+      up.uniforms.amount.value = this.grade.radius;
+      this.draw(up, levels[i - 1]);
+    }
+    this.finish.uniforms.map.value = this.target.texture;
+    this.finish.uniforms.glow.value = levels[0].texture;
+    this.draw(this.finish, null);
+    renderer.autoClear = reset;
   }
 
   render() {
@@ -95,10 +156,11 @@ export class Post {
     // Slow frames: first drop to 1× resolution, then turn the effects off.
     if (this.slow > 2000 && !this.forced) {
       this.slow = 0;
+      this.onSlow?.();
       if (!this.lowRes) { this.lowRes = true; this.renderer.setPixelRatio(1); this.setSize(); console.info('post: 1x resolution (slow frames)'); }
-      else { this.enabled = false; console.info('post: off (slow frames)'); }
+      else { this.turnOff(); console.info('post: off (slow frames)'); return this.render(); }
     }
     if (!reducedMotion()) this.finish.uniforms.time.value = now / 1000;
-    this.composer.render();
+    this.compose();
   }
 }

@@ -1,6 +1,6 @@
 // Doors between palaces. A palace's loci.json may list "portals": a locus that
 // leads to another palace, and where you arrive here when you come back
-// through it. The page is reloaded as ?palace=<to>&from=<here>.
+// through it (and optionally "reach": how close you must stand, in metres). The page is reloaded as ?palace=<to>&from=<here>.
 
 const REACH = 2.4; // metres, across the floor, from the locus
 const ABOVE = 3.6; // how far the number may float above your feet
@@ -27,7 +27,7 @@ export class Portals {
 
   // The portal within reach of a player standing at `pos`, or null.
   near(pos) {
-    return this.list.find((p) => Math.hypot(p.at.x - pos.x, p.at.z - pos.z) < REACH
+    return this.list.find((p) => Math.hypot(p.at.x - pos.x, p.at.z - pos.z) < (p.reach ?? REACH)
       && p.at.y - pos.y > -0.5 && p.at.y - pos.y < ABOVE) ?? null;
   }
 

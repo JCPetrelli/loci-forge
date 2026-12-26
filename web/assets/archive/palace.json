@@ -1,26 +1,1280 @@
 {
-  "palace": "archive",
-  "source": "loci_start.blend",
-  "up": "z",
-  "spawn": {
-    "location": [
-      0.0,
-      -6.300000190734863,
-      0.0
+ "palace": "archive",
+ "source": "archive.blend",
+ "up": "z",
+ "spawn": {
+  "location": [
+   0.0,
+   -6.300000190734863,
+   0.0
+  ],
+  "yaw": 0.0
+ },
+ "walker": {
+  "walk_speed": 2.2,
+  "run_multiplier": 2.2,
+  "jump_speed": 4.2,
+  "gravity": 9.81,
+  "mouse_sensitivity": 0.0025,
+  "eye_height": 1.62,
+  "third_person_distance": 3.0,
+  "third_person": true,
+  "lens": 18.0
+ },
+ "scene": {
+  "exposure": 1.4,
+  "background": [
+   0.02,
+   0.016,
+   0.012
+  ],
+  "fog": {
+   "range": [
+    18,
+    90
+   ],
+   "colour": [
+    0.2,
+    0.15,
+    0.1
+   ]
+  },
+  "foliageRange": 1.6,
+  "sky": {
+   "zenith": [
+    0.55,
+    1.0,
+    1.9
+   ],
+   "horizon": [
+    2.1,
+    1.85,
+    1.55
+   ],
+   "glow": [
+    4.5,
+    2.6,
+    1.1
+   ],
+   "sun": [
+    -0.8661079406738281,
+    -0.12172354012727737,
+    0.48480960726737976
+   ],
+   "disk": [
+    60,
+    42,
+    24
+   ],
+   "clouds": 0.5,
+   "cloudColour": [
+    2.3,
+    1.9,
+    1.5
+   ],
+   "hills": 0.2,
+   "hillNear": [
+    0.2,
+    0.27,
+    0.16
+   ],
+   "hillFar": [
+    0.7,
+    0.75,
+    0.8
+   ]
+  },
+  "probe": {
+   "at": [
+    0.5,
+    -1.8,
+    2.4
+   ],
+   "box": [
+    -9.0,
+    -9.0,
+    0.0,
+    9.0,
+    6.0,
+    9.0
+   ],
+   "ref": 0.8,
+   "strength": 1.0
+  },
+  "grade": {
+   "bloom": 0.3,
+   "threshold": 2.4,
+   "radius": 0.75,
+   "vignette": 0.34,
+   "lift": [
+    0.006,
+    0.004,
+    0.002
+   ],
+   "gain": [
+    1.03,
+    1.0,
+    0.96
+   ],
+   "sat": 1.12,
+   "contrast": 1.12
+  },
+  "live": {
+   "wind": 0.45,
+   "flames": [
+    [
+     -7.449999809265137,
+     -3.0999999046325684,
+     0.9550000429153442,
+     0.055
     ],
-    "yaw": 0.0
+    [
+     3.75,
+     -8.34000015258789,
+     1.1999999284744263,
+     0.055
+    ],
+    [
+     5.050000190734863,
+     -8.34000015258789,
+     1.1999999284744263,
+     0.055
+    ],
+    [
+     6.699999809265137,
+     5.369999885559082,
+     4.415999889373779,
+     0.055
+    ],
+    [
+     6.360000133514404,
+     -1.2000000476837158,
+     4.764999866485596,
+     0.055
+    ],
+    [
+     6.360000133514404,
+     1.899999976158142,
+     4.764999866485596,
+     0.055
+    ],
+    [
+     6.360000133514404,
+     4.900000095367432,
+     4.764999866485596,
+     0.055
+    ]
+   ],
+   "shafts": [
+    {
+     "corners": [
+      [
+       -9.0,
+       -6.25,
+       2.05
+      ],
+      [
+       -9.0,
+       -3.85,
+       2.05
+      ],
+      [
+       -9.0,
+       -3.85,
+       6.6000000000000005
+      ],
+      [
+       -9.0,
+       -6.25,
+       6.6000000000000005
+      ]
+     ],
+     "along": [
+      10.826349258422852,
+      1.5215442180633545,
+      -6.060120105743408
+     ],
+     "colour": [
+      1.0,
+      0.75,
+      0.46
+     ],
+     "strength": 0.34
+    },
+    {
+     "corners": [
+      [
+       -9.0,
+       -1.65,
+       2.05
+      ],
+      [
+       -9.0,
+       0.75,
+       2.05
+      ],
+      [
+       -9.0,
+       0.75,
+       6.6000000000000005
+      ],
+      [
+       -9.0,
+       -1.65,
+       6.6000000000000005
+      ]
+     ],
+     "along": [
+      10.826349258422852,
+      1.5215442180633545,
+      -6.060120105743408
+     ],
+     "colour": [
+      1.0,
+      0.75,
+      0.46
+     ],
+     "strength": 0.34
+    },
+    {
+     "corners": [
+      [
+       -9.0,
+       2.85,
+       2.05
+      ],
+      [
+       -9.0,
+       5.25,
+       2.05
+      ],
+      [
+       -9.0,
+       5.25,
+       6.6000000000000005
+      ],
+      [
+       -9.0,
+       2.85,
+       6.6000000000000005
+      ]
+     ],
+     "along": [
+      10.826349258422852,
+      1.5215442180633545,
+      -6.060120105743408
+     ],
+     "colour": [
+      1.0,
+      0.75,
+      0.46
+     ],
+     "strength": 0.34
+    }
+   ],
+   "particles": [
+    {
+     "count": 700,
+     "box": [
+      -8.8,
+      -8.5,
+      0.2,
+      5,
+      5,
+      7
+     ],
+     "colour": [
+      1.0,
+      0.8,
+      0.55
+     ],
+     "size": 0.013,
+     "fall": 0.012,
+     "drift": 0.16,
+     "opacity": 0.55,
+     "twinkle": 1
+    }
+   ]
+  }
+ },
+ "lights": [
+  {
+   "range": 4.9704,
+   "mean": 0.2695,
+   "dir": true,
+   "small": true
   },
-  "walker": {
-    "walk_speed": 2.2,
-    "run_multiplier": 2.2,
-    "jump_speed": 4.2,
-    "gravity": 9.81,
-    "mouse_sensitivity": 0.0025,
-    "eye_height": 1.62,
-    "third_person_distance": 3.0,
-    "third_person": true,
-    "lens": 18.0
+  {
+   "range": 6.741,
+   "mean": 0.1041,
+   "dir": true,
+   "small": true
   },
-  "atlases": 3,
-  "exported": "2026-09-25 17:56"
+  {
+   "range": 8.6347,
+   "mean": 0.1169,
+   "dir": true,
+   "small": true
+  },
+  {
+   "range": 7.466,
+   "mean": 0.1114,
+   "dir": true,
+   "small": true
+  },
+  {
+   "range": 18.0,
+   "mean": 0.2167,
+   "dir": true,
+   "small": true
+  }
+ ],
+ "foliage": true,
+ "materials": {
+  "Arc_Script": {
+   "scale": 1.0,
+   "tint": [
+    1,
+    1,
+    1
+   ],
+   "rough": 0.9,
+   "metal": 0.0,
+   "normal": 1.0,
+   "macro": 0.08,
+   "clamp": true,
+   "strength": 0.0,
+   "asset": "m_manuscript",
+   "maps": [
+    "d"
+   ],
+   "v": "1ddc3738"
+  },
+  "Arc_Dial": {
+   "scale": 1.0,
+   "tint": [
+    1,
+    1,
+    1
+   ],
+   "rough": 0.6,
+   "metal": 0.0,
+   "normal": 1.0,
+   "macro": 0.08,
+   "clamp": true,
+   "strength": 0.0,
+   "asset": "m_clock_archive",
+   "maps": [
+    "d"
+   ],
+   "v": "9dac1379"
+  },
+  "Arc_Wax": {
+   "scale": 1.0,
+   "tint": [
+    0.86,
+    0.78,
+    0.6
+   ],
+   "rough": 0.5,
+   "metal": 0.0,
+   "normal": 1.0,
+   "macro": 0.18,
+   "emission": [
+    1.0,
+    0.6,
+    0.3
+   ],
+   "strength": 0.25
+  },
+  "Arc_Lacquer": {
+   "scale": 1.0,
+   "tint": [
+    0.012,
+    0.01,
+    0.009
+   ],
+   "rough": 0.07,
+   "metal": 0.0,
+   "normal": 1.0,
+   "macro": 0.25,
+   "strength": 0.0
+  },
+  "Arc_RugBorder": {
+   "asset": "dirty_carpet",
+   "scale": 1.0,
+   "tint": [
+    9.0,
+    7.5,
+    5.0
+   ],
+   "rough": 1.0,
+   "metal": 0.0,
+   "normal": 1.0,
+   "macro": 0.2,
+   "strength": 0.0,
+   "maps": [
+    "d",
+    "n",
+    "r"
+   ],
+   "v": "ce490451"
+  },
+  "Arc_Crystal": {
+   "scale": 1.0,
+   "tint": [
+    0.4,
+    0.75,
+    0.95
+   ],
+   "rough": 0.08,
+   "metal": 0.0,
+   "normal": 1.0,
+   "macro": 0.18,
+   "emission": [
+    0.1,
+    0.55,
+    1.0
+   ],
+   "strength": 1.1
+  },
+  "Arc_Rubble": {
+   "asset": "damaged_plaster",
+   "scale": 1.0,
+   "tint": [
+    1.6,
+    1.55,
+    1.45
+   ],
+   "rough": 1.0,
+   "metal": 0.0,
+   "normal": 1.0,
+   "macro": 0.3,
+   "strength": 0.0,
+   "maps": [
+    "d",
+    "n",
+    "r"
+   ],
+   "v": "71cf9068"
+  },
+  "Arc_CaseGlass": {
+   "glass": true,
+   "tint": [
+    0.9,
+    0.95,
+    0.97
+   ],
+   "opacity": 0.04,
+   "rough": 0.02
+  },
+  "Arc_Plaster": {
+   "asset": "white_plaster_02",
+   "scale": 2.8,
+   "tint": [
+    2.5,
+    2.3,
+    2.05
+   ],
+   "rough": 1.0,
+   "metal": 0.0,
+   "normal": 1.0,
+   "blend": {
+    "asset": "damaged_plaster",
+    "scale": 3.0,
+    "tint": [
+     1.7,
+     1.68,
+     1.6
+    ],
+    "amount": 0.34,
+    "up": 0,
+    "sharp": 0.05,
+    "noise": 0.6,
+    "rough": 0.95,
+    "maps": [
+     "d",
+     "n",
+     "r"
+    ],
+    "v": "71cf9068"
+   },
+   "macro": 0.3,
+   "strength": 0.0,
+   "maps": [
+    "d",
+    "n",
+    "r"
+   ],
+   "v": "93d5b27e"
+  },
+  "Arc_Trim": {
+   "asset": "white_plaster_02",
+   "scale": 2.0,
+   "tint": [
+    2.0,
+    1.9,
+    1.75
+   ],
+   "rough": 1.0,
+   "metal": 0.0,
+   "normal": 1.0,
+   "macro": 0.2,
+   "strength": 0.0,
+   "maps": [
+    "d",
+    "n",
+    "r"
+   ],
+   "v": "93d5b27e"
+  },
+  "Arc_Iron": {
+   "scale": 1.0,
+   "tint": [
+    0.035,
+    0.034,
+    0.034
+   ],
+   "rough": 0.5,
+   "metal": 0.5,
+   "normal": 1.0,
+   "macro": 0.3,
+   "strength": 0.0
+  },
+  "Arc_Blotter": {
+   "asset": "leather_white",
+   "scale": 0.5,
+   "tint": [
+    0.09,
+    0.26,
+    0.13
+   ],
+   "rough": 0.7,
+   "metal": 0.0,
+   "normal": 1.0,
+   "macro": 0.2,
+   "strength": 0.0,
+   "maps": [
+    "d",
+    "n",
+    "r"
+   ],
+   "v": "7b3b248a"
+  },
+  "marble_bust_01_marble_bust_01_399": {
+   "scale": 1.0,
+   "tint": [
+    1.5,
+    1.45,
+    1.35
+   ],
+   "rough": 1.0,
+   "metal": 0.0,
+   "normal": 1.0,
+   "macro": 0.0,
+   "clamp": true,
+   "asset": "m_marble_bust_01",
+   "maps": [
+    "d",
+    "n",
+    "r"
+   ],
+   "v": "7c120ee2",
+   "roughOnly": true
+  },
+  "Arc_OldBrass": {
+   "scale": 1.0,
+   "tint": [
+    0.42,
+    0.28,
+    0.13
+   ],
+   "rough": 0.42,
+   "metal": 1.0,
+   "normal": 1.0,
+   "macro": 0.45,
+   "strength": 0.0
+  },
+  "Arc_Gilt": {
+   "scale": 1.0,
+   "tint": [
+    0.8,
+    0.53,
+    0.2
+   ],
+   "rough": 0.36,
+   "metal": 0.9,
+   "normal": 1.0,
+   "macro": 0.3,
+   "strength": 0.0
+  },
+  "Arc_Soil": {
+   "asset": "gravel_stones",
+   "scale": 0.7,
+   "tint": [
+    0.75,
+    0.55,
+    0.35
+   ],
+   "rough": 1.0,
+   "metal": 0.0,
+   "normal": 1.0,
+   "macro": 0.18,
+   "strength": 0.0,
+   "maps": [
+    "d",
+    "n",
+    "r"
+   ],
+   "v": "c233d8a6"
+  },
+  "Arc_BankerGreen": {
+   "scale": 1.0,
+   "tint": [
+    0.02,
+    0.3,
+    0.1
+   ],
+   "rough": 0.08,
+   "metal": 0.0,
+   "normal": 1.0,
+   "macro": 0.18,
+   "emission": [
+    0.08,
+    0.75,
+    0.25
+   ],
+   "strength": 0.9
+  },
+  "Arc_Marble": {
+   "scale": 1.0,
+   "tint": [
+    0.82,
+    0.79,
+    0.73
+   ],
+   "rough": 0.3,
+   "metal": 0.0,
+   "normal": 1.0,
+   "macro": 0.18,
+   "strength": 0.0
+  },
+  "Arc_Astronomer": {
+   "scale": 1.0,
+   "tint": [
+    1.25,
+    1.2,
+    1.15
+   ],
+   "rough": 0.35,
+   "metal": 0.0,
+   "normal": 1.0,
+   "macro": 0.08,
+   "clamp": true,
+   "strength": 0.0,
+   "asset": "m_painting_astronomer",
+   "maps": [
+    "d"
+   ],
+   "v": "1d1a5bbb"
+  },
+  "Arc_Wood": {
+   "asset": "fine_grained_wood",
+   "scale": 1.1,
+   "tint": [
+    2.9,
+    2.35,
+    2.0
+   ],
+   "rough": 0.8,
+   "metal": 0.0,
+   "normal": 1.0,
+   "macro": 0.15,
+   "strength": 0.0,
+   "maps": [
+    "d",
+    "n",
+    "r"
+   ],
+   "v": "033fb94c"
+  },
+  "Arc_Leather": {
+   "asset": "leather_white",
+   "scale": 0.45,
+   "tint": [
+    0.95,
+    0.95,
+    0.95
+   ],
+   "rough": 0.55,
+   "metal": 0.0,
+   "normal": 0.7,
+   "macro": 0.25,
+   "strength": 0.0,
+   "maps": [
+    "d",
+    "n",
+    "r"
+   ],
+   "v": "7b3b248a"
+  },
+  "Arc_SeaOfIce": {
+   "scale": 1.0,
+   "tint": [
+    1.25,
+    1.2,
+    1.15
+   ],
+   "rough": 0.35,
+   "metal": 0.0,
+   "normal": 1.0,
+   "macro": 0.08,
+   "clamp": true,
+   "strength": 0.0,
+   "asset": "m_painting_ice",
+   "maps": [
+    "d"
+   ],
+   "v": "5c2877a6"
+  },
+  "Arc_DoorGlow": {
+   "scale": 1.0,
+   "tint": [
+    1,
+    0.9,
+    0.7
+   ],
+   "rough": 1.0,
+   "metal": 0.0,
+   "normal": 1.0,
+   "macro": 0.18,
+   "emission": [
+    1.0,
+    0.78,
+    0.45
+   ],
+   "strength": 9
+  },
+  "Arc_Curtain": {
+   "asset": "velour_velvet",
+   "scale": 0.9,
+   "tint": [
+    0.5,
+    0.9,
+    0.5
+   ],
+   "rough": 1.0,
+   "metal": 0.0,
+   "normal": 0.7,
+   "macro": 0.25,
+   "strength": 0.0,
+   "maps": [
+    "d",
+    "n",
+    "r"
+   ],
+   "v": "6e4ccbb5"
+  },
+  "Arc_Sand": {
+   "scale": 1.0,
+   "tint": [
+    0.72,
+    0.5,
+    0.24
+   ],
+   "rough": 0.95,
+   "metal": 0.0,
+   "normal": 1.0,
+   "macro": 0.18,
+   "strength": 0.0
+  },
+  "Arc_Rug": {
+   "asset": "quatrefoil_jacquard_fabric",
+   "scale": 1.1,
+   "tint": [
+    0.62,
+    0.8,
+    0.8
+   ],
+   "rough": 1.0,
+   "metal": 0.0,
+   "normal": 1.0,
+   "macro": 0.25,
+   "strength": 0.0,
+   "maps": [
+    "d",
+    "n",
+    "r"
+   ],
+   "v": "e68fc89b"
+  },
+  "Arc_Shade": {
+   "scale": 1.0,
+   "tint": [
+    0.8,
+    0.66,
+    0.46
+   ],
+   "rough": 0.9,
+   "metal": 0.0,
+   "normal": 1.0,
+   "macro": 0.1,
+   "emission": [
+    1.0,
+    0.66,
+    0.34
+   ],
+   "strength": 1.7
+  },
+  "Arc_CaseVelvet": {
+   "asset": "velour_velvet",
+   "scale": 0.4,
+   "tint": [
+    0.35,
+    0.7,
+    0.6
+   ],
+   "rough": 1.0,
+   "metal": 0.0,
+   "normal": 1.0,
+   "macro": 0.1,
+   "strength": 0.0,
+   "maps": [
+    "d",
+    "n",
+    "r"
+   ],
+   "v": "6e4ccbb5"
+  },
+  "Arc_Brass": {
+   "scale": 1.0,
+   "tint": [
+    0.78,
+    0.52,
+    0.2
+   ],
+   "rough": 0.27,
+   "metal": 1.0,
+   "normal": 1.0,
+   "macro": 0.35,
+   "strength": 0.0
+  },
+  "Arc_Ivory": {
+   "scale": 1.0,
+   "tint": [
+    0.82,
+    0.77,
+    0.64
+   ],
+   "rough": 0.25,
+   "metal": 0.0,
+   "normal": 1.0,
+   "macro": 0.18,
+   "strength": 0.0
+  },
+  "Arc_Rock": {
+   "asset": "rock_wall_10",
+   "scale": 0.6,
+   "tint": [
+    1.6,
+    2.0,
+    3.2
+   ],
+   "rough": 1.0,
+   "metal": 0.0,
+   "normal": 1.0,
+   "macro": 0.3,
+   "strength": 0.0,
+   "maps": [
+    "d",
+    "n",
+    "r"
+   ],
+   "v": "f20244b4"
+  },
+  "Arc_Vine": {
+   "asset": "sakura_bark",
+   "scale": 0.5,
+   "tint": [
+    0.5,
+    0.4,
+    0.35
+   ],
+   "rough": 1.0,
+   "metal": 0.0,
+   "normal": 1.0,
+   "macro": 0.18,
+   "strength": 0.0,
+   "maps": [
+    "d",
+    "n",
+    "r"
+   ],
+   "v": "f5bcb2c9"
+  },
+  "Arc_Steel": {
+   "asset": "metal_plate_02",
+   "scale": 0.7,
+   "tint": [
+    3.0,
+    3.6,
+    4.6
+   ],
+   "rough": 0.7,
+   "metal": 1.0,
+   "normal": 0.5,
+   "macro": 0.18,
+   "strength": 0.0,
+   "maps": [
+    "d",
+    "n",
+    "r"
+   ],
+   "v": "44e0292b"
+  },
+  "Arc_GlobeMap": {
+   "scale": 1.0,
+   "tint": [
+    1.05,
+    1.0,
+    0.95
+   ],
+   "rough": 0.35,
+   "metal": 0.0,
+   "normal": 1.0,
+   "macro": 0.08,
+   "clamp": true,
+   "strength": 0.0,
+   "asset": "m_globe",
+   "maps": [
+    "d"
+   ],
+   "v": "c3b07b5a"
+  },
+  "Arc_BarrelLeather": {
+   "asset": "leather_white",
+   "scale": 0.3,
+   "tint": [
+    0.13,
+    0.06,
+    0.035
+   ],
+   "rough": 0.6,
+   "metal": 0.0,
+   "normal": 1.0,
+   "macro": 0.18,
+   "strength": 0.0,
+   "maps": [
+    "d",
+    "n",
+    "r"
+   ],
+   "v": "7b3b248a"
+  },
+  "Arc_Pane": {
+   "glass": true,
+   "tint": [
+    0.8,
+    0.88,
+    0.85
+   ],
+   "opacity": 0.1,
+   "rough": 0.12
+  },
+  "Arc_Seat": {
+   "asset": "leather_white",
+   "scale": 0.8,
+   "tint": [
+    0.62,
+    0.07,
+    0.045
+   ],
+   "rough": 0.5,
+   "metal": 0.0,
+   "normal": 1.0,
+   "macro": 0.2,
+   "strength": 0.0,
+   "maps": [
+    "d",
+    "n",
+    "r"
+   ],
+   "v": "7b3b248a"
+  },
+  "Arc_Lens": {
+   "scale": 1.0,
+   "tint": [
+    0.03,
+    0.05,
+    0.09
+   ],
+   "rough": 0.03,
+   "metal": 0.0,
+   "normal": 1.0,
+   "macro": 0.18,
+   "strength": 0.0
+  },
+  "ArmChair_01_Armchair_01_734": {
+   "scale": 1.0,
+   "tint": [
+    1.5,
+    0.42,
+    0.34
+   ],
+   "rough": 1.0,
+   "normal": 1.0,
+   "macro": 0.0,
+   "clamp": true,
+   "asset": "m_Armchair_01",
+   "maps": [
+    "d",
+    "n",
+    "r"
+   ],
+   "v": "2d30b4d4"
+  },
+  "Arc_DoorGreen": {
+   "asset": "fine_grained_wood",
+   "scale": 0.9,
+   "tint": [
+    0.75,
+    3.6,
+    4.4
+   ],
+   "rough": 0.7,
+   "metal": 0.0,
+   "normal": 1.0,
+   "macro": 0.18,
+   "strength": 0.0,
+   "maps": [
+    "d",
+    "n",
+    "r"
+   ],
+   "v": "033fb94c"
+  },
+  "Arc_DarkWood": {
+   "asset": "fine_grained_wood",
+   "scale": 1.1,
+   "tint": [
+    1.5,
+    1.15,
+    0.95
+   ],
+   "rough": 0.75,
+   "metal": 0.0,
+   "normal": 1.0,
+   "macro": 0.15,
+   "strength": 0.0,
+   "maps": [
+    "d",
+    "n",
+    "r"
+   ],
+   "v": "033fb94c"
+  },
+  "Arc_Score": {
+   "scale": 1.0,
+   "tint": [
+    1,
+    1,
+    1
+   ],
+   "rough": 0.9,
+   "metal": 0.0,
+   "normal": 1.0,
+   "macro": 0.08,
+   "clamp": true,
+   "strength": 0.0,
+   "asset": "m_score",
+   "maps": [
+    "d"
+   ],
+   "v": "07fdfcc6"
+  },
+  "Arc_Cherry": {
+   "asset": "wood_table_worn",
+   "scale": 1.3,
+   "tint": [
+    1.35,
+    1.5,
+    1.9
+   ],
+   "rough": 0.75,
+   "metal": 0.0,
+   "normal": 1.0,
+   "macro": 0.1,
+   "strength": 0.0,
+   "maps": [
+    "d",
+    "n",
+    "r"
+   ],
+   "v": "1fd08603"
+  },
+  "Arc_RugBlue": {
+   "asset": "dirty_carpet",
+   "scale": 1.0,
+   "tint": [
+    0.9,
+    1.9,
+    5.0
+   ],
+   "rough": 1.0,
+   "metal": 0.0,
+   "normal": 1.0,
+   "macro": 0.2,
+   "strength": 0.0,
+   "maps": [
+    "d",
+    "n",
+    "r"
+   ],
+   "v": "ce490451"
+  },
+  "brass_pot_01_brass_pot_01": {
+   "scale": 1.0,
+   "tint": [
+    1,
+    1,
+    1
+   ],
+   "rough": 1.0,
+   "normal": 1.0,
+   "macro": 0.0,
+   "clamp": true,
+   "asset": "m_brass_pot_01",
+   "maps": [
+    "d",
+    "n",
+    "r"
+   ],
+   "v": "8705d548"
+  },
+  "Arc_RoofTile": {
+   "asset": "medieval_red_brick",
+   "scale": 0.9,
+   "tint": [
+    1.1,
+    0.9,
+    0.8
+   ],
+   "rough": 1.0,
+   "metal": 0.0,
+   "normal": 1.0,
+   "macro": 0.3,
+   "strength": 0.0,
+   "maps": [
+    "d",
+    "n",
+    "r"
+   ],
+   "v": "4ef0a781"
+  },
+  "Arc_Bulb": {
+   "scale": 1.0,
+   "tint": [
+    1,
+    0.9,
+    0.7
+   ],
+   "rough": 0.4,
+   "metal": 0.0,
+   "normal": 1.0,
+   "macro": 0.18,
+   "emission": [
+    1.0,
+    0.72,
+    0.42
+   ],
+   "strength": 14
+  },
+  "Arc_Stone": {
+   "asset": "marble_01",
+   "scale": 1.8,
+   "tint": [
+    1.45,
+    1.6,
+    2.3
+   ],
+   "rough": 0.9,
+   "metal": 0.0,
+   "normal": 0.6,
+   "macro": 0.12,
+   "strength": 0.0,
+   "maps": [
+    "d",
+    "n",
+    "r"
+   ],
+   "v": "4077a3f3"
+  },
+  "Arc_Beam": {
+   "asset": "weathered_planks",
+   "scale": 1.6,
+   "tint": [
+    1.5,
+    1.2,
+    0.95
+   ],
+   "rough": 1.0,
+   "metal": 0.0,
+   "normal": 1.0,
+   "macro": 0.2,
+   "strength": 0.0,
+   "maps": [
+    "d",
+    "n",
+    "r"
+   ],
+   "v": "193eb13f"
+  },
+  "Arc_Paper": {
+   "scale": 1.0,
+   "tint": [
+    0.56,
+    0.45,
+    0.3
+   ],
+   "rough": 0.9,
+   "metal": 0.0,
+   "normal": 1.0,
+   "macro": 0.15,
+   "strength": 0.0
+  },
+  "Arc_GreenEnamel": {
+   "scale": 1.0,
+   "tint": [
+    0.025,
+    0.09,
+    0.055
+   ],
+   "rough": 0.2,
+   "metal": 0.0,
+   "normal": 1.0,
+   "macro": 0.18,
+   "strength": 0.0
+  },
+  "Arc_Floor": {
+   "asset": "old_wood_floor",
+   "scale": 2.3,
+   "tint": [
+    2.5,
+    2.05,
+    1.6
+   ],
+   "rough": 0.75,
+   "metal": 0.0,
+   "normal": 1.0,
+   "macro": 0.3,
+   "strength": 0.0,
+   "maps": [
+    "d",
+    "n",
+    "r"
+   ],
+   "v": "5d4a74df"
+  }
+ },
+ "exported": "2026-12-25 21:20:13"
 }

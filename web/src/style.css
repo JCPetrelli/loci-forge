@@ -596,6 +596,14 @@ body[data-palace="garden"] {
   --line-strong: rgba(226, 160, 122, 0.5);
 }
 
+/* The Station: brass lamps against the blue. */
+body[data-palace="station"] {
+  --accent: #f0b765;
+  --accent-soft: rgba(240, 183, 101, 0.13);
+  --line: rgba(150, 178, 226, 0.24);
+  --line-strong: rgba(150, 178, 226, 0.5);
+}
+
 /* Map round */
 #play[data-view="map"]::before { content: ""; position: absolute; inset: 0; background: rgba(8, 7, 6, 0.8); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
 #play .map-card { left: 50%; top: 50%; transform: translate(-50%, -50%); width: min(620px, calc(100vw - 24px)); max-height: calc(100vh - 24px); overflow-y: auto; text-align: center; }

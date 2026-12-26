@@ -1,0 +1,24 @@
+{
+  "about": "Loci for the Station, the third palace, reached through the Garden's moon gate: a mountain railway station in the snow at blue hour. The route is a U and never crosses itself: from the iron gate east along platform A, over the footbridge, and back west along platform B to the tunnel, the way on. Every locus is a different kind of thing. `at` is where the number floats, in Blender coordinates (metres, Z up). `view` (optional) is where Play stands to look at it, x and y, and `aim` the height it looks at. `portals` link a locus to another palace; `arrive` is where you appear here when you come back through it (x, y, z, yaw).",
+  "loci": [
+    {"label": "Iron gate", "at": [-14.9, -4.85, 2.6], "view": [-12.0, -5.8], "aim": 1.6},
+    {"label": "Ticket window", "at": [-10.3, -6.9, 2.45], "view": [-9.5, -3.9], "aim": 1.75},
+    {"label": "Station clock", "at": [-6.4, -3.35, 4.0], "view": [-9.0, -4.1], "aim": 2.5},
+    {"label": "Luggage barrow", "at": [-1.6, -3.9, 1.95], "view": [-3.3, -6.0], "aim": 0.85},
+    {"label": "Chestnut stove", "at": [2.3, -3.75, 1.65], "view": [0.9, -2.7], "aim": 1.2},
+    {"label": "Telephone box", "at": [5.7, -5.4, 3.05], "view": [4.4, -2.9], "aim": 1.5},
+    {"label": "Christmas tree", "at": [9.0, -4.2, 3.0], "view": [5.2, -4.2], "aim": 2.2},
+    {"label": "Footbridge", "at": [15.2, -5.4, 4.0], "view": [10.7, -3.0], "aim": 2.6},
+    {"label": "Semaphore signal", "at": [10.3, 6.4, 3.4], "view": [6.9, 5.4], "aim": 3.6, "via": [[11.4, -5.6], [18.2, -5.6], [18.2, 6.0], [11.4, 6.0]]},
+    {"label": "Water crane", "at": [7.0, 3.9, 2.2], "view": [9.6, 5.9], "aim": 2.0},
+    {"label": "Snowman", "at": [3.9, 6.2, 2.5], "view": [4.6, 3.6], "aim": 1.3},
+    {"label": "Station bell", "at": [0.6, 5.7, 3.2], "view": [1.6, 3.5], "aim": 1.7},
+    {"label": "Sledge", "at": [-3.0, 6.1, 1.3], "view": [-1.2, 4.1], "aim": 0.5},
+    {"label": "Steam locomotive", "at": [-8.4, 2.6, 3.2], "view": [-13.6, 5.0], "aim": 1.4},
+    {"label": "Tunnel onward", "at": [-15.6, 3.6, 2.6], "view": [-12.9, 6.0], "aim": 2.4}
+  ],
+  "portals": [
+    {"locus": 1, "to": "garden", "arrive": [-13.9, -4.4, 0.0, -1.5708]},
+    {"locus": 15, "to": "archive", "arrive": [-14.0, 5.0, 0.0, -1.5708]}
+  ]
+}

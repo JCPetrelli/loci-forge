@@ -4,7 +4,9 @@ import math
 import os
 
 import bpy
-from mathutils import Euler
+from mathutils import Euler, Vector
+
+from loci_walker import character
 
 REPO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
@@ -43,6 +45,12 @@ def sun(collection, name, energy, elevation, azimuth, color=(1.0, 1.0, 1.0), ang
     return obj
 
 
+def sun_vector(elevation, azimuth):
+    """Unit vector towards the sun that `sun` makes from the same angles."""
+    e, a = math.radians(elevation), math.radians(azimuth)
+    return Vector((math.sin(a) * math.cos(e), math.cos(a) * math.cos(e), math.sin(e)))
+
+
 def embed_loader():
     """Embed scripts/loci_boot.py as a registered text block, so the file loads
     Loci Walker from the repo whenever it opens."""
@@ -68,3 +76,19 @@ def frame_views(location=(1.0, 0.0, 0.5), distance=30.0):
             rv3d.view_location = location
             rv3d.view_distance = distance
             rv3d.view_rotation = Euler((math.radians(60), 0, math.radians(-30))).to_quaternion()
+
+
+def finish(scene, output, spawn, yaw=None, **view):
+    """Put the player at `spawn` (turned by `yaw`), leave the file tidy and save
+    it. `view`: location and distance for the viewports, see frame_views."""
+    root = character.ensure_player(bpy.context, location=spawn)
+    if yaw is not None:
+        root.rotation_euler = (0, 0, yaw)
+    scene.cursor.location = spawn
+    for obj in scene.objects:
+        obj.select_set(False)
+    bpy.context.view_layer.objects.active = root
+    embed_loader()
+    frame_views(**view)
+    bpy.ops.wm.save_as_mainfile(filepath=output, compress=True)
+    print(f"Saved {output}")

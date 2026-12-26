@@ -1,35 +1,23 @@
-"""Export materials, joining, and the glTF call."""
+"""Joining, splitting by material, and the glTF call."""
 import bpy
 
-from loci_walker.geometry import principled
-
-from .atlas import UV_NAME, keep_only_bake_uv
 from .collect import select_only
 
-
-def baked_material(name, image):
-    mat = bpy.data.materials.new(name)
-    if bpy.app.version < (5, 0, 0):
-        mat.use_nodes = True
-    nt = mat.node_tree
-    bsdf = principled(mat)
-    tex = nt.nodes.new("ShaderNodeTexImage")
-    tex.image = image
-    uv = nt.nodes.new("ShaderNodeUVMap")
-    uv.uv_map = UV_NAME
-    nt.links.new(uv.outputs["UV"], tex.inputs["Vector"])
-    nt.links.new(tex.outputs["Color"], bsdf.inputs["Base Color"])
-    return mat
+NOCOLLIDE = "|nc"  # suffix of the material copies worn by walk-through objects
 
 
-def assign_baked(obj, material):
-    """Every face uses the baked material; only the Bake UVs stay."""
-    keep_only_bake_uv(obj)
-    obj.data.materials.clear()
-    obj.data.materials.append(material)
-    obj.data.polygons.foreach_set("material_index", [0] * len(obj.data.polygons))
-    for name in [a.name for a in obj.data.attributes if a.name.startswith("loci_")]:
-        obj.data.attributes.remove(obj.data.attributes[name])
+def mark_nocollide(obj):
+    """Give walk-through objects their own material copies, so they can be told
+    apart after everything is joined for the bake."""
+    for slot in obj.material_slots:
+        mat = slot.material
+        if mat and not mat.name.endswith(NOCOLLIDE):
+            name = mat.name + NOCOLLIDE
+            copy = bpy.data.materials.get(name)
+            if copy is None:
+                copy = mat.copy()
+                copy.name = name
+            slot.material = copy
 
 
 def join(objects, name):
@@ -42,16 +30,26 @@ def join(objects, name):
     return joined
 
 
+def split_by_material(obj):
+    select_only([obj])
+    bpy.ops.object.mode_set(mode='EDIT')
+    bpy.ops.mesh.select_all(action='SELECT')
+    bpy.ops.mesh.separate(type='MATERIAL')
+    bpy.ops.object.mode_set(mode='OBJECT')
+    return list(bpy.context.selected_objects)
+
+
 def export(objects, path, **overrides):
     """Export `objects` as GLB, passing only options this Blender knows."""
     select_only(objects)
     options = dict(
         filepath=path, export_format='GLB', use_selection=True, export_extras=True,
         export_apply=True, export_yup=True, export_lights=False, export_cameras=False,
-        export_animations=False, export_image_format='JPEG', export_image_quality=88,
-        export_draco_mesh_compression_enable=True, export_draco_mesh_compression_level=6,
-        export_draco_position_quantization=14, export_draco_normal_quantization=10,
-        export_draco_texcoord_quantization=12,
+        export_animations=False, export_materials='EXPORT', export_image_format='NONE',
+        export_vertex_color='ACTIVE', export_all_vertex_colors=False, export_active_vertex_color_when_no_material=True,
+        export_draco_mesh_compression_enable=True, export_draco_mesh_compression_level=7,
+        export_draco_position_quantization=16, export_draco_normal_quantization=10,
+        export_draco_texcoord_quantization=15, export_draco_color_quantization=10,
     )
     options.update(overrides)
     known = bpy.ops.export_scene.gltf.get_rna_type().properties.keys()

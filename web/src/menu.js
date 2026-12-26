@@ -1,11 +1,7 @@
 // The title screen: palace name, the three modes (Learn, Play, Walk) and the
 // palace picker. It shows the modes once the palace is ready (loader.js covers
 // the wait); when the player pauses (Esc) it comes back with "Resume" on top.
-
-export const PALACES = [
-  { id: 'archive', name: 'The Archive', blurb: 'A dusty hall of books, lit through the roof' },
-  { id: 'garden', name: 'The Garden', blurb: 'A walled Japanese garden in afternoon sun' },
-];
+import { PALACES } from './palaces.js';
 
 const MODES = [
   { id: 'learn', name: 'Learn', desc: 'A guided first walk: the route, the images, the recall.' },

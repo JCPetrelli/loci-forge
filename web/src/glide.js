@@ -107,12 +107,21 @@ export function poseFor({ floor: bvh, view, markers }, at, from) {
   return best;
 }
 
+// A pose chosen by hand: loci.json gives `view` [x, y], where to stand
+// (Blender coordinates), and optionally `aim`, the height to look at.
+function chosenPose(floor, at, { eye, aim }) {
+  const y = floorBelow(floor, eye.x, eye.z, at.y + 0.5, 6) ?? 0;
+  const target = at.clone();
+  target.y = aim ?? at.y - LOOK_DROP;
+  return { eye: new THREE.Vector3(eye.x, y + EYE, eye.z), target, score: 0, chosen: true };
+}
+
 // Poses for every locus in route order; the first is approached from `start`.
 // `floor` is the collision BVH (where you can stand), `view` a BVH of every
 // drawn mesh, walk-through decor included (what you can see).
-export function computePoses(floor, view, loci, start) {
+export function computePoses(floor, view, loci, start, chosen = []) {
   const ctx = { floor, view, markers: loci };
-  return loci.map((at, i) => poseFor(ctx, at, i === 0 ? start : loci[i - 1]));
+  return loci.map((at, i) => chosen[i] ? chosenPose(floor, at, chosen[i]) : poseFor(ctx, at, i === 0 ? start : loci[i - 1]));
 }
 
 const smoother = (t) => t * t * t * (t * (t * 6 - 15) + 10);

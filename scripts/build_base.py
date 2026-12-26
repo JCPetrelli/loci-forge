@@ -17,7 +17,7 @@ REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(REPO, "scripts"))
 
 from loci_build import Batch, blendfile  # noqa: E402
-from loci_walker import character, geometry  # noqa: E402
+from loci_walker import geometry  # noqa: E402
 
 OUTPUT = os.path.join(REPO, "loci_base.blend")
 SANDBOX = "Loci_Sandbox"
@@ -98,15 +98,7 @@ def main():
     scene.name = "Loci"
     build_sandbox(scene)
     build_lighting(scene)
-    root = character.ensure_player(bpy.context, location=SPAWN)
-    scene.cursor.location = SPAWN
-    for obj in scene.objects:
-        obj.select_set(False)
-    bpy.context.view_layer.objects.active = root
-    blendfile.embed_loader()
-    blendfile.frame_views()
-    bpy.ops.wm.save_as_mainfile(filepath=OUTPUT, compress=True)
-    print(f"Saved {OUTPUT}")
+    blendfile.finish(scene, OUTPUT, SPAWN)
 
 
 main()

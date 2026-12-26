@@ -35,13 +35,26 @@ export class Loader {
       f.loaded = e.loaded;
       if (e.lengthComputable && e.total) f.total = e.total;
       else f.total = Math.max(f.total, f.loaded * 1.05); // no size: keep some room ahead
-      let loaded = 0;
-      let total = 0;
-      for (const v of this.files.values()) { loaded += Math.min(v.loaded, v.total); total += v.total; }
-      this.set(DOWNLOAD * (loaded / total));
-      this.detail.textContent = `${(loaded / MB).toFixed(1)} of ${(total / MB).toFixed(1)} MB`;
-      if (loaded >= total) this.label.textContent = 'Unpacking the rooms';
+      this.sum();
     };
+  }
+
+  // Progress for a set of small files counted, not weighed (textures).
+  count(name, bytesEach = 1.5e5) {
+    this.files.set(name, { loaded: 0, total: 4e6 });
+    return (done, total) => {
+      this.files.set(name, { loaded: done * bytesEach, total: total * bytesEach });
+      this.sum();
+    };
+  }
+
+  sum() {
+    let loaded = 0;
+    let total = 0;
+    for (const v of this.files.values()) { loaded += Math.min(v.loaded, v.total); total += v.total; }
+    this.set(DOWNLOAD * (loaded / total));
+    this.detail.textContent = `${(loaded / MB).toFixed(1)} of ${(total / MB).toFixed(1)} MB`;
+    if (loaded >= total) this.label.textContent = 'Unpacking the rooms';
   }
 
   // After the download: `step` is 0..1 through the remaining work.

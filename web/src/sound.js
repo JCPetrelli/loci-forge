@@ -1,6 +1,7 @@
 // Generated sound, no files: a quiet room tone per palace and soft bell
 // chimes for game events. The browser only allows audio after a click or key,
 // so nothing plays until then. Muting is remembered.
+import { PALACES } from './palaces.js';
 
 const KEY = 'loci-forge.sound';
 const PENTA = [0, 2, 4, 7, 9]; // semitones of a major pentatonic
@@ -89,6 +90,7 @@ export class Sound {
 
   ambience() {
     const ctx = this.ctx;
+    const { sound: mood } = PALACES.find((p) => p.id === this.palace) ?? PALACES[0];
     const room = ctx.createGain();
     room.gain.value = 0.0;
     room.gain.setTargetAtTime(1, ctx.currentTime, 3);
@@ -97,31 +99,32 @@ export class Sound {
     const n = this.noise();
     const lp = ctx.createBiquadFilter();
     lp.type = 'lowpass';
-    lp.frequency.value = this.palace === 'garden' ? 900 : 380;
+    lp.frequency.value = mood.cutoff;
     const ng = ctx.createGain();
-    ng.gain.value = this.palace === 'garden' ? 0.05 : 0.035;
+    ng.gain.value = mood.level;
     n.connect(lp).connect(ng).connect(room);
-    this.lfo(lp.frequency, 0.05, this.palace === 'garden' ? 500 : 120);
+    this.lfo(lp.frequency, 0.05, mood.sweep);
     this.lfo(ng.gain, 0.08, 0.015);
     n.start();
-    if (this.palace === 'garden') {
-      this.windChimes();
-    } else {
-      // A warm, almost subliminal drone: A1 and E2, gently detuned.
-      for (const [f, det] of [[55, -4], [82.4, 3], [110, 6]]) {
-        const o = ctx.createOscillator();
-        o.type = 'triangle';
-        o.frequency.value = f;
-        o.detune.value = det;
-        const g = ctx.createGain();
-        g.gain.value = 0.012;
-        const f2 = ctx.createBiquadFilter();
-        f2.type = 'lowpass';
-        f2.frequency.value = 260;
-        o.connect(f2).connect(g).connect(room);
-        this.lfo(g.gain, 0.03 + Math.random() * 0.04, 0.006);
-        o.start();
-      }
+    for (const layer of mood.layers) this[layer](room);
+  }
+
+  // A warm, almost subliminal drone: A1 and E2, gently detuned.
+  drone(room) {
+    const ctx = this.ctx;
+    for (const [f, det] of [[55, -4], [82.4, 3], [110, 6]]) {
+      const o = ctx.createOscillator();
+      o.type = 'triangle';
+      o.frequency.value = f;
+      o.detune.value = det;
+      const g = ctx.createGain();
+      g.gain.value = 0.012;
+      const f2 = ctx.createBiquadFilter();
+      f2.type = 'lowpass';
+      f2.frequency.value = 260;
+      o.connect(f2).connect(g).connect(room);
+      this.lfo(g.gain, 0.03 + Math.random() * 0.04, 0.006);
+      o.start();
     }
   }
 
@@ -132,6 +135,47 @@ export class Sound {
       setTimeout(next, 2500 + Math.random() * 7000);
     };
     setTimeout(next, 4000);
+  }
+
+  // Steam sighing slowly out of a locomotive at rest.
+  idlingEngine(room) {
+    const ctx = this.ctx;
+    const hiss = this.noise(3);
+    const band = ctx.createBiquadFilter();
+    band.type = 'bandpass';
+    band.frequency.value = 2400;
+    band.Q.value = 0.5;
+    const g = ctx.createGain();
+    g.gain.value = 0.05;
+    hiss.connect(band).connect(g).connect(room);
+    this.lfo(g.gain, 0.42, 0.045);
+    hiss.start();
+  }
+
+  // Now and then, a train somewhere down the valley.
+  farWhistle() {
+    const next = () => {
+      if (!this.ctx) return;
+      if (this.on) {
+        const ctx = this.ctx;
+        const t = ctx.currentTime;
+        for (const f of [392, 466, 587]) {
+          const o = ctx.createOscillator();
+          o.frequency.setValueAtTime(f * 0.97, t);
+          o.frequency.linearRampToValueAtTime(f, t + 0.25);
+          const g = ctx.createGain();
+          g.gain.setValueAtTime(0, t);
+          g.gain.linearRampToValueAtTime(0.006, t + 0.3);
+          g.gain.setValueAtTime(0.006, t + 1.4);
+          g.gain.exponentialRampToValueAtTime(0.0001, t + 2.6);
+          o.connect(g).connect(this.verb);
+          o.start(t);
+          o.stop(t + 2.7);
+        }
+      }
+      setTimeout(next, 45000 + Math.random() * 60000);
+    };
+    setTimeout(next, 14000);
   }
 
   // A soft bell: a sine with an inharmonic partial and an exponential tail.

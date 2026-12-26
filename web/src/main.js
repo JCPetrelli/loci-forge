@@ -5,12 +5,16 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { DRACOLoader } from 'three/addons/loaders/DRACOLoader.js';
 import { Input } from './input.js';
 import { LociHints, loadLoci, loadMarkerFont } from './loci.js';
+import { splitCells } from './cells.js';
 import { Drift } from './drift.js';
 import { computePoses, Glide } from './glide.js';
 import { Mannequin } from './mannequin.js';
+import { Live } from './live.js';
 import { Loader } from './loader.js';
+import { Materials } from './materials.js';
 import { Menu } from './menu.js';
 import { Post } from './post.js';
+import { pickQuality } from './quality.js';
 import { Sound } from './sound.js';
 import { SettingsPanel, onChange as onSettings, settings as getSettings } from './settings.js';
 import { Play } from './game/play.js';
@@ -57,22 +61,22 @@ let choose = () => {};
 // Blender (x, y, z) Z-up -> three (x, z, -y) Y-up
 const fromBlender = ([x, y, z]) => new THREE.Vector3(x, z, -y);
 
-const renderer = new THREE.WebGLRenderer({ antialias: true });
-renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+const quality = pickQuality(renderer, params);
+renderer.setPixelRatio(Math.min(devicePixelRatio, quality.pixelRatio));
 renderer.setSize(innerWidth, innerHeight);
 renderer.outputColorSpace = THREE.SRGBColorSpace;
-renderer.toneMapping = THREE.NoToneMapping;
+renderer.toneMapping = THREE.AgXToneMapping;
 document.body.prepend(renderer.domElement);
 
+// No lamps here: light is baked into the palace, and reflections (and the
+// mannequin's light) come from the probe materials.js renders at load.
 const scene = new THREE.Scene();
 scene.background = new THREE.Color(0x0e0c0a);
 scene.fog = new THREE.Fog(0x14110e, 14, 55);
-scene.add(new THREE.HemisphereLight(0xffe0bd, 0x2b2119, 2.2));
-const key = new THREE.DirectionalLight(0xffd7a8, 1.2);
-key.position.set(-3, 8, 4);
-scene.add(key);
 
 const camera = new THREE.PerspectiveCamera(50, innerWidth / innerHeight, 0.03, 200);
+camera.userData.main = true; // water mirrors the scene for this camera only
 let lens = 24;
 
 function fitCamera() {
@@ -94,29 +98,18 @@ const loader = new GLTFLoader().setDRACOLoader(draco);
 // Let the loading screen paint between long synchronous steps.
 const nextFrame = () => new Promise((r) => requestAnimationFrame(() => setTimeout(r)));
 
-// Collision and glass come from glTF extras written by the exporter
-// (userData.loci_nocollide, userData.loci_glass), not from names.
-function preparePalace(root) {
-  const colliders = [];
-  root.traverse((obj) => {
-    if (!obj.isMesh) return;
-    const glass = obj.userData.loci_glass;
-    if (glass) {
-      obj.material = new THREE.MeshBasicMaterial({
-        color: new THREE.Color().setRGB(...glass.color, THREE.LinearSRGBColorSpace),
-        transparent: true,
-        opacity: glass.opacity,
-        depthWrite: false,
-        side: THREE.DoubleSide,
-      });
-      obj.renderOrder = 1;
-    } else {
-      // Lighting is baked into the atlas: draw it as is.
-      obj.material = new THREE.MeshBasicMaterial({ map: obj.material.map, side: THREE.DoubleSide });
-    }
-    if (!obj.userData.loci_nocollide) colliders.push(obj);
+// A soft dark spot under the mannequin's feet.
+function footShadow() {
+  const mat = new THREE.ShaderMaterial({
+    transparent: true, depthWrite: false,
+    vertexShader: 'varying vec2 vUv; void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+    fragmentShader: 'varying vec2 vUv; void main() { float d = length(vUv - 0.5) * 2.0; gl_FragColor = vec4(0.0, 0.0, 0.0, 0.55 * pow(max(0.0, 1.0 - d), 1.6)); }',
   });
-  return colliders;
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(0.95, 0.95), mat);
+  m.rotation.x = -Math.PI / 2;
+  m.position.y = 0.015;
+  m.renderOrder = 0.6;
+  return m;
 }
 
 async function main() {
@@ -132,20 +125,27 @@ async function main() {
     if (st.lens) { lens = st.lens; fitCamera(); }
   });
   fitCamera();
-  if (info.sky?.background) {
-    scene.background.setRGB(...info.sky.background, THREE.LinearSRGBColorSpace);
-    scene.fog.color.copy(scene.background);
+  const look = info.scene ?? {};
+  renderer.toneMappingExposure = look.exposure ?? 1;
+  if (look.background) scene.background.setRGB(...look.background, THREE.LinearSRGBColorSpace);
+  if (look.fog) {
+    [scene.fog.near, scene.fog.far] = look.fog.range;
+    scene.fog.color.setRGB(...look.fog.colour, THREE.LinearSRGBColorSpace);
   }
-  if (info.sky?.fog) [scene.fog.near, scene.fog.far] = info.sky.fog;
 
   // Sizes are fallbacks for servers that send no Content-Length.
-  const [palaceGltf, mannequinGltf, lociData, examples] = await Promise.all([
+  const materials = new Materials(info, base, quality);
+  const textures = loading.count('textures');
+  const [palaceGltf, foliageGltf, mannequinGltf, lociData, examples] = await Promise.all([
     loader.loadAsync(`${base}palace.glb${v}`, loading.track('palace', 5.5e6)),
+    info.foliage ? loader.loadAsync(`${base}foliage.glb${v}`, loading.track('foliage', 5e6)) : null,
     loader.loadAsync(`${base}mannequin.glb${v}`, loading.track('mannequin', 6e4)),
     loadLoci(`${base}loci.json`),
     loadLoci(`${base}tutorial.json`),
     loadMarkerFont(),
+    materials.load(v, textures),
   ]);
+  if (foliageGltf) palaceGltf.scene.add(foliageGltf.scene);
   scene.add(palaceGltf.scene);
   const hints = lociData ? new LociHints(lociData.loci, fromBlender) : null;
   if (hints) scene.add(hints.group);
@@ -156,15 +156,16 @@ async function main() {
   if (tutorial) ui.hint.textContent = `T: tutorial · ${ui.hint.textContent}`;
   const portals = new Portals(lociData?.portals ?? [], lociData?.loci ?? [], fromBlender, palace);
   const arrival = portals.arrival(params.get('from'));
-  const colliders = preparePalace(palaceGltf.scene);
+  const colliders = materials.apply(palaceGltf.scene);
   const drawn = [];
-  palaceGltf.scene.traverse((o) => { if (o.isMesh) drawn.push(o); });
+  palaceGltf.scene.traverse((o) => { if (o.isMesh && o.visible) drawn.push(o); });
 
   loading.after(0.2, 'Building the walls');
   await nextFrame();
   const mover = new Mover(buildWorld(colliders), { height: info.walker.eye_height + 0.13 });
 
   const mannequin = new Mannequin(mannequinGltf.scene);
+  mannequin.root.add(footShadow());
   scene.add(mannequin.root);
   const player = new Player({
     mannequin, mover, camera,
@@ -180,8 +181,10 @@ async function main() {
   await nextFrame();
   const t0 = performance.now();
   const viewBvh = buildWorld(drawn);
+  for (const o of drawn) if (o.userData.loci_foliage) splitCells(o); // after the BVH, which wants it whole
   const t1 = performance.now();
-  const poses = computePoses(mover.bvh, viewBvh, lociAt, player.pos.clone().setY(player.pos.y + info.walker.eye_height));
+  const poses = computePoses(mover.bvh, viewBvh, lociAt, player.pos.clone().setY(player.pos.y + info.walker.eye_height),
+    (lociData?.loci ?? []).map((l) => l.view && { eye: fromBlender([...l.view, 0]), aim: l.aim }));
   const timings = { viewBvh: Math.round(t1 - t0), poses: Math.round(performance.now() - t1) };
   const glide = new Glide(camera, { view: viewBvh, veil: document.getElementById('veil') });
   const viewWorld = viewBvh;
@@ -192,7 +195,14 @@ async function main() {
 
   const input = new Input(renderer.domElement);
   window.loci = { timings, viewBvh, player, input, mover, scene, camera, renderer, hints, portals, tutorial, poses, glide, mannequin }; // for the console and tests
-  loading.after(0.9, 'Lighting the rooms');
+  loading.after(0.8, 'Lighting the rooms');
+  await nextFrame();
+  const live = new Live(scene, look, fromBlender, quality, camera);
+  live.update(0);
+  mannequin.root.visible = false;
+  materials.probe(renderer, scene, fromBlender);
+  mannequin.root.visible = true;
+  Object.assign(window.loci, { live, materials, quality });
   // Play: no pointer lock, the camera glides; its own loop runs while it is open.
   const play = poses.length ? new Play({
     el: ui.play, glide, poses, hints, camera, palace, sound,
@@ -230,6 +240,7 @@ async function main() {
   const playLoop = paced(() => (glide.busy ? 0 : IDLE_FPS), (dt) => {
     post.fullRate = glide.busy;
     glide.update(dt);
+    live.update(dt);
     hints?.update(clock.elapsedTime);
     render();
   });
@@ -283,7 +294,9 @@ async function main() {
   });
 
   // Only run the loop while walking; when paused, the last frame stays on screen.
-  const post = new Post(renderer, scene, camera, palace);
+  const post = new Post(renderer, scene, camera, look.grade, quality);
+  post.onSlow = () => live.simplify();
+  live.pixels = () => post.height;
   if (params.has('nopost')) post.enabled = false;
   window.loci.post = post;
   const render = () => post.render();
@@ -296,6 +309,7 @@ async function main() {
   const titleLoop = paced(() => DRIFT_FPS, (dt) => {
     post.fullRate = false;
     drift.update(dt);
+    live.update(dt);
     hints?.update(clock.elapsedTime);
     render();
   });
@@ -327,7 +341,9 @@ async function main() {
         setTimeout(() => portals.go(door), 600);
       }
     }
-    player.update(Math.min(clock.getDelta(), 0.05), input);
+    const dt = Math.min(clock.getDelta(), 0.05);
+    player.update(dt, input);
+    live.update(dt);
     hints?.update(clock.elapsedTime);
     render();
   };

@@ -16,13 +16,14 @@ package:
 build-palace name:
     "{{blender}}" -b --factory-startup --python palaces/{{name}}/build.py
 
-# Download the Poly Haven textures loci_start.blend uses into textures/
+# Download CC0 textures and models into textures/ and models/, and draw the signs and labels
 textures:
-    python3 scripts/fetch_textures.py
+    python3 scripts/fetch_assets.py
+    python3 scripts/make_decals.py
 
-# Bake and export a palace for the web player (see scripts/export_web.py for options)
-export file="loci_start.blend" palace="archive" *args="":
-    "{{blender}}" -b "{{file}}" --python scripts/export_web.py -- --palace {{palace}} {{args}}
+# Bake and export a palace for the web player (--quick for a preview; see scripts/export_web.py)
+export palace="archive" *args="":
+    "{{blender}}" -b "{{palace}}.blend" --python scripts/export_web.py -- --palace {{palace}} {{args}}
 
 # Serve the web player on http://localhost:8765/?palace=archive
 run-web port="8765":
