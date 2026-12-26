@@ -89,6 +89,7 @@ export class Post {
     this.fullRate = true; // set by the loops: false while frames are paced
     this.setSize();
     addEventListener('resize', () => this.setSize());
+    if (quality.effects === false) this.turnOff();
   }
 
   // Retina adds little over 4x MSAA and film grain: cap at 1.5.
@@ -151,7 +152,7 @@ export class Post {
     // the loop is meant to run at full rate (paced idle frames are slow on purpose).
     const dt = now - this.last;
     this.last = now;
-    if (this.fullRate && dt > 34 && dt < 500) this.slow += dt;
+    if (this.fullRate && dt > 34 && dt < 3000) this.slow += dt; // longer: the tab was asleep
     else if (this.fullRate) this.slow = Math.max(0, this.slow - dt);
     // Slow frames: first drop to 1× resolution, then turn the effects off.
     if (this.slow > 2000 && !this.forced) {

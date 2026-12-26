@@ -16,13 +16,15 @@ export function pickQuality(renderer, params) {
     low,
     software,
     textures: low ? 's/' : '', // folder of the half-size copies
+    plain: software, // baked light times texture, nothing more
+    effects: !software, // post-processing (post.js)
     direction: !low, // bump detail in the baked light
     mirror: !low, // real reflections on water
     samples: low ? (software ? 0 : 2) : 4, // MSAA
     lights: low || (navigator.deviceMemory ?? 8) < 8 ? 's/' : '', // the same for the baked light
     probe: low ? 128 : 256,
     particles: low ? 0.35 : 1,
-    pixelRatio: low ? 1.5 : 2,
+    pixelRatio: software ? 0.6 : low ? 1.5 : 2,
     anisotropy: low ? 2 : Math.min(8, renderer.capabilities.getMaxAnisotropy()),
   };
 }

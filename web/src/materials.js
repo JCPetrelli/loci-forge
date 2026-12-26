@@ -228,9 +228,10 @@ export class Materials {
     });
     const tiles = (spec) => {
       for (const k of spec?.maps ?? []) {
+        if (q.plain && k !== 'd') continue;
         want(`${spec.asset}_${k}`, `assets/tex/${q.textures}${spec.asset}_${k}.webp${spec.v ? `?v=${spec.v}` : ''}`, { srgb: k === 'd', repeat: !spec.clamp, anisotropy: q.anisotropy });
       }
-      if (spec?.blend) tiles(spec.blend);
+      if (spec?.blend && !q.plain) tiles(spec.blend);
     };
     Object.values(info.materials ?? {}).forEach(tiles);
     let done = 0;
@@ -253,8 +254,29 @@ export class Materials {
     return this.cache.get(key);
   }
 
+  // Without a GPU: baked light times texture, no bumps, gloss or reflections.
+  plain(spec, light, tint) {
+    const mat = new THREE.MeshBasicMaterial({ color: tint, side: THREE.DoubleSide });
+    if (spec.glass) return Object.assign(mat, { transparent: true, opacity: spec.opacity ?? 0.15, depthWrite: false });
+    if (spec.emission) {
+      mat.color.setRGB(...spec.emission, THREE.LinearSRGBColorSpace).multiplyScalar(spec.strength ?? 1);
+      return mat;
+    }
+    mat.color.multiplyScalar(2);
+    mat.vertexColors = true;
+    mat.map = this.tile(spec, 'd');
+    const map = light !== undefined && this.images.get(`light${light}`);
+    if (map) {
+      map.channel = 1;
+      mat.lightMap = map;
+      mat.lightMapIntensity = this.info.lights[light].range * Math.PI; // three divides by pi here
+    }
+    return mat;
+  }
+
   make(spec, light) {
     const tint = new THREE.Color().setRGB(...(spec.tint ?? [1, 1, 1]), THREE.LinearSRGBColorSpace);
+    if (this.quality.plain) return this.plain(spec, light, tint);
     if (spec.glass) {
       const mat = patch(new THREE.MeshStandardMaterial({
         color: tint, roughness: spec.rough ?? 0.05, metalness: 0, transparent: true, opacity: spec.opacity ?? 0.15,
